@@ -79,6 +79,12 @@ POS terminals, kitchen displays, and waiter devices are operated by touch during
   devices tint the border toward the accent.
 - Transitions and the press effect are off under `prefers-reduced-motion`, and forced-colors mode
   falls back to the system controls.
+- Buttons and `role="button"` elements dip slightly (`scale: 0.97`) while pressed; drag handles
+  (`aria-roledescription`) are left alone. The shared `Button` uses the accent focus ring.
+- Table cells use tabular figures, row hover backgrounds ease in, and a sticky `thead` keeps a
+  divider line while rows scroll under it.
+- Hand-built modal overlays (`fixed inset-0 … bg-black/…`) fade in on open. Only opacity animates,
+  so layout measured inside a modal is the same throughout.
 
 ## Numeric typography (`tabular-nums`)
 

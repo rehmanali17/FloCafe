@@ -798,3 +798,59 @@ input[type="radio"]:not(:disabled):active {
     content: none;
   }
 }
+
+/* Buttons answer a press with a small dip. `scale` is its own property, so positioning
+ * translates on a button are untouched. */
+@layer base {
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+button:not(:disabled):not([aria-roledescription]):active,
+[role="button"]:not([aria-disabled="true"]):not([aria-roledescription]):active {
+  scale: 0.97;
+}
+
+/* Tables: figures line up in columns, row hover eases in, and a sticky header keeps a divider
+ * while rows scroll beneath it. */
+@layer base {
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+  }
+  tbody tr {
+    transition: background-color 120ms ease;
+  }
+}
+
+thead.sticky,
+thead > tr.sticky {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+/* Hand-built modal overlays (`fixed inset-0 … bg-black/…`) fade in when they open. Only opacity
+ * animates, so nothing inside them moves or changes size. */
+@keyframes flo-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+div.fixed.inset-0.flex.justify-center[class*="bg-black/"] {
+  animation: flo-backdrop-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):not([aria-roledescription]):active,
+  [role="button"]:not([aria-disabled="true"]):not([aria-roledescription]):active {
+    scale: none;
+  }
+  tbody tr {
+    transition: none;
+  }
+  div.fixed.inset-0.flex.justify-center[class*="bg-black/"] {
+    animation: none;
+  }
+}
