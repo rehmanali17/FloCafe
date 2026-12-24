@@ -921,6 +921,14 @@ const PAGES: readonly PageSpec[] = [
     permission: 'expenses.view',
   },
   {
+    route: '/events',
+    nav: 'events',
+    title: 'Events',
+    when: 'Catering bookings such as weddings and birthdays.',
+    what: 'Quote per-head packages, items and charges, take advances as POS sales, link costs to see profit, and print quotations and prep sheets.',
+    permission: 'events.view',
+  },
+  {
     route: '/tables',
     nav: 'tables',
     title: 'Tables and floors',
@@ -982,10 +990,8 @@ export const TOUR_EXEMPTIONS: readonly TourExemption[] = [
 
 export const FULL_TOUR_ID = 'full';
 
-const FULL_ORDER =
-  'pos orders channel-orders products addon-groups tables customers inventory expenses payroll dashboard staff kds whatsapp audit support settings'.split(
-    ' ',
-  );
+const FULL_ORDER = `pos orders channel-orders products addon-groups tables customers inventory
+  expenses payroll events dashboard staff kds whatsapp audit support settings`.split(/\s+/);
 
 function fullTour(): Tour {
   const byId = new Map(PAGE_TOURS.map((tour) => [tour.id, tour]));

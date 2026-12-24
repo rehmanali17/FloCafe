@@ -402,6 +402,7 @@ export function migrationsFrom150(getDb: () => Database.Database): Entry[] {
     { version: 154, name: 'add_deals', up: () => deals(getDb()) },
     { version: 155, name: 'add_payroll', up: () => payroll(getDb()) },
     { version: 156, name: 'add_vendors', up: () => vendors(getDb()) },
+    { version: 157, name: 'add_events', up: () => events(getDb()) },
   ];
 }
 
@@ -532,5 +533,82 @@ export function vendors(db: Database.Database): void {
   }
   db.exec(
     'CREATE INDEX IF NOT EXISTS idx_expenses_vendor ON expenses(vendor_id) WHERE vendor_id IS NOT NULL',
+  );
+}
+
+/**
+ * Migration 157: catering events. An event is a quote with lines (per-head packages, items by
+ * quantity, charges), assigned staff, and payments; each payment is its own POS sale, linked by
+ * `order_id` and `bill_id`. Expenses may point at an event through `event_id` to give its costs.
+ */
+export function events(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY,
+      event_number TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      occasion TEXT,
+      status TEXT NOT NULL DEFAULT 'inquiry'
+        CHECK (status IN ('inquiry', 'confirmed', 'completed', 'cancelled')),
+      event_date TEXT NOT NULL CHECK (event_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+      start_time TEXT CHECK (start_time IS NULL OR start_time GLOB '[0-2][0-9]:[0-5][0-9]'),
+      venue TEXT,
+      guest_count INTEGER NOT NULL DEFAULT 0 CHECK (guest_count >= 0),
+      customer_id TEXT REFERENCES customers(id),
+      contact_name TEXT NOT NULL,
+      contact_phone TEXT,
+      discount_minor INTEGER NOT NULL DEFAULT 0 CHECK (discount_minor >= 0),
+      currency_code TEXT NOT NULL CHECK (length(currency_code) = 3),
+      notes TEXT,
+      kitchen_notes TEXT,
+      cancel_reason TEXT,
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date, start_time);
+    CREATE TABLE IF NOT EXISTS event_lines (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL CHECK (kind IN ('package', 'item', 'charge')),
+      name TEXT NOT NULL,
+      product_id TEXT REFERENCES products(id),
+      quantity REAL NOT NULL CHECK (quantity > 0),
+      unit TEXT,
+      unit_price_minor INTEGER NOT NULL CHECK (unit_price_minor >= 0),
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS idx_event_lines_event ON event_lines(event_id, sort_order);
+    CREATE TABLE IF NOT EXISTS event_staff (
+      event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      employee_id TEXT NOT NULL REFERENCES payroll_employees(id),
+      role TEXT,
+      PRIMARY KEY (event_id, employee_id)
+    );
+    CREATE TABLE IF NOT EXISTS event_payments (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL REFERENCES events(id),
+      kind TEXT NOT NULL CHECK (kind IN ('advance', 'payment')),
+      method TEXT NOT NULL CHECK (method IN ('cash', 'card', 'custom')),
+      payment_method_id INTEGER,
+      method_name TEXT NOT NULL,
+      amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+      note TEXT,
+      request_key TEXT UNIQUE,
+      order_id INTEGER NOT NULL REFERENCES orders(id),
+      bill_id INTEGER NOT NULL REFERENCES bills(id),
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_event_payments_event ON event_payments(event_id, created_at);
+  `);
+  const expenseColumns = new Set(
+    (db.prepare('PRAGMA table_info(expenses)').all() as { name: string }[]).map((c) => c.name),
+  );
+  if (!expenseColumns.has('event_id')) {
+    db.exec('ALTER TABLE expenses ADD COLUMN event_id TEXT REFERENCES events(id)');
+  }
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_expenses_event ON expenses(event_id) WHERE event_id IS NOT NULL',
   );
 }

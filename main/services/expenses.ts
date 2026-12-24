@@ -22,7 +22,7 @@ import { getOpenSession, type CashSessionRow } from './shift-session-gate';
 import { MAX_MOVEMENT_REASON_LENGTH, insertCashDrawerMovement } from './cash-drawer-movements';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { expenseRequestHash } from './expense-request-hash';
-import { resolveExpenseVendor } from './vendors';
+import { requireEventLink, resolveExpenseVendor } from './expense-links';
 
 export { canonicalizeExpenseRequest, expenseRequestHash } from './expense-request-hash';
 
@@ -85,6 +85,7 @@ export interface ExpenseRecord {
   currency_code: string;
   incurred_on: string;
   vendor_id: string | null;
+  event_id: string | null;
   created_by: string;
   created_by_name: string | null;
   created_at: string;
@@ -162,6 +163,7 @@ export interface ExpenseWriteFields {
   incurred_on?: unknown;
   payee?: unknown;
   vendor_id?: unknown;
+  event_id?: unknown;
   notes?: unknown;
   replaces_expense_id?: unknown;
 }
@@ -505,6 +507,7 @@ function projectExpenseRow(row: RawExpenseRow): ExpenseRecord {
     currency_code: row.currency_code,
     incurred_on: row.incurred_on,
     vendor_id: row.vendor_id ?? null,
+    event_id: row.event_id ?? null,
     created_by: row.created_by,
     created_by_name: row.created_by_name ?? null,
     created_at: row.created_at,
@@ -854,6 +857,7 @@ interface ValidatedExpenseFields {
   incurredOn: string;
   payee: string | null;
   vendorId: string | null;
+  eventId: string | null;
   notes: string | null;
 }
 
@@ -877,6 +881,7 @@ function validateExpenseFields(db: ExpenseDb, input: ExpenseWriteFields): Valida
       input.vendor_id,
       optionalTrimmedText(input.payee, 'payee', PAYEE_LIMIT),
     ),
+    eventId: requireEventLink(db, input.event_id),
     notes: optionalTrimmedText(input.notes, 'notes', NOTES_LIMIT),
   };
 }
@@ -890,9 +895,9 @@ function insertExpense(
   const id = `exp_${randomUUID()}`;
   db.prepare(`
     INSERT INTO expenses (
-      id, category_id, category_name, description, payee, vendor_id, notes, amount_minor,
+      id, category_id, category_name, description, payee, vendor_id, event_id, notes, amount_minor,
       currency_code, incurred_on, created_by, created_at, replaces_expense_id
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     fields.categoryId,
@@ -900,6 +905,7 @@ function insertExpense(
     fields.description,
     fields.payee,
     fields.vendorId,
+    fields.eventId,
     fields.notes,
     fields.amountMinor,
     fields.currencyCode,
@@ -1047,10 +1053,12 @@ function expenseMutationFields(input: ExpenseWriteFields): Record<string, unknow
     currency_code: canonicalCurrency,
     incurred_on: input.incurred_on,
     payee: normalizeOptionalText(input.payee),
-    // Only a linked vendor joins the hash, so requests without one hash as they always have.
-    ...(normalizeOptionalText(input.vendor_id) === null
-      ? {}
-      : { vendor_id: normalizeOptionalText(input.vendor_id) }),
+    // Only links that are set join the hash, so requests without them hash as they always have.
+    ...Object.fromEntries(
+      (['vendor_id', 'event_id'] as const)
+        .map((key) => [key, normalizeOptionalText(input[key])])
+        .filter(([, value]) => value !== null),
+    ),
     notes: normalizeOptionalText(input.notes),
   };
 }

@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import { EVENT_SALE_HEADER, EVENT_SALE_PRODUCT_ID } from '../../shared/events';
 import { Router, Request, Response } from 'express';
 import QRCode from 'qrcode';
 import {
@@ -922,6 +923,15 @@ interface OrderItemInput {
         inventory_deducted_quantity?: number;
       }[]
     | null;
+}
+
+/** An event payment, priced by the events service through an internal call only. */
+function isEventSaleLine(req: Request, productId: string): boolean {
+  return (
+    (req as { internalInvocation?: boolean }).internalInvocation === true &&
+    productId === EVENT_SALE_PRODUCT_ID &&
+    req.get(EVENT_SALE_HEADER) === EVENT_SALE_PRODUCT_ID
+  );
 }
 
 function assertProductAvailableForSale(product: {
@@ -2452,7 +2462,10 @@ router.post(
           const menuUnitPrice = unitPrice;
           let priceOverride: PriceOverrideInput | null = null;
           if (item.price_override !== undefined && item.price_override !== null) {
-            if (!hasPermission(authenticatedUserId, ITEM_PRICE_OVERRIDE_PERMISSION)) {
+            if (
+              !hasPermission(authenticatedUserId, ITEM_PRICE_OVERRIDE_PERMISSION) &&
+              !isEventSaleLine(req, product.id)
+            ) {
               throw Object.assign(new Error('Only the owner can override item prices'), {
                 statusCode: 403,
                 diagnosticCode: 'PRICE_OVERRIDE_FORBIDDEN',

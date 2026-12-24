@@ -204,6 +204,8 @@ export const STAFF_ACTIVITY_COLUMNS: readonly (readonly [table: string, column: 
   ['payroll_entries', 'created_by'],
   ['payroll_entries', 'voided_by'],
   ['vendors', 'created_by'],
+  ['events', 'created_by'],
+  ['event_payments', 'created_by'],
   ['inventory_movements', 'actor_user_id'],
   ['inventory_movements', 'imported_by_user_id'],
   ['inventory_movements', 'source_actor_user_id'],

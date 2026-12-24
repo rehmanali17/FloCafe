@@ -272,6 +272,12 @@ matching grant is present, and it never opens a shift or grants a permission on 
 behalf. The [Expenses API reference](api.md#expenses) lists the expense operations exposed over
 HTTP.
 
+**Events.** Catering events are store-wide: `events.view` (owner, manager and cashier by default)
+reads them and gates the Events page, and `events.manage` (owner and manager) books, edits, changes
+status and takes payments. A payment is a POS sale, so taking one also needs `orders.create`,
+`bills.generate` and `payments.take`, and cash follows the POS shift rules. Adding a cost needs
+`expenses.manage`. See the [Events API reference](api.md#events).
+
 **Server App.** The standalone Server App is gated by `server-app.use`, shipped by default to
 `server`, `manager`, and `owner`. When the feature is disabled its routes return 404 rather than
 403, so the surface is not discoverable. It is separate from the dashboard navigation.

@@ -1,4 +1,5 @@
 import Decimal from 'decimal.js';
+import { EVENT_SALE_PRODUCT_ID } from '../../shared/events';
 import { getDatabase, now } from '../db';
 
 type Database = ReturnType<typeof getDatabase>;
@@ -112,11 +113,12 @@ export function listPriceExceptions(
        JOIN orders o ON o.id = oi.order_id
        LEFT JOIN users u ON u.id = oi.price_overridden_by
        WHERE oi.price_overridden = 1
+         AND oi.product_id <> ?
          AND oi.status NOT IN ('cancelled', 'voided', 'void_adjustment', 'refunded')
          AND oi.price_overridden_at >= ? AND oi.price_overridden_at < ?
        ORDER BY oi.price_overridden_at ASC, oi.id ASC`,
     )
-    .all(fromIso, toIso) as PriceExceptionRow[];
+    .all(EVENT_SALE_PRODUCT_ID, fromIso, toIso) as PriceExceptionRow[];
 }
 
 export interface ShiftWindow {

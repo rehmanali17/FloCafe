@@ -24,6 +24,7 @@ import {
   Boxes,
   Receipt,
   Wallet,
+  PartyPopper,
   Lock,
   KeyRound,
   Palette,
@@ -141,6 +142,13 @@ const ALL_NAV_ITEMS: NavItem[] = [
     labelKey: 'payroll',
     icon: Wallet,
     permission: 'expenses.view',
+    businessTypes: null,
+  },
+  {
+    href: '/events',
+    labelKey: 'events',
+    icon: PartyPopper,
+    permission: 'events.view',
     businessTypes: null,
   },
   {

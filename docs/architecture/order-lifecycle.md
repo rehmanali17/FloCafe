@@ -259,6 +259,9 @@ Common rules, enforced in the handlers:
 The owner (only) can sell one line at a price other than its menu price, including `0` for a
 complimentary item. The permission `orders.item.price_override` is owner-only and not configurable.
 
+- The one exception is an event payment: the events service prices its built-in
+  `prod_event_payment` line through an internal call that no HTTP client can make (see the
+  [Events API reference](../reference/api.md#events)). Those lines are not price exceptions.
 - `PATCH /api/orders/:id/items/:itemId/price` takes `price` and a required `reason`. The same
   `price_override: { price, reason }` object is accepted on a line when an order is created or items
   are added, and a request from any other role is a `403`.

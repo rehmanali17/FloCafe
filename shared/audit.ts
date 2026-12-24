@@ -208,6 +208,10 @@ export const AUDIT_ACTIONS = {
   'payroll_entry.voided': action('expenses', 'critical'),
   'vendor.created': action('expenses', 'notable'),
   'vendor.updated': action('expenses', 'notable'),
+  'event.created': action('orders', 'notable'),
+  'event.updated': action('orders', 'notable'),
+  'event.status_changed': action('orders', 'notable'),
+  'event.paid': action('orders', 'notable'),
 
   // Settings, printing, tax
   'settings.updated': action('settings', 'notable'),

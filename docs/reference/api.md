@@ -533,7 +533,8 @@ subtracting the replaced source on replacement) and returned aggregate totals mu
 `Number.MAX_SAFE_INTEGER`, or the operation fails with `422 amount_range_exceeded`; legacy rows with
 an out-of-range stored amount project `amount_minor` and `due_minor` as `null` so list, detail, and
 recovery mutations stay usable without rounding. Every expense row also carries `created_by_name`,
-the recorder's display name, or `null` when that user record no longer exists. An optional `vendor_id` links a
+the recorder's display name, or `null` when that user record no longer exists. An optional `event_id` links the
+expense to a catering event as one of its costs (`400 event_not_found` otherwise). An optional `vendor_id` links a
 vendor: the payee becomes the vendor's name, saved on the expense, and an unknown id is
 `400 vendor_not_found`. Rows return `vendor_id`, or `null` when no vendor is linked.
 
@@ -634,6 +635,33 @@ vendor leaves the payee already saved on past expenses unchanged.
 | `GET`   | `/?include_inactive` | `{ currency_code, vendors }`; each vendor adds `expense_count`, `incurred_minor` and `due_minor` for its active expenses in the store currency. |
 | `POST`  | `/`                  | `201 { vendor }`; body: `name`, optional `phone`, `contact_person`, `address`, `tax_id`, `notes`.            |
 | `PATCH` | `/:id`               | `{ vendor }`; only the fields sent change, including `is_active`.                                            |
+
+### Events
+
+Router: `main/routes/events.ts`. Full path: `/api/events`. Reads need `events.view`; booking,
+editing and status changes need `events.manage` and `events.view`. Amounts are integer minor units in
+the store currency. An event holds lines (`package` per head, `item` by quantity, `charge`), assigned
+payroll employees, an order-level `discount_minor`, and a status of `inquiry`, `confirmed`,
+`completed` or `cancelled`. Its totals are the line sum less the discount; `received_minor` is what
+its payment sales still hold after refunds, `balance_minor` is total less received, `costs_minor` is
+the active expenses linked through `expenses.event_id`, and `profit_minor` is total less costs.
+
+Each payment is its own POS sale: a takeaway order with one line of the built-in, non-kitchen
+`prod_event_payment` product (tax included, in an inactive category so it never shows on the menu),
+its bill, and the tender recorded on that bill. The events service prices that line through an
+internal call; no HTTP client can override its price. The sale appears in sales, shift and tax
+reports like any other and is left out of the price exceptions report. A refused payment cancels the
+order it opened. An `Idempotency-Key` makes a retried payment replay instead of charging twice.
+
+| Method  | Path                 | Response                                                                                                    |
+| ------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET`   | `/?from&to&status`   | `{ events }`: summaries with totals, by date, at most 500.                                                   |
+| `GET`   | `/:id`               | `{ event }` with `lines`, `staff`, `payments` and `costs`.                                                   |
+| `GET`   | `/:id/document`      | `{ business, event }` for the printed quotation, invoice or prep sheet.                                     |
+| `POST`  | `/`                  | `201 { event }`; body: `title`, `event_date`, `contact_name`, optional `occasion`, `start_time`, `venue`, `guest_count`, `customer_id`, `contact_phone`, `discount_minor`, `notes`, `kitchen_notes`, `lines`, `staff`. Numbered `EVT-0001` onward; starts as `inquiry`. |
+| `PATCH` | `/:id`               | `{ event }`; only fields sent change, and `lines` or `staff` replace the whole list. `409 event_cancelled` once cancelled and `409 event_completed` once completed; a completed event still takes payments for its balance. |
+| `POST`  | `/:id/status`        | `{ event }`; body: `status`, and `reason` to cancel. Cancelling with money received is `409 refund_required`. |
+| `POST`  | `/:id/payments`      | `201 { event }` (`200` on replay); body: `amount_minor`, `method` (`cash`, `card` or `custom` with `payment_method_id`), optional `transaction_id`, `kind` (`advance` or `payment`), `note`. Also needs `orders.create`, `bills.generate` and `payments.take`. More than the balance is `409 amount_exceeds_balance`; the first payment confirms an inquiry. |
 
 ### Payment methods
 

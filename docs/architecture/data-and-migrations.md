@@ -272,6 +272,15 @@ active names unique case-insensitively) and a nullable `expenses.vendor_id`. Exi
 their typed payee and have no vendor. An expense with a vendor still stores the vendor's name as its
 payee, so later renames never rewrite past expenses.
 
+## Catering events
+
+The `add_events` migration (version 157) adds `events` (numbered `EVT-0001` onward), `event_lines`,
+`event_staff` (links to `payroll_employees`), `event_payments` (each linked to the POS order and bill
+of its sale, with a unique `request_key` for retries) and a nullable `expenses.event_id`. The
+built-in `prod_event_payment` product and its inactive `cat_event_payments` category are created on
+the first event payment, not by the migration, and are restored if they are archived. Events are
+cancelled, never deleted.
+
 ## Archived and anonymized records
 
 | Record                                               | Archived when                      |

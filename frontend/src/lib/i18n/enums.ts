@@ -99,6 +99,8 @@ export const PERMISSION_LABEL_KEYS = {
   'expenses.manage': 'expensesManage',
   'expenses.pay': 'expensesPay',
   'expenses.reverse': 'expensesReverse',
+  'events.view': 'eventsView',
+  'events.manage': 'eventsManage',
 
   'cash.shifts.view': 'cashShiftsView',
   'cash.shifts.open': 'shiftOpen',

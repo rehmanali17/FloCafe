@@ -93,6 +93,7 @@ export const PAGE_PERMISSIONS = [
   ['/inventory', 'inventory.view'],
   ['/expenses', 'expenses.view'],
   ['/payroll', 'expenses.view'],
+  ['/events', 'events.view'],
   ['/tables', 'tables.view'],
   ['/customers', 'customers.view'],
   ['/whatsapp', 'whatsapp.use'],

@@ -244,6 +244,20 @@ export const PERMISSION_DEFINITIONS = [
     configurable: true,
     risk: 'sensitive',
   },
+  {
+    id: 'events.view',
+    area: 'orders',
+    defaultRoles: OWNER_MANAGER_CASHIER,
+    configurable: true,
+    risk: 'standard',
+  },
+  {
+    id: 'events.manage',
+    area: 'orders',
+    defaultRoles: OWNER_MANAGER,
+    configurable: true,
+    risk: 'sensitive',
+  },
 
   {
     id: 'cash.shifts.view',
