@@ -70,7 +70,6 @@ const enTranslators = createTranslatorsForLocale(enBundle);
     'whatsapp',
     'qr-menu',
     'counters',
-    'loyalty',
     'discounts',
     'mobile-access',
     'data',
@@ -320,10 +319,14 @@ const enTranslators = createTranslatorsForLocale(enBundle);
 
   // Diacritic-insensitive localized query test (Spanish & French)
   const esTranslators = createTranslatorsForLocale(loadLocaleBundle('es'));
-  const esLoyaltyTitle = resolveSettingsKey('loyaltyProgram', undefined, esTranslators);
-  const strippedEsQuery = esLoyaltyTitle.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const accented = SETTINGS_SEARCH_CATALOG.map((entry) => ({
+    entry,
+    title: resolveSettingsKey(entry.titleKey, undefined, esTranslators),
+  })).find(({ title }) => title.normalize('NFKD') !== title);
+  assert.ok(accented, 'a Spanish settings title carries diacritics');
+  const strippedEsQuery = accented!.title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
   const esResults = searchSettingsCatalog(strippedEsQuery, esTranslators);
-  assert.ok(esResults.some((r) => r.id === 'loyalty-program'));
+  assert.ok(esResults.some((r) => r.id === accented!.entry.id));
 }
 
 // 6-9. Executable behavioral tests for P8 lazy-loading, rendered section anchors,
@@ -999,10 +1002,8 @@ async function testLazyLoadingContract() {
       'InvoiceDesigner',
       'KdsSettingsTab',
       'KitchenStationsSettingsTab',
-      'LoyaltySettingsTab',
       'MasterPinPrompt',
       'MobileAccessSettingsTab',
-      'OnlineOrderingSettingsTab',
       'PaymentMethodsSettings',
       'PosWorkflowSettingsTab',
       'PrintersSettingsTab',
@@ -1144,7 +1145,6 @@ async function testExtractedTabsRenderCatalogAnchors() {
     'discounts',
     'kds',
     'kitchen-stations',
-    'loyalty',
     'mobile-access',
     'pos',
     'privacy',
@@ -1411,7 +1411,6 @@ async function testExtractedTabsRenderCatalogAnchors() {
       'KitchenStationsSettingsTab.tsx',
       'KitchenStationsSettingsTab',
     );
-    const LoyaltySettingsTab = loadComponent('LoyaltySettingsTab.tsx', 'LoyaltySettingsTab');
     const MobileAccessSettingsTab = loadComponent(
       'MobileAccessSettingsTab.tsx',
       'MobileAccessSettingsTab',
@@ -1491,19 +1490,6 @@ async function testExtractedTabsRenderCatalogAnchors() {
           currentTenantId: 1,
           onFetchStations: async () => true,
           onFetchStationUsers: async () => {},
-        }),
-      ),
-      loyalty: renderToStaticMarkup(
-        RealReact.createElement(LoyaltySettingsTab, {
-          isAdmin: true,
-          canManageCatalog: true,
-          loyaltyEnabled: true,
-          globalCashbackPercent: '5',
-          globalRateCandidates: 0,
-          applyingGlobalRate: false,
-          onChangeLoyaltyEnabled: () => {},
-          onChangeGlobalCashbackPercent: () => {},
-          onApplyGlobalRateToProducts: () => {},
         }),
       ),
       'mobile-access': renderToStaticMarkup(

@@ -287,7 +287,8 @@ refund can be paid back in a different method than the customer used, or issued 
    `ready`, `served`, `completed`.
 5. **The refund payment method is independent of the original.** A card payment can be refunded in
    cash and the reverse. This is deliberate, not a missing validation.
-6. **Store credit** (`method: 'wallet'`) requires loyalty to be enabled and a customer attached to
+6. **Store credit** (`method: 'wallet'`) requires loyalty to be enabled (it cannot be in this build;
+   see [order lifecycle](../architecture/order-lifecycle.md)) and a customer attached to
    the bill. It is recorded as a plain `credit` row in `loyalty_ledger`, the same mechanism cashback
    uses, so it is immediately spendable. It does not double-count as cashback on respend, because
    `calculateCashback()` in `main/routes/bills.ts` already excludes wallet-funded spend from the

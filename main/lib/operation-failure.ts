@@ -83,6 +83,7 @@ const PAYMENT_DISPLAY_CODES = [
   'non_cash_exceeds_balance',
   'cash_reference_zero_applied',
   'wallet_insufficient',
+  'wallet_unavailable',
   'kitchen_undelivered',
   'idempotency_conflict',
   'payment_method_unavailable',

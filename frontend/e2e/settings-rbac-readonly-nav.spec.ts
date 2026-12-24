@@ -4,7 +4,7 @@
  * Verifies:
  *  1. Cashier (`settings.view`, without `settings.manage`) sees strictly read-only / disabled
  *     controls across all Settings tabs (`Store`, `Updates` including `AutoUpdateCheckToggle`
- *     and `BetaChannelToggle`, `Discounts`, `Loyalty`, `POS Workflow`, `Kitchen Display`,
+ *     and `BetaChannelToggle`, `Discounts`, `POS Workflow`, `Kitchen Display`,
  *     `Tableside Ordering`, `Receipts & Printers`, `Payment Methods`, `Counters`, `Privacy`,
  *     `Backup & Data`), never triggers 403 hydration errors or Electron IPC writes,
  *     and is NEVER silently trapped when clicking Sidebar links (`/pos`, `/orders`).
@@ -268,12 +268,6 @@ test.describe('Settings RBAC read-only enforcement & unsaved-changes navigation 
     // Clicking POS in Sidebar MUST navigate immediately without trapping!
     await page.getByRole('link', { name: 'POS', exact: true }).click();
     await page.waitForURL(/\/pos/, { timeout: 15_000 });
-
-    // 4. Customers -> Loyalty (hydrates without 403 and disables Loyalty switch)
-    await page.goto(`${BASE}/settings?tab=loyalty`);
-    const loyaltySection = page.locator('[data-setting-section="loyalty-program"]');
-    await expect(loyaltySection).toBeVisible({ timeout: 20_000 });
-    await expect(loyaltySection.getByRole('switch')).toBeDisabled();
 
     // 5. POS Workflow, KDS, Server App, Printers, Payments, Counters, Privacy
     await page.goto(`${BASE}/settings?tab=pos`);

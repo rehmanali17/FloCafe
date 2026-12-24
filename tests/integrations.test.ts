@@ -201,7 +201,7 @@ async function main() {
     ),
   );
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   const db = db_.getDatabase();
   await startServer();
   base = `http://127.0.0.1:${getServerPort()}`;
@@ -1921,7 +1921,7 @@ async function main() {
     }
   }
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   for (const table of tables) {
     assertOrThrow(
       one(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?`, table),

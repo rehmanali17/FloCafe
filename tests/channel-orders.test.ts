@@ -101,7 +101,7 @@ async function refusal(work: () => Promise<unknown>): Promise<string> {
 
 async function main() {
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   await startServer();
   base = `http://127.0.0.1:${getServerPort()}`;
   const owner = seedOwnerUser(db());
@@ -1073,7 +1073,7 @@ async function main() {
   db().pragma('user_version = 132');
   db_.closeDatabase();
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   assertOrThrow(
     one(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'channel_orders'`),
     'an upgraded database gains the inbox',

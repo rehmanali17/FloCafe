@@ -38,7 +38,6 @@ export function PaymentMethodsSettings({
   const builtInMethods = [
     { key: 'cash', labelKey: 'methodCash' },
     { key: 'card', labelKey: 'methodCard' },
-    { key: 'wallet', labelKey: 'loyaltyWallet' },
   ] as const;
   const [methods, setMethods] = useState<CustomPaymentMethod[]>([]);
   const [names, setNames] = useState<Record<number, string>>({});

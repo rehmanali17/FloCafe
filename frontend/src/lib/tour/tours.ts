@@ -341,7 +341,7 @@ const PAGE_EXTRAS: Record<string, readonly TourStep[]> = {
       id: 'customers-add',
       target: 'customers-add',
       title: 'Add a customer',
-      body: 'Save a new customer so you can link orders and loyalty points to them.',
+      body: 'Save a new customer so you can link orders to them.',
     },
   ],
   '/staff': [
@@ -665,11 +665,6 @@ const SETTINGS_TABS: readonly {
     body: 'Choose what you collect about customers and how the customer list is used at checkout.',
   },
   {
-    tab: 'loyalty',
-    title: 'Loyalty',
-    body: 'Reward returning customers with points and decide how they are earned and redeemed.',
-  },
-  {
     tab: 'discounts',
     title: 'Discounts',
     body: 'Create the discounts staff can apply and who must approve them.',
@@ -902,7 +897,7 @@ const PAGES: readonly PageSpec[] = [
     nav: 'customers',
     title: 'Customers',
     when: 'The people who buy from you.',
-    what: 'Find a customer, see what they ordered before and manage their details and loyalty.',
+    what: 'Find a customer, see what they ordered before and manage their details.',
     permission: 'customers.view',
   },
   {

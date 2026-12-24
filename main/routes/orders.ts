@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import { loyaltyOn } from '../services/removed-features';
 import { channelOrdersEnabled } from '../services/online-ordering-switch';
 import { EVENT_SALE_HEADER, EVENT_SALE_PRODUCT_ID } from '../../shared/events';
 import { Router, Request, Response } from 'express';
@@ -1417,7 +1418,7 @@ function batchHydrateOrders(db: ReturnType<typeof getDatabase>, orders: any[]) {
       ),
     );
   }
-  const loyaltyEnabled = ['true', '1'].includes(getSettingValue('loyalty_enabled') || '');
+  const loyaltyEnabled = loyaltyOn(getSettingValue('loyalty_enabled'));
   const loyaltyByCustomerId = new Map<string, { credits: number; debits: number }>();
   const billCustomerIds = Array.from(
     new Set(

@@ -104,7 +104,7 @@ async function pay(channelOrderId: string, eventId: string) {
 
 async function main() {
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   await startServer();
   const base = `http://127.0.0.1:${getServerPort()}`;
   const call = async (method: string, url: string, token: string, body?: unknown) => {

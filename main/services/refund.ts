@@ -1,4 +1,5 @@
 /** Bill-level cash-back and item-level refund processing for paid bills. */
+import { loyaltyOn } from './removed-features';
 import { DEAL_COMPONENT_LOCKED, settleDealComponents } from './deals';
 import {
   getDatabase,
@@ -541,7 +542,7 @@ export function validateRefundPreconditions(
   }
   const isStoreCreditRefund = req.method === 'wallet';
   if (isStoreCreditRefund) {
-    const loyaltyEnabled = ['true', '1'].includes(getSettingValue('loyalty_enabled') || '');
+    const loyaltyEnabled = loyaltyOn(getSettingValue('loyalty_enabled'));
     if (!loyaltyEnabled) throw httpError('Store credit is not enabled', 400, 'wallet_disabled');
     if (!bill.customer_id)
       throw httpError(

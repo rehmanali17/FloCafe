@@ -148,7 +148,6 @@ export interface KdsOrder {
   items?: KdsOrderItem[];
   table?: { name: string } | null;
   drive_through?: import('@/components/kds/KdsDriveThroughBadge').KdsDriveThrough | null;
-  partner?: import('@/components/kds/KdsPartnerBadge').KdsPartner | null;
 }
 
 export interface KdsUser {

@@ -85,15 +85,25 @@ function seedTestRegionalDefaults(db: any): void {
   insert('currency', 'INR');
   insert('currency_symbol', '₹');
   insert('timezone', 'Asia/Kolkata');
-  // Production keeps online and channel orders off; suites that exercise that code switch it on.
-  enableChannelOrders(db);
+  // Production keeps these features off; suites that exercise that code switch them on.
+  enableSwitchedOffFeatures(db);
 }
 
-/** For suites that build their own database: online and channel orders are off in production. */
-function enableChannelOrders(db: any): void {
-  db.prepare(
-    "INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('channel_orders_enabled', 'true', ?)",
-  ).run(now());
+/**
+ * Switches back on the features this build keeps off in production (online and channel orders,
+ * the loyalty program, delivery partners), for suites that exercise that remaining code.
+ */
+function enableSwitchedOffFeatures(db: any): void {
+  const insert = db.prepare(
+    'INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)',
+  );
+  for (const key of [
+    'channel_orders_enabled',
+    'loyalty_program_available',
+    'delivery_partners_available',
+  ]) {
+    insert.run(key, 'true', now());
+  }
 }
 
 function initTestDb() {
@@ -505,7 +515,7 @@ module.exports = {
 
   // Database
   initTestDb,
-  enableChannelOrders,
+  enableSwitchedOffFeatures,
   isNativeAbiMismatch,
 
   // Express

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'crypto';
+import { loyaltyOn, loyaltyProgramAvailable } from '../services/removed-features';
 import { Router, Request, Response } from 'express';
 import {
   attachEffectiveAddons,
@@ -54,6 +55,7 @@ import {
   PIN_MAX_ATTEMPTS,
   PIN_WINDOW_MS,
 } from '../middleware/security';
+export { loyaltyOn };
 export {
   checkPinRateLimit,
   isPinRateLimited,
@@ -450,9 +452,8 @@ export function addBillLoyaltyFields(
       `SELECT COALESCE(SUM(amount), 0) as total FROM loyalty_ledger WHERE bill_id = ? AND type = 'debit'`,
     )
     .get(bill.id) as { total: number };
-  const loyaltyEnabled = ['true', '1'].includes(getSettingValue('loyalty_enabled') || '');
   let pointsBalance: number | null = null;
-  if (loyaltyEnabled) {
+  if (loyaltyOn(getSettingValue('loyalty_enabled'))) {
     const credits = db
       .prepare(
         `SELECT COALESCE(SUM(amount), 0) as total FROM loyalty_ledger WHERE customer_id = ? AND type = 'credit'`,
@@ -2970,6 +2971,8 @@ function preparePaymentBatch(
     .filter((line) => line.amountCents > 0);
 
   if (prepared.some((line) => line.payment.method === 'wallet')) {
+    if (!loyaltyProgramAvailable())
+      throw paymentValidationError('Loyalty points cannot be redeemed', 'wallet_unavailable');
     if (!effectiveCustomerId)
       throw paymentValidationError(
         'Customer association is required for wallet payment',
@@ -3007,10 +3010,7 @@ function calculateCashback(
   customerId: string | null,
 ): number {
   if (!customerId) return 0;
-  const enabled = (
-    db.prepare(`SELECT value FROM settings WHERE key = 'loyalty_enabled'`).get() as any
-  )?.value;
-  if (enabled !== 'true' && enabled !== '1') return 0;
+  if (!loyaltyOn(getSettingValue('loyalty_enabled'))) return 0;
   const globalRate = parseFloat(
     (db.prepare(`SELECT value FROM settings WHERE key = 'global_cashback_percent'`).get() as any)
       ?.value || '0',

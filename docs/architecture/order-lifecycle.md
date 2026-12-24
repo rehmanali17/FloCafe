@@ -430,7 +430,11 @@ payments are rejected (`409` with diagnostic code `below_collected_funds`). Disc
 zero collected payments leave the bill `unpaid` until explicitly settled.
 
 Wallet lines debit the customer's loyalty ledger. A paid bill credits cashback when loyalty is
-enabled, excluding the share funded by wallet points.
+enabled, excluding the share funded by wallet points. **The loyalty program is switched off in this
+build:** `loyalty_program_available` is not set, so loyalty reads as off whatever `loyalty_enabled`
+holds (`main/services/removed-features.ts`), no cashback is credited, a wallet line is refused with
+`wallet_unavailable`, store-credit refunds are refused, and `PUT /api/settings/loyalty` refuses to turn
+loyalty on (`400 loyalty_unavailable`). Stored ledger balances are kept untouched.
 
 ## Order status
 

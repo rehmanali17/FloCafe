@@ -1,4 +1,5 @@
 import { Router, Request, Response, RequestHandler } from 'express';
+import { loyaltyOn, loyaltyProgramAvailable } from '../services/removed-features';
 import expressRateLimit from 'express-rate-limit';
 import { isAllowedPrivateIp } from '../middleware/security';
 import { randomUUID } from 'crypto';
@@ -657,7 +658,7 @@ router.get('/loyalty', requirePermission('settings.view'), (req: Request, res: R
   try {
     const s = getAllSettings(getDatabase());
     res.json({
-      loyalty_enabled: s.loyalty_enabled === 'true' || s.loyalty_enabled === '1',
+      loyalty_enabled: loyaltyOn(s.loyalty_enabled),
       global_cashback_percent: parseFloat(s.global_cashback_percent || '0'),
     });
   } catch (error: any) {
@@ -670,6 +671,11 @@ router.get('/loyalty', requirePermission('settings.view'), (req: Request, res: R
 router.put('/loyalty', requirePermission('settings.manage'), (req: Request, res: Response) => {
   try {
     const { loyalty_enabled, global_cashback_percent } = req.body;
+    if ((loyalty_enabled === true || loyalty_enabled === 'true') && !loyaltyProgramAvailable()) {
+      return res
+        .status(400)
+        .json({ error: 'The loyalty program is not available', code: 'loyalty_unavailable' });
+    }
 
     let finalGlobalCb: number | undefined = undefined;
     if (global_cashback_percent !== undefined) {
@@ -695,7 +701,7 @@ router.put('/loyalty', requirePermission('settings.manage'), (req: Request, res:
     );
     const s = getAllSettings(db);
     res.json({
-      loyalty_enabled: s.loyalty_enabled === 'true' || s.loyalty_enabled === '1',
+      loyalty_enabled: loyaltyOn(s.loyalty_enabled),
       global_cashback_percent: parseFloat(s.global_cashback_percent || '0'),
     });
   } catch (error: any) {
@@ -2350,7 +2356,6 @@ const ALLOWED_WILDCARD_KEYS = new Set([
   'bill_show_large_order_number',
   'tax_scheme',
   'taxes_enabled',
-  'loyalty_enabled',
   'language',
   'kds_default_view',
   'printer_method',

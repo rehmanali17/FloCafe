@@ -789,7 +789,7 @@ async function main() {
 
   // ── The POS side ──────────────────────────────────────────────────────────
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   await startServer();
   base = `http://127.0.0.1:${getServerPort()}`;
   const owner = seedOwnerUser(db());
@@ -2293,7 +2293,7 @@ async function main() {
   );
   gatewayConnector.stop();
   db_.initDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db_.getDatabase());
   const columns = (db().prepare('PRAGMA table_info(channel_orders)').all() as any[]).map(
     (c) => c.name,
   );

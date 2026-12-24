@@ -4,7 +4,7 @@ import BirthdayBadge from './BirthdayBadge';
 import { useState, useRef, useEffect } from 'react';
 import api from '@/lib/api';
 import { useCartStore } from '@/store/cart';
-import { X, Pencil, Gift, Search, Phone, User, Loader2 } from 'lucide-react';
+import { X, Pencil, Search, Phone, User, Loader2 } from 'lucide-react';
 import type { Customer } from '@/lib/types';
 import EditCustomerModal from './EditCustomerModal';
 import CreateCustomerModal from './CreateCustomerModal';
@@ -70,7 +70,6 @@ export default function CustomerSearch({
     initialField?: 'phone' | 'name';
   } | null>(null);
 
-  const [loyaltyPoints, setLoyaltyPoints] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const requestAbortRef = useRef<AbortController | null>(null);
   const searchRequestIdRef = useRef(0);
@@ -84,28 +83,6 @@ export default function CustomerSearch({
     onModalOpenChange?.(customerModalOpen);
     return () => onModalOpenChange?.(false);
   }, [customerModalOpen, onModalOpenChange]);
-
-  // Reset stale points synchronously during render when customer changes
-  const [syncedCustomerId, setSyncedCustomerId] = useState(customer?.id ?? null);
-  if ((customer?.id ?? null) !== syncedCustomerId) {
-    setSyncedCustomerId(customer?.id ?? null);
-    setLoyaltyPoints(null);
-  }
-
-  useEffect(() => {
-    if (!customer) return;
-    const controller = new AbortController();
-    api
-      .get(`/customers/${customer.id}/wallet`, { signal: controller.signal })
-      .then((res) => setLoyaltyPoints(res.data.balance))
-      .catch((err: unknown) => {
-        if (err instanceof Error && (err.name === 'CanceledError' || err.name === 'AbortError'))
-          return;
-        setLoyaltyPoints(null);
-      });
-    return () => controller.abort();
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [customer?.id]);
 
   useEffect(() => {
     const requestedId = cart.customerId;
@@ -334,12 +311,6 @@ export default function CustomerSearch({
                 <Ltr>{customer.phone}</Ltr>
               </span>
               <Pencil size={14} className="text-brand/60 dark:text-indigo-300 shrink-0" />
-              {!!loyaltyPoints && loyaltyPoints > 0 && (
-                <span className="flex items-center gap-0.5 text-xs font-medium text-brand dark:text-indigo-300 bg-card/70 rounded-full px-1.5 py-0.5 shrink-0">
-                  <Gift size={11} />
-                  {t('loyaltyPointsShort', { count: loyaltyPoints })}
-                </span>
-              )}
               {hasTags && <TagBadges counts={customer.tag_counts!} />}
               <BirthdayBadge customerId={customer.id} />
             </button>
@@ -394,12 +365,6 @@ export default function CustomerSearch({
             <X size={16} />
           </button>
         </div>
-        {!!loyaltyPoints && loyaltyPoints > 0 && (
-          <span className="inline-flex items-center gap-0.5 text-xs font-medium text-brand dark:text-indigo-300 bg-brand-light dark:bg-[var(--color-brand-light)] rounded-full px-1.5 py-0.5">
-            <Gift size={11} />
-            {t('loyaltyPointsShort', { count: loyaltyPoints })}
-          </span>
-        )}
         {hasTags && <TagBadges counts={customer.tag_counts!} />}
         <BirthdayBadge customerId={customer.id} />
         {editingCustomer && (
@@ -506,18 +471,6 @@ export default function CustomerSearch({
                           </div>
                         )}
                       </div>
-                      {cust.wallet_balance !== undefined && cust.wallet_balance > 0 && (
-                        <span
-                          className={`text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${
-                            isSelected
-                              ? 'bg-white/20 text-white'
-                              : 'bg-brand-light dark:bg-[var(--color-brand-light)] text-brand dark:text-indigo-300'
-                          }`}
-                        >
-                          <Gift size={11} className="inline me-0.5" />
-                          {cust.wallet_balance}
-                        </span>
-                      )}
                     </button>
                   );
                 })}

@@ -1,4 +1,5 @@
 import { getDatabase, now } from '../../db';
+import { deliveryPartnersAvailable } from '../removed-features';
 import {
   PARTNER_CAPABILITY_KEYS,
   partnerById,
@@ -45,6 +46,8 @@ function toConnection(row: Record<string, any>): PartnerConnection {
 }
 
 export function getConnection(db: Db, provider: string): PartnerConnection | null {
+  // Switched off, no partner counts as connected, so every sync, webhook and dispatch stops.
+  if (!deliveryPartnersAvailable()) return null;
   const row = db.prepare('SELECT * FROM partner_connections WHERE provider = ?').get(provider);
   return row ? toConnection(row as Record<string, any>) : null;
 }
@@ -64,6 +67,13 @@ export async function connectPartner(
   provider: string,
   input: { credentials?: Record<string, unknown>; store_ref?: unknown },
 ): Promise<PartnerConnection> {
+  if (!deliveryPartnersAvailable()) {
+    throw new PartnerError(
+      409,
+      'Delivery partner integrations are not available',
+      'partners_unavailable',
+    );
+  }
   const definition = partnerById(provider);
   if (!definition) throw new PartnerError(404, 'Unknown partner', 'unknown_partner');
   const adapter = adapterFor(provider);

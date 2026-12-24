@@ -190,7 +190,7 @@ const PAGE_DEFINITIONS: readonly PageDefinition[] = [
     href: '/customers',
     navKey: 'customers',
     icon: 'customers',
-    keywords: ['customers', 'guests', 'crm', 'loyalty', 'directory'],
+    keywords: ['customers', 'guests', 'crm', 'directory'],
     isVisible: (ctx) => tenantCan(ctx.tenant, 'customers.view'),
   },
   {

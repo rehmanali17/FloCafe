@@ -9,7 +9,7 @@ import {
   isServerBillPrintingEnabled,
   parseItemJson,
 } from '../db';
-import { getOrderWithItems } from './bills';
+import { getOrderWithItems, loyaltyOn } from './bills';
 import { loadProductRelationsBatch } from './products';
 import { randomUUID } from 'node:crypto';
 import {
@@ -1263,7 +1263,7 @@ router.post(
           .get(bill.id) as { total: number };
         pointsRedeemed = redeemed.total;
 
-        if (['true', '1'].includes(settings.loyalty_enabled || '')) {
+        if (loyaltyOn(settings.loyalty_enabled)) {
           const credits = db
             .prepare(
               `SELECT COALESCE(SUM(amount), 0) as total FROM loyalty_ledger WHERE customer_id = ? AND type = 'credit'`,

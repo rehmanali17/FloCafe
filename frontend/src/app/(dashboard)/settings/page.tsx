@@ -134,10 +134,6 @@ const CustomersSettingsTab = dynamic(
   () => import('@/components/settings/CustomersSettingsTab').then((m) => m.CustomersSettingsTab),
   { ssr: false, loading: renderTabLoading },
 );
-const LoyaltySettingsTab = dynamic(() => import('@/components/settings/LoyaltySettingsTab'), {
-  ssr: false,
-  loading: renderTabLoading,
-});
 const DiscountsSettingsTab = dynamic(() => import('@/components/settings/DiscountsSettingsTab'), {
   ssr: false,
   loading: renderTabLoading,
@@ -438,15 +434,6 @@ export default function SettingsPage() {
   const hasStoreAttentionForTenant =
     currentTenant?.id != null && cloudAttentionTenantId === currentTenant.id;
   const { confirm, ConfirmDialog } = useConfirm();
-
-  const [loyaltyEnabled, setLoyaltyEnabled] = useState(false);
-  const [savedLoyaltyEnabled, setSavedLoyaltyEnabled] = useState(false);
-  const [globalCashbackPercent, setGlobalCashbackPercent] = useState('0');
-  const [savedGlobalCashbackPercent, setSavedGlobalCashbackPercent] = useState('0');
-  const loyaltyFormRef = useRef({ loyaltyEnabled, globalCashbackPercent });
-  const [globalRateCandidates, setGlobalRateCandidates] = useState(0);
-  const [applyingGlobalRate, setApplyingGlobalRate] = useState(false);
-  const [savingLoyalty, setSavingLoyalty] = useState(false);
 
   // Discount settings
   const normalizeDiscountPercentage = (value: unknown) =>
@@ -1869,7 +1856,6 @@ export default function SettingsPage() {
   }, [currentTenant?.id]);
 
   useEffect(() => {
-    loyaltyFormRef.current = { loyaltyEnabled, globalCashbackPercent };
     discountFormRef.current = {
       discountMaxPct,
       discountMaxAmount,
@@ -1883,8 +1869,6 @@ export default function SettingsPage() {
     cloudSettingsRef.current = cloudSettings;
     orderNumberFormRef.current = orderNumberForm;
   }, [
-    loyaltyEnabled,
-    globalCashbackPercent,
     discountMaxPct,
     discountMaxAmount,
     discountMode,
@@ -1918,9 +1902,8 @@ export default function SettingsPage() {
 
   const resetBusiness = async () => {
     try {
-      const [businessRes, loyaltyRes, discountRes, orderNumberingRes] = await Promise.all([
+      const [businessRes, discountRes, orderNumberingRes] = await Promise.all([
         api.get('/settings/business'),
-        api.get('/settings/loyalty'),
         api.get('/settings/discount'),
         api.get('/settings/order-numbering'),
       ]);
@@ -1989,11 +1972,6 @@ export default function SettingsPage() {
         ...d,
         ...billDisplay,
       });
-
-      setLoyaltyEnabled(!!loyaltyRes.data.loyalty_enabled);
-      setSavedLoyaltyEnabled(!!loyaltyRes.data.loyalty_enabled);
-      setGlobalCashbackPercent(String(loyaltyRes.data.global_cashback_percent ?? 0));
-      setSavedGlobalCashbackPercent(String(loyaltyRes.data.global_cashback_percent ?? 0));
 
       if (discountRes.data.discount_max_percentage !== undefined) {
         const value = normalizeDiscountPercentage(discountRes.data.discount_max_percentage);
@@ -2807,32 +2785,6 @@ export default function SettingsPage() {
           setServerAppEnabledSetting(data.setting?.value !== 'false');
           setServerAppBillPrintingEnabledSetting(billPrintData.setting?.value === 'true');
         }
-        return;
-      }
-      if (tab === 'loyalty') {
-        const loyaltyAtHydrationStart = { ...loyaltyFormRef.current };
-        const [loyaltyResponse, candidatesResponse] = await Promise.all([
-          get('/settings/loyalty'),
-          canManageCatalog
-            ? get('/products/loyalty/global-rate-candidates')
-            : Promise.resolve({ data: { count: 0 } }),
-        ]);
-        if (!active()) return;
-        const loadedLoyalty = {
-          loyaltyEnabled: !!loyaltyResponse.data.loyalty_enabled,
-          globalCashbackPercent: String(loyaltyResponse.data.global_cashback_percent ?? 0),
-        };
-        const mergedLoyalty = mergeHydratedValues(
-          loyaltyFormRef.current,
-          loyaltyAtHydrationStart,
-          loadedLoyalty,
-          hydrationTouchSnapshot,
-        );
-        setLoyaltyEnabled(mergedLoyalty.loyaltyEnabled);
-        setSavedLoyaltyEnabled(loadedLoyalty.loyaltyEnabled);
-        setGlobalCashbackPercent(mergedLoyalty.globalCashbackPercent);
-        setSavedGlobalCashbackPercent(loadedLoyalty.globalCashbackPercent);
-        setGlobalRateCandidates(Number(candidatesResponse.data.count) || 0);
         return;
       }
       if (tab === 'discounts') {
@@ -3687,42 +3639,6 @@ export default function SettingsPage() {
     }
   };
 
-  const saveLoyalty = async (silent = false) => {
-    if (!isAdmin) return;
-    setSavingLoyalty(true);
-    try {
-      const parsedRate = Math.min(100, Math.max(0, parseFloat(globalCashbackPercent) || 0));
-      await api.put('/settings/loyalty', {
-        loyalty_enabled: loyaltyEnabled,
-        global_cashback_percent: parsedRate,
-      });
-      setSavedLoyaltyEnabled(loyaltyEnabled);
-      setGlobalCashbackPercent(String(parsedRate));
-      setSavedGlobalCashbackPercent(String(parsedRate));
-      if (!silent) toast.success(t('loyaltySaved'));
-    } catch (err) {
-      if (!silent) toast.error(t('saveFailed'));
-      throw err;
-    } finally {
-      setSavingLoyalty(false);
-    }
-  };
-
-  const applyGlobalRateToProducts = async () => {
-    if (!canManageCatalog) return;
-    setApplyingGlobalRate(true);
-    try {
-      const res = await api.post('/products/loyalty/apply-global-rate');
-      const updated = Number(res.data.updated) || 0;
-      setGlobalRateCandidates(0);
-      toast.success(t('applyGlobalRateDone', { count: updated }));
-    } catch {
-      toast.error(t('saveFailed'));
-    } finally {
-      setApplyingGlobalRate(false);
-    }
-  };
-
   const saveDiscount = async (silent = false) => {
     if (!isAdmin) return;
     setSavingDiscount(true);
@@ -3955,8 +3871,6 @@ export default function SettingsPage() {
       await resetBusiness();
     } else {
       setForm(savedBusiness);
-      setLoyaltyEnabled(savedLoyaltyEnabled);
-      setGlobalCashbackPercent(savedGlobalCashbackPercent);
       setDiscountMaxPct(savedDiscountMaxPct);
       setDiscountMaxAmount(savedDiscountMaxAmount);
       setDiscountMode(savedDiscountMode);
@@ -3974,7 +3888,7 @@ export default function SettingsPage() {
       const tabsToHydrate = [
         ...(isAdmin ? ['store'] : []),
         ...(isAdmin || canManagePrinters ? ['receipts-printers'] : []),
-        ...(isAdmin ? ['loyalty', 'discounts'] : []),
+        ...(isAdmin ? ['discounts'] : []),
         ...(canManageCloud ? ['mobile-access'] : []),
       ];
       await Promise.all(
@@ -4004,7 +3918,6 @@ export default function SettingsPage() {
         }
         await Promise.all([
           isAdmin ? saveBusinessInfo(true) : Promise.resolve(),
-          isAdmin ? saveLoyalty(true) : Promise.resolve(),
           isAdmin ? saveDiscount(true) : Promise.resolve(),
           canManageCloud ? saveCloud(true) : Promise.resolve(),
           isAdmin ? saveOrderNumbering(true) : Promise.resolve(),
@@ -4032,8 +3945,6 @@ export default function SettingsPage() {
     isAdmin &&
     (JSON.stringify(form) !== JSON.stringify(savedBusiness) ||
       JSON.stringify(billForm) !== JSON.stringify(savedBillForm) ||
-      loyaltyEnabled !== savedLoyaltyEnabled ||
-      globalCashbackPercent !== savedGlobalCashbackPercent ||
       discountMaxPct !== savedDiscountMaxPct ||
       discountMaxAmount !== savedDiscountMaxAmount ||
       discountMode !== savedDiscountMode ||
@@ -4359,12 +4270,6 @@ export default function SettingsPage() {
               />
             )}
             <SettingsNavItem
-              label={t('loyalty')}
-              value="loyalty"
-              active={activeTab}
-              onClick={handleSettingsTabChange}
-            />
-            <SettingsNavItem
               label={t('discounts')}
               value="discounts"
               active={activeTab}
@@ -4606,28 +4511,6 @@ export default function SettingsPage() {
                 <CustomersSettingsTab key={currentTenant?.id} />
               </TabsContent>
             )}
-
-            <TabsContent value="loyalty">
-              <LoyaltySettingsTab
-                isAdmin={isAdmin}
-                canManageCatalog={canManageCatalog}
-                loyaltyEnabled={loyaltyEnabled}
-                globalCashbackPercent={globalCashbackPercent}
-                globalRateCandidates={globalRateCandidates}
-                applyingGlobalRate={applyingGlobalRate}
-                onChangeLoyaltyEnabled={(v) => {
-                  markHydrationTouched('loyaltyEnabled');
-                  setLoyaltyEnabled(v);
-                }}
-                onChangeGlobalCashbackPercent={(value) => {
-                  markHydrationTouched('globalCashbackPercent');
-                  setGlobalCashbackPercent(value);
-                }}
-                onApplyGlobalRateToProducts={() => {
-                  void applyGlobalRateToProducts();
-                }}
-              />
-            </TabsContent>
 
             <TabsContent value="discounts">
               <DiscountsSettingsTab
@@ -4984,7 +4867,6 @@ export default function SettingsPage() {
                 onClick={resetAllSettings}
                 disabled={
                   savingBusiness ||
-                  savingLoyalty ||
                   savingDiscount ||
                   savingCloud ||
                   savingOrderNumbering ||
@@ -4999,7 +4881,6 @@ export default function SettingsPage() {
                 onClick={saveAllSettings}
                 disabled={
                   savingBusiness ||
-                  savingLoyalty ||
                   savingDiscount ||
                   savingCloud ||
                   savingOrderNumbering ||
@@ -5009,7 +4890,6 @@ export default function SettingsPage() {
                 className="px-4 py-1.5 text-sm bg-brand hover:opacity-90 rounded-full font-medium transition-colors disabled:opacity-50 text-white"
               >
                 {savingBusiness ||
-                savingLoyalty ||
                 savingDiscount ||
                 savingCloud ||
                 savingOrderNumbering ||

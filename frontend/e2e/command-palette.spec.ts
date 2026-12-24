@@ -351,7 +351,7 @@ test.describe('Global Command Palette', () => {
     await saveEvidenceScreenshot(page, 'command-palette-rtl-dark.png');
   });
 
-  test('Browser Back dismisses open palette, desktop cmd-k event toggles palette, and loyalty ledger blocks shortcuts', async ({
+  test('Browser Back dismisses open palette, desktop cmd-k event toggles palette, and a customer dialog blocks shortcuts', async ({
     page,
   }) => {
     const dialog = page.getByTestId('command-palette-dialog');
@@ -392,11 +392,11 @@ test.describe('Global Command Palette', () => {
     await expect(dialog).not.toBeVisible();
     await expect(sidebarOrdersLink).not.toBeFocused();
 
-    // Loyalty ledger modal on /customers blocks both Ctrl+J and Ctrl+K
+    // The customer edit dialog on /customers blocks both Ctrl+J and Ctrl+K
     await page.goto(`${BASE}/customers`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 });
 
-    // Ensure at least one customer exists so we can open its loyalty ledger
+    // Ensure at least one customer exists so we can open its edit dialog
     const hasRow = await page
       .locator('tbody tr')
       .first()
@@ -413,22 +413,17 @@ test.describe('Global Command Palette', () => {
       await expect(page.locator('tbody tr').first()).toBeVisible({ timeout: 15_000 });
     }
 
-    await page
-      .locator('tbody tr')
-      .first()
-      .getByRole('button', { name: /loyalty|ledger/i })
-      .first()
-      .click();
-    const ledgerModal = page.getByTestId('loyalty-ledger-modal');
-    await expect(ledgerModal).toBeVisible();
+    await page.locator('tbody tr').first().getByRole('button', { name: 'Edit' }).first().click();
+    const customerDialog = page.getByRole('dialog', { name: /edit/i });
+    await expect(customerDialog).toBeVisible();
 
     await page.keyboard.press('Control+j');
     await expect(dialog).not.toBeVisible();
     await page.keyboard.press('Control+k');
     await expect(dialog).not.toBeVisible();
 
-    await page.keyboard.press('Escape');
-    await expect(ledgerModal).not.toBeVisible();
+    await customerDialog.getByRole('button', { name: 'Close' }).click();
+    await expect(customerDialog).not.toBeVisible();
   });
 });
 

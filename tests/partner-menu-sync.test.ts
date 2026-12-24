@@ -65,7 +65,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function main() {
   initDatabase();
   const db = getDatabase();
-  require('./helpers/test-setup').enableChannelOrders(db);
+  require('./helpers/test-setup').enableSwitchedOffFeatures(db);
   const owner = seedOwnerUser(db);
   upsertSettings({ country: 'US', currency: 'USD', timezone: 'America/New_York' });
   const ts = now();

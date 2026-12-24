@@ -178,7 +178,7 @@ Both scripts ask whether to keep application data. Do not choose their data-purg
   <tr>
     <td width="50%" valign="top">
       <h3>Split Payments &amp; Multi-Tender Checkout</h3>
-      <p>Split bills equally across diners or by items into separate checks, and combine cash, card, custom payment methods, and loyalty point redemptions on a single order with automatic balance and change tracking.</p>
+      <p>Split bills equally across diners or by items into separate checks, and combine cash, card, and custom payment methods on a single order with automatic balance and change tracking.</p>
     </td>
     <td width="50%">
       <picture>
@@ -238,7 +238,7 @@ Both scripts ask whether to keep application data. Do not choose their data-purg
 - **WhatsApp receipts & automations:** Send digital bills, scheduled day-close Z-reports to the owner, and configurable customer follow-ups with quiet hours, weekly caps, and automatic opt-out handling.
 - **Secure LAN HTTPS:** In-process local CA and guided trust setup (`/trust`) so LAN browsers get HTTPS origins for direct WebUSB thermal printing without an external proxy.
 - **Granular roles, permissions & audit log:** Owner, Manager, Cashier, Server, and Chef roles with owner-configurable permissions, Master PIN protection, PIN quick-switch, and a full searchable audit history.
-- **Multi-counter, scheduled orders & expenses:** Separate order-capture and cashier terminals over LAN, scheduled future orders, expense tracking, customer CRM and loyalty points, dark mode with accent themes, and a local Integration API with webhooks.
+- **Multi-counter, scheduled orders & expenses:** Separate order-capture and cashier terminals over LAN, scheduled future orders, expense tracking, customer CRM, dark mode with accent themes, and a local Integration API with webhooks.
 - **Global localization & signed tax packs:** 32 localized UI languages (including RTL Arabic, Persian, and Urdu), 245 country profiles across 153 currencies, signed data-only country tax packs, and a local manual tax rule engine.
 
 ## Project status

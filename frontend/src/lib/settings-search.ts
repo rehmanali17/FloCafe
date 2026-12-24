@@ -16,7 +16,6 @@ export type SettingsTabValue =
   | 'qr-menu'
   | 'counters'
   | 'customers'
-  | 'loyalty'
   | 'discounts'
   | 'mobile-access'
   | 'data'
@@ -774,7 +773,6 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
       'debit card',
       'upi',
       'qr payment',
-      'loyalty wallet',
       'bank transfer',
       'custom payment method',
       'merge payment methods',
@@ -1534,33 +1532,6 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
   },
 
   // ─── Customers: Loyalty ────────────────────────────────────────────────────
-  {
-    id: 'loyalty-program',
-    tab: 'loyalty',
-    groupLabelKey: 'navGroupCustomers',
-    tabLabelKey: 'loyalty',
-    titleKey: 'loyaltyProgram',
-    hintKey: 'loyaltyHint',
-    extraKeys: [
-      'loyalty',
-      'enableLoyaltyProgram',
-      'globalLoyaltyRate',
-      'globalLoyaltyRateHint',
-      'applyGlobalRateTitle',
-    ],
-    keywords: [
-      'loyalty',
-      'loyalty program',
-      'cashback',
-      'points',
-      'reward points',
-      'rewards',
-      'global earning rate',
-      'loyalty wallet',
-      'customer points',
-      'redeem points',
-    ],
-  },
 
   // ─── Customers: Discounts ──────────────────────────────────────────────────
   {

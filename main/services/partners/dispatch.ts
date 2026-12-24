@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { deliveryPartnersAvailable } from '../removed-features';
 import { getDatabase, now, withTxn } from '../../db';
 import { recordAudit } from '../audit-log';
 import { adapterFor } from './adapters';
@@ -37,6 +38,7 @@ function requestFor(order: Row): PartnerDispatchRequest {
 
 /** Side-by-side quotes from every connected logistics partner that can quote. */
 export async function quoteDelivery(db: Db, orderId: number): Promise<PartnerQuote[]> {
+  if (!deliveryPartnersAvailable()) return [];
   const order = deliveryOrder(db, orderId);
   if (!String(order.delivery_address ?? '').trim()) {
     throw new PartnerError(409, 'The order has no delivery address', 'no_address');

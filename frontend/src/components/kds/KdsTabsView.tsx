@@ -1,7 +1,6 @@
 'use client';
 
 import KdsDriveThroughBadge from './KdsDriveThroughBadge';
-import KdsPartnerBadge from './KdsPartnerBadge';
 import { ChevronRight, Clock } from 'lucide-react';
 import { useState } from 'react';
 import { ElapsedTime } from '@/components/kds/ElapsedTime';
@@ -123,7 +122,6 @@ export function KdsTabsView({ orders, updating, updateItemStatus }: KdsTabsViewP
                       : order.type}
                   </Badge>
                   <KdsDriveThroughBadge info={order.drive_through} />
-                  <KdsPartnerBadge info={order.partner} />
                   {order.table?.name && (
                     <Badge variant="secondary">{t('tableLabel', { name: order.table.name })}</Badge>
                   )}
