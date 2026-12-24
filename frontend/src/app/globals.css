@@ -658,3 +658,143 @@ html[data-demo='true'] body::after {
   pointer-events: none;
   z-index: 1999;
 }
+
+/* Native checkboxes and radios share one tappable, brand-filled look across the app. Layered as
+ * base styles, so a control's own size or margin utilities still win. */
+@layer base {
+  input[type="checkbox"],
+  input[type="radio"] {
+    --flo-control-accent: var(--flo-accent-solid, #3248ff);
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    vertical-align: middle;
+    border: 1.5px solid color-mix(in oklab, var(--foreground) 32%, transparent);
+    border-radius: 0.3125rem;
+    background-color: var(--card);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      transform 80ms ease;
+  }
+  input[type="radio"] {
+    border-radius: 9999px;
+  }
+  input[type="checkbox"][class*="text-red"],
+  input[type="checkbox"][class*="text-destructive"] {
+    --flo-control-accent: var(--destructive);
+  }
+  input[type="checkbox"]::before,
+  input[type="radio"]::before {
+    content: "";
+    transform: scale(0);
+    transition: transform 120ms ease;
+  }
+  input[type="checkbox"]::before {
+    width: 0.7em;
+    height: 0.7em;
+    min-width: 0.625rem;
+    min-height: 0.625rem;
+    background-color: white;
+    mask: var(--flo-checkbox-mark) center / contain no-repeat;
+  }
+  input[type="radio"]::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: white;
+  }
+  input[type="checkbox"]:checked,
+  input[type="checkbox"]:indeterminate,
+  input[type="radio"]:checked {
+    border-color: var(--flo-control-accent);
+    background-color: var(--flo-control-accent);
+  }
+  input[type="checkbox"]:checked::before,
+  input[type="radio"]:checked::before {
+    transform: scale(1);
+  }
+  input[type="checkbox"]:indeterminate::before {
+    --flo-checkbox-mark: var(--flo-checkbox-dash);
+    transform: scale(1);
+  }
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible {
+    outline: 2px solid var(--flo-accent-ring, #3248ff80);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+:root {
+  --flo-checkbox-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --flo-checkbox-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Text fields and selects ease their border and focus ring, and hint at the accent on hover. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(
+      :disabled
+    ):not(:focus):hover,
+  select:not(:disabled):not(:focus):hover,
+  textarea:not(:disabled):not(:focus):hover {
+    border-color: color-mix(in oklab, var(--flo-accent-solid, #3248ff) 45%, var(--border));
+  }
+  input[type="checkbox"]:not(:disabled):not(:checked):hover,
+  input[type="radio"]:not(:disabled):not(:checked):hover {
+    border-color: var(--flo-control-accent);
+  }
+}
+
+/* A tapped checkbox or radio dips slightly, so the change is felt before it is seen. */
+input[type="checkbox"]:not(:disabled):active,
+input[type="radio"]:not(:disabled):active {
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="checkbox"]::before,
+  input[type="radio"]::before,
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+  input[type="checkbox"]:not(:disabled):active,
+  input[type="radio"]:not(:disabled):active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"],
+  input[type="radio"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+  input[type="checkbox"]::before,
+  input[type="radio"]::before {
+    content: none;
+  }
+}

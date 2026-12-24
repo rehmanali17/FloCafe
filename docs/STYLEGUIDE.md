@@ -66,6 +66,20 @@ POS terminals, kitchen displays, and waiter devices are operated by touch during
 - Native `<input type="number">` spinners are hidden globally in `globals.css`; pair numeric fields
   with explicit `-` / `+` buttons sized for touch.
 
+## Native form controls
+
+`frontend/src/app/globals.css` styles native controls app-wide, so components use plain elements:
+
+- Checkboxes and radios are drawn with `appearance: none`: an 18px box (radio: circle) with an
+  outlined border, filled with the user's accent (`--flo-accent-solid`) and a white tick or dot when
+  checked, a dash when `indeterminate`, a visible accent focus ring, and a slight press-down on tap.
+  A checkbox whose class includes `text-red` or `text-destructive` fills with `--destructive`. They
+  are base-layer styles, so size utilities such as `size-5` still apply.
+- Text fields, selects and textareas ease their border and focus changes, and on hover-capable
+  devices tint the border toward the accent.
+- Transitions and the press effect are off under `prefers-reduced-motion`, and forced-colors mode
+  falls back to the system controls.
+
 ## Numeric typography (`tabular-nums`)
 
 Apply `tabular-nums` to every dynamic numeric display that updates in place or aligns vertically:
