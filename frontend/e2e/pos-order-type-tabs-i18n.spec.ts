@@ -4,12 +4,11 @@ import * as path from 'path';
 import { E2E_BASE_URL as BASE } from './helpers/urls';
 import { loginWithPassword, setLanguage } from './helpers/test-auth';
 
-type OrderTypeKey = 'dine_in' | 'takeaway' | 'delivery' | 'online';
+type OrderTypeKey = 'dine_in' | 'takeaway' | 'delivery';
 
 interface LocaleOrderTypes {
   code: 'en' | 'ar' | 'de' | 'ta' | 'tr';
   dir: 'ltr' | 'rtl';
-  expectCompactDesktop: boolean;
   labels: Record<OrderTypeKey, string>;
 }
 
@@ -21,14 +20,12 @@ function loadOrderTypeLabels(code: LocaleOrderTypes['code']): Record<OrderTypeKe
       orderTypeDineIn: string;
       orderTypeTakeaway: string;
       orderTypeDelivery: string;
-      orderTypeOnline: string;
     };
   };
   return {
     dine_in: raw.pos.orderTypeDineIn,
     takeaway: raw.pos.orderTypeTakeaway,
     delivery: raw.pos.orderTypeDelivery,
-    online: raw.pos.orderTypeOnline,
   };
 }
 
@@ -36,36 +33,31 @@ const LOCALE_CASES: LocaleOrderTypes[] = [
   {
     code: 'ar',
     dir: 'rtl',
-    expectCompactDesktop: true,
     labels: loadOrderTypeLabels('ar'),
   },
   {
     code: 'de',
     dir: 'ltr',
-    expectCompactDesktop: true,
     labels: loadOrderTypeLabels('de'),
   },
   {
     code: 'ta',
     dir: 'ltr',
-    expectCompactDesktop: true,
     labels: loadOrderTypeLabels('ta'),
   },
   {
     code: 'tr',
     dir: 'ltr',
-    expectCompactDesktop: true,
     labels: loadOrderTypeLabels('tr'),
   },
   {
     code: 'en',
     dir: 'ltr',
-    expectCompactDesktop: false,
     labels: loadOrderTypeLabels('en'),
   },
 ];
 
-const ORDER_TYPE_SEQUENCE: OrderTypeKey[] = ['dine_in', 'takeaway', 'delivery', 'online'];
+const ORDER_TYPE_SEQUENCE: OrderTypeKey[] = ['dine_in', 'takeaway', 'delivery'];
 
 async function assertOrderTypeStripGeometry(
   cartShell: Locator,
@@ -80,6 +72,10 @@ async function assertOrderTypeStripGeometry(
   }));
 
   const track = buttons[0].locator.locator('..');
+  await expect(
+    cartShell.getByTestId('pos-order-type-tabs').getByRole('button'),
+    `${localeCase.code}: online orders are not offered`,
+  ).toHaveCount(ORDER_TYPE_SEQUENCE.length);
   await expect(track).toBeVisible();
   await expect(track).toHaveAttribute('role', 'group');
   await expect(track).toHaveAttribute('data-testid', 'pos-order-type-tabs');
@@ -181,7 +177,7 @@ async function assertOrderTypeStripGeometry(
     boxes.push({ type, ...box! });
   }
 
-  // Inline direction order check: LTR runs dine_in -> online left-to-right; RTL runs right-to-left
+  // Inline direction order check: LTR runs dine_in -> delivery left-to-right; RTL runs right-to-left
   if (localeCase.dir === 'ltr') {
     for (let i = 0; i < boxes.length - 1; i++) {
       expect(
@@ -242,20 +238,19 @@ test('POS cart order-type tabs never overflow, wrap, or overlap across LTR and R
       const desktopCart = page.getByTestId('cart-shell').first();
       await expect(desktopCart).toBeVisible();
 
-      // Walk all 4 order types via 1-tap accessible-name clicks and verify geometry in each state
+      // The strip picks full or compact labels from the space it has; whichever it picks, the
+      // tabs must not overflow, wrap or overlap. Walk every order type and check each state.
+      const compactNow = async () =>
+        (await desktopCart.getByTestId('pos-order-type-tabs').getAttribute('data-compact')) ===
+        'true';
       for (const targetType of ORDER_TYPE_SEQUENCE) {
         const targetLabel = localeCase.labels[targetType];
         await desktopCart.getByRole('button', { name: targetLabel, exact: true }).click();
-        await assertOrderTypeStripGeometry(
-          desktopCart,
-          localeCase,
-          targetType,
-          localeCase.expectCompactDesktop,
-        );
+        await assertOrderTypeStripGeometry(desktopCart, localeCase, targetType, await compactNow());
       }
 
-      if (localeCase.expectCompactDesktop) {
-        // Active is currently 'online'; hover & focus inactive icon buttons to verify accessible tooltips
+      if (await compactNow()) {
+        // Active is currently 'delivery'; hover & focus inactive icon buttons to verify accessible tooltips
         await assertTooltipOnCompactInactiveSegments(
           page,
           desktopCart,
@@ -267,11 +262,11 @@ test('POS cart order-type tabs never overflow, wrap, or overlap across LTR and R
         await desktopCart.evaluate((el) => {
           (el as HTMLElement).style.width = '220px';
         });
-        await assertOrderTypeStripGeometry(desktopCart, localeCase, 'online', true);
+        await assertOrderTypeStripGeometry(desktopCart, localeCase, 'delivery', true);
         await desktopCart.evaluate((el) => {
           (el as HTMLElement).style.width = '';
         });
-        await assertOrderTypeStripGeometry(desktopCart, localeCase, 'online', false);
+        await assertOrderTypeStripGeometry(desktopCart, localeCase, 'delivery', false);
 
         // Root font-size scaling check: at a 32px root font near the fit boundary, full-mode spacing
         // (px-0.5 + gap-0.5) scales with root font size and switches cleanly to compact mode instead of truncating in full mode.
@@ -296,7 +291,9 @@ test('POS cart order-type tabs never overflow, wrap, or overlap across LTR and R
             range.selectNodeContents(span);
             sumLabels += Math.ceil(Math.max(span.scrollWidth, range.getBoundingClientRect().width));
           }
-          const targetAvailableWidth = 3 * trackGap + sumLabels + 90;
+          // Slack below what full labels need: about 22px per tab (icon and padding at this size).
+          const targetAvailableWidth =
+            (spans.length - 1) * trackGap + sumLabels + 22 * spans.length;
           const cartOuterDelta =
             cartEl.getBoundingClientRect().width - (trackEl.clientWidth - trackPad);
           (cartEl as HTMLElement).style.width =
@@ -307,7 +304,7 @@ test('POS cart order-type tabs never overflow, wrap, or overlap across LTR and R
           await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
         });
         try {
-          await assertOrderTypeStripGeometry(desktopCart, localeCase, 'online', true);
+          await assertOrderTypeStripGeometry(desktopCart, localeCase, 'delivery', true);
         } finally {
           await desktopCart.evaluate(async (cartEl) => {
             (cartEl as HTMLElement).style.width = '';
@@ -318,7 +315,7 @@ test('POS cart order-type tabs never overflow, wrap, or overlap across LTR and R
             await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
           });
         }
-        await assertOrderTypeStripGeometry(desktopCart, localeCase, 'online', false);
+        await assertOrderTypeStripGeometry(desktopCart, localeCase, 'delivery', false);
 
         // Inactive truncated label check: if a visible inactive label truncates, hover and keyboard focus still expose tooltips.
         const inactiveDineInBtn = desktopCart.getByRole('button', {
@@ -378,7 +375,10 @@ test('POS cart order-type tabs never overflow, wrap, or overlap across LTR and R
 
     for (const targetType of ORDER_TYPE_SEQUENCE) {
       await drawerCart.getByRole('button', { name: arLabels[targetType], exact: true }).click();
-      await assertOrderTypeStripGeometry(drawerCart, arCase, targetType, true);
+      const drawerCompact =
+        (await drawerCart.getByTestId('pos-order-type-tabs').getAttribute('data-compact')) ===
+        'true';
+      await assertOrderTypeStripGeometry(drawerCart, arCase, targetType, drawerCompact);
     }
   } finally {
     await setLanguage(page, 'en');

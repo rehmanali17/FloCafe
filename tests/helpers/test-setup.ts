@@ -85,6 +85,15 @@ function seedTestRegionalDefaults(db: any): void {
   insert('currency', 'INR');
   insert('currency_symbol', '₹');
   insert('timezone', 'Asia/Kolkata');
+  // Production keeps online and channel orders off; suites that exercise that code switch it on.
+  enableChannelOrders(db);
+}
+
+/** For suites that build their own database: online and channel orders are off in production. */
+function enableChannelOrders(db: any): void {
+  db.prepare(
+    "INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('channel_orders_enabled', 'true', ?)",
+  ).run(now());
 }
 
 function initTestDb() {
@@ -496,6 +505,7 @@ module.exports = {
 
   // Database
   initTestDb,
+  enableChannelOrders,
   isNativeAbiMismatch,
 
   // Express

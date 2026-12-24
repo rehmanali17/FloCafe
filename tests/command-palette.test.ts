@@ -470,13 +470,22 @@ const arTranslators = createTranslators('ar');
     permission_ids: ['settings.view', 'settings.manage'],
   });
   assert.ok(
-    searchCommandPalette(
+    !searchCommandPalette(
       'online ordering',
       'settings',
       makeContext({ tenant: settingsManageTenant }),
       enTranslators,
     ).items.some((item) => item.settingsTab === 'online-ordering'),
-    'tenant with settings.manage sees online-ordering in search mode',
+    'online ordering is removed, so even settings.manage finds no online-ordering tab',
+  );
+  assert.ok(
+    !searchCommandPalette(
+      'online orders',
+      'pages',
+      makeContext({ tenant: settingsManageTenant }),
+      enTranslators,
+    ).items.some((item) => item.href === '/channel-orders'),
+    'the channel orders page is gone from the palette',
   );
 
   // Unauthenticated tenant returns empty catalog

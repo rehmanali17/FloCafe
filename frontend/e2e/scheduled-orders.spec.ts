@@ -323,12 +323,11 @@ test('POS scheduled orders: Send to kitchen at, prepay without early release, au
   await expect(page.getByTestId('pos-product-grid')).toBeVisible();
   await expect(page.getByTestId('pos-scheduled-orders-btn')).toBeVisible();
 
-  // 1. Order-type gating in POS: hidden on Dine in & Online, visible on Takeaway & Delivery
+  // 1. Order-type gating in POS: hidden on Dine in, visible on Takeaway & Delivery. Online orders
+  // are not taken, so there is no Online type to offer.
   await cartShell.getByRole('button', { name: 'Dine in', exact: true }).click();
   await expect(cartShell.getByTestId('pos-schedule-section')).toHaveCount(0);
-
-  await cartShell.getByRole('button', { name: 'Online', exact: true }).click();
-  await expect(cartShell.getByTestId('pos-schedule-section')).toHaveCount(0);
+  await expect(cartShell.getByRole('button', { name: 'Online', exact: true })).toHaveCount(0);
 
   await cartShell.getByRole('button', { name: 'Delivery', exact: true }).click();
   await expect(cartShell.getByTestId('pos-schedule-section')).toBeVisible();

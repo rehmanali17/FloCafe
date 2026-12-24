@@ -51,8 +51,6 @@ function ItemIcon({
       return <ShoppingCart {...iconProps} />;
     case 'dashboard':
       return <LayoutDashboard {...iconProps} />;
-    case 'channel-orders':
-      return <ScrollText {...iconProps} />;
     case 'orders':
       return <ClipboardList {...iconProps} />;
     case 'whatsapp':

@@ -65,15 +65,13 @@
   "hexColorAllowlist": [
     "frontend/src/components/layout/AccentTheme.tsx",
     "frontend/src/lib/theme-palette.mjs",
-    "frontend/src/lib/printer/",
-    "frontend/src/lib/table-qr-output.ts"
+    "frontend/src/lib/printer/"
   ],
   "hexColorRatchet": {
     "frontend/src/app/(dashboard)/whatsapp/page.tsx": 1,
     "frontend/src/app/global-error.tsx": 6,
     "frontend/src/app/layout.tsx": 1,
     "frontend/src/components/settings/DatabaseSettingsTab.tsx": 8,
-    "frontend/src/components/settings/online-ordering/TableQrCard.tsx": 1,
     "frontend/src/components/tour/TourHost.tsx": 1
   },
   "wholeStoreSelectorRatchet": {

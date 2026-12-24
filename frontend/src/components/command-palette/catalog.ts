@@ -128,14 +128,6 @@ const PAGE_DEFINITIONS: readonly PageDefinition[] = [
     isVisible: (ctx) => tenantCan(ctx.tenant, 'dashboard.view'),
   },
   {
-    id: 'page-channel-orders',
-    href: '/channel-orders',
-    navKey: 'channelOrders',
-    icon: 'channel-orders',
-    keywords: ['online orders', 'channels', 'delivery apps', 'incoming orders'],
-    isVisible: (ctx) => tenantCan(ctx.tenant, 'channel-orders.manage'),
-  },
-  {
     id: 'page-orders',
     href: '/orders',
     navKey: 'orders',
@@ -494,13 +486,9 @@ export function isSettingsEntryVisibleForTenant(
   permissions: SettingsPermissions,
 ): boolean {
   if (!tenant) return false;
-  // Mirror SettingsPage tab gates directly: Demo uses demo-mode.manage (not cloud.account.manage)
-  // and Online Ordering requires settings.manage even though its catalog entry omits permission.
+  // Mirror SettingsPage tab gates directly: Demo uses demo-mode.manage (not cloud.account.manage).
   if (entry.tab === 'demo') {
     return tenantCan(tenant, 'demo-mode.manage');
-  }
-  if (entry.tab === 'online-ordering') {
-    return tenantCan(tenant, 'settings.manage');
   }
   return isSettingsEntryVisible(entry, permissions);
 }

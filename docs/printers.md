@@ -78,10 +78,8 @@ rendered.
 
 ## Table QR codes
 
-Settings → Online ordering → Table QR codes lists a code for each table and one for the counter.
-Choose the codes, change the design and preview it, then print a slip on a receipt printer (58 mm or
-80 mm), print an A6 card or A4 or Letter sheets, or save PDF, PNG or SVG files. A connected domain is
-needed before codes can be printed. Replacing a code makes the one already printed stop working.
+Table QR ordering is switched off in this build, so there is no Table QR codes screen. Existing codes
+remain, and replacing a code makes the one already printed stop working.
 [Printing architecture](architecture/printing.md#table-qr-slips) explains how the slip is made.
 
 ## Printer profiles and paper width

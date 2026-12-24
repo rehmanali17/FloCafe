@@ -671,11 +671,11 @@ test.describe('Customer display KDS readiness across postpaid and prepaid takeaw
     });
     const takeawayCheckbox = page.getByRole('checkbox', { name: 'Takeaway / Pickup' });
     const dineInCheckbox = page.getByRole('checkbox', { name: 'Dine-in' });
-    const onlineCheckbox = page.getByRole('checkbox', { name: 'Online' });
     const deliveryCheckbox = page.getByRole('checkbox', { name: 'Delivery' });
     await expect(takeawayCheckbox).toBeChecked();
     await expect(dineInCheckbox).not.toBeChecked();
-    await expect(onlineCheckbox).not.toBeChecked();
+    // Online orders are not taken, so the display offers no Online choice.
+    await expect(page.getByRole('checkbox', { name: 'Online' })).toHaveCount(0);
     await expect(deliveryCheckbox).not.toBeChecked();
 
     // Adversarial UI check: attempting to uncheck the last checked order type is blocked

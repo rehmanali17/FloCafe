@@ -633,57 +633,7 @@ async function recordThermalPrinting(browser) {
   );
 }
 
-// ── SCENE 9: Online & Table QR Ordering Inbox (channel-orders) ───────────────
-async function recordChannelOrders(browser) {
-  console.log('\n=== Recording Scene 9: channel-orders ===');
-  const sceneDir = path.join(RAW_VIDEO_DIR, 'channel-orders');
-  fs.rmSync(sceneDir, { recursive: true, force: true });
-  fs.mkdirSync(sceneDir, { recursive: true });
-
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
-    recordVideo: { dir: sceneDir, size: { width: 1280, height: 720 } },
-  });
-
-  const page = await context.newPage();
-  const token = getAuthToken('manager', 'user-manager');
-  await setupPageAuth(page, token, `${API_BASE}/channel-orders`);
-
-  // Wait for incoming channel order card to render
-  const firstCard = page.getByTestId('channel-order').first();
-  await firstCard.waitFor({ state: 'visible', timeout: 10000 });
-  await page.waitForTimeout(1200);
-
-  // Resolve table assist request
-  const assistDoneBtn = page.getByRole('button', { name: /^Done$/i }).first();
-  await assistDoneBtn.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, assistDoneBtn, { moveDuration: 500, postClickWait: 700 });
-
-  // Accept the incoming QR table order
-  const acceptBtn = firstCard.getByRole('button', { name: /^Accept$/i }).first();
-  await acceptBtn.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, acceptBtn, { moveDuration: 600, postClickWait: 1000 });
-
-  // Switch to Decided tab to show the accepted order
-  const decidedTab = page.getByRole('tab', { name: /Decided/i });
-  await decidedTab.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, decidedTab, { moveDuration: 550, postClickWait: 1200 });
-  await page.getByTestId('channel-order').first().waitFor({ state: 'visible', timeout: 5000 });
-
-  await page.waitForTimeout(1400);
-
-  const rawVideo = await page.video().path();
-  await context.close();
-  return transcodeMedia(
-    rawVideo,
-    'channel-orders',
-    DOCS_SHOWCASE_DIR,
-    WEBSITE_SHOWCASE_DIR,
-    '00:00:01.600',
-  );
-}
-
-// ── SCENE 10: Sales Dashboard, Shifts & Reports (sales-dashboard) ────────────
+// ── SCENE 9: Sales Dashboard, Shifts & Reports (sales-dashboard) ─────────────
 async function recordSalesDashboard(browser) {
   console.log('\n=== Recording Scene 10: sales-dashboard ===');
   const sceneDir = path.join(RAW_VIDEO_DIR, 'sales-dashboard');
@@ -919,9 +869,6 @@ async function main() {
       if (!requestedScene || requestedScene === 'thermal-printing') {
         results['thermal-printing'] = await recordThermalPrinting(browser);
       }
-      if (!requestedScene || requestedScene === 'channel-orders') {
-        results['channel-orders'] = await recordChannelOrders(browser);
-      }
       if (!requestedScene || requestedScene === 'sales-dashboard') {
         results['sales-dashboard'] = await recordSalesDashboard(browser);
       }
@@ -966,6 +913,5 @@ module.exports = {
   recordSplitPayments,
   recordRecipeInventory,
   recordThermalPrinting,
-  recordChannelOrders,
   recordSalesDashboard,
 };

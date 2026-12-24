@@ -49,9 +49,9 @@ Attempts retain the quoted amount and currency, provider reference, expiry, the 
 reference and claim time, and reconciliation state. Manual methods carry their QR fields and sort
 order. Provider fees are not represented.
 
-`GET` and `PUT /api/online-payments` require `online-payments.manage`, which ships owner-only. The
-Online ordering settings page shows provider status, write-only credential inputs, Pay now and
-auto-accept switches (clearing the provider with Pay now off deletes the stored keys), and checkout expiry. An unverified provider cannot turn Pay now on.
+`GET` and `PUT /api/online-payments` require `online-payments.manage`, which ships owner-only. This
+build has no settings screen for them and takes no channel orders, so nothing is paid online. Through
+the API, clearing the provider with Pay now off deletes the stored keys. An unverified provider cannot turn Pay now on.
 
 ## Payment lifecycle
 

@@ -424,20 +424,6 @@ const PAGE_EXTRAS: Record<string, readonly TourStep[]> = {
       after: ['dialog-close'],
     },
   ],
-  '/channel-orders': [
-    {
-      id: 'channel-orders-tabs',
-      target: 'channel-orders-tabs',
-      title: 'Pending and recent',
-      body: 'Pending orders wait for your decision. Recent shows what you already handled.',
-    },
-    {
-      id: 'channel-orders-pause',
-      target: 'channel-orders-pause',
-      title: 'Pause online orders',
-      body: 'Turn this on when you are too busy. New online orders stop arriving until you turn it off.',
-    },
-  ],
   '/addon-groups': [
     {
       id: 'addon-groups-add',
@@ -533,22 +519,6 @@ const SETTINGS_EXTRAS: readonly (TourStep & { tab: string })[] = [
     permission: 'database.manage',
   },
   {
-    tab: 'online-ordering',
-    id: 'settings-online-payments',
-    target: 'settings-online-payments',
-    title: 'Online payments',
-    body: 'Set up a provider so online orders can be paid in advance. Only providers verified for FloCafe can be turned on.',
-    permission: 'online-payments.manage',
-  },
-  {
-    tab: 'online-ordering',
-    id: 'settings-manual-payments',
-    target: 'settings-manual-payments',
-    title: 'Manual payment methods',
-    body: 'Add ways for customers to pay outside the app, such as a bank transfer or a QR code. Customers follow your instructions and staff confirm each payment.',
-    permission: 'online-payments.manage',
-  },
-  {
     tab: 'kds',
     id: 'settings-kds-customer-display',
     target: 'settings-customer-display',
@@ -589,13 +559,6 @@ const SETTINGS_EXTRAS: readonly (TourStep & { tab: string })[] = [
     target: 'settings-tab-content',
     title: 'WhatsApp connection',
     body: 'Connect your number and choose which messages to send. Nothing is sent until you turn it on.',
-  },
-  {
-    tab: 'online-ordering',
-    id: 'settings-online-content',
-    target: 'settings-tab-content',
-    title: 'Online ordering setup',
-    body: 'Turn on ordering channels and choose how incoming orders are reviewed.',
   },
   {
     tab: 'ai',
@@ -692,11 +655,6 @@ const SETTINGS_TABS: readonly {
     body: 'Publish your menu as a page customers open by scanning a QR code at the table.',
   },
   {
-    tab: 'online-ordering',
-    title: 'Online ordering',
-    body: 'Choose which online ordering channels to use and how incoming orders are handled.',
-  },
-  {
     tab: 'counters',
     title: 'Counters',
     body: 'Split ordering and payment across several counters when more than one till serves the same queue.',
@@ -766,7 +724,6 @@ const TAB_ACCESS: Readonly<
   appearance: { permission: 'settings.manage' },
   tax: { permission: 'tax-packs.view-test' },
   'qr-menu': { anyPermission: ['catalog.manage', 'google-drive.manage'] },
-  'online-ordering': { permission: 'settings.manage' },
   customers: { permission: 'customers.create' },
   'mobile-access': { permission: 'mobile-access.manage' },
   data: { permission: 'database.manage' },
@@ -861,14 +818,6 @@ const PAGES: readonly PageSpec[] = [
     when: 'Every order, current and past.',
     what: 'Search and filter orders, open one to see its items and payments, and print or refund it when you are allowed to.',
     permission: 'orders.read',
-  },
-  {
-    route: '/channel-orders',
-    nav: 'channel-orders',
-    title: 'Online orders',
-    when: 'Orders that arrive from online channels wait here.',
-    what: 'Review each incoming order, then accept it so it reaches the kitchen or reject it with a reason.',
-    permission: 'channel-orders.manage',
   },
   {
     route: '/whatsapp',
@@ -990,7 +939,7 @@ export const TOUR_EXEMPTIONS: readonly TourExemption[] = [
 
 export const FULL_TOUR_ID = 'full';
 
-const FULL_ORDER = `pos orders channel-orders products addon-groups tables customers inventory
+const FULL_ORDER = `pos orders products addon-groups tables customers inventory
   expenses payroll events dashboard staff kds whatsapp audit support settings`.split(/\s+/);
 
 function fullTour(): Tour {

@@ -123,6 +123,7 @@ function signatureRules() {
 async function main() {
   signatureRules();
   db_.initDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
   const db = db_.getDatabase();
   await startServer();
   base = `http://127.0.0.1:${getServerPort()}`;

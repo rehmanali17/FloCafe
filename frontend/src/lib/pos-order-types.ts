@@ -16,10 +16,19 @@ export const orderTypeIcons: Record<OrderType, typeof UtensilsCrossed> = {
   drive_through: Car,
 };
 
-/** Dine-in needs a restaurant tenant; drive-through needs the owner to switch it on. */
+/**
+ * Dine-in needs a restaurant tenant; drive-through needs the owner to switch it on. Online orders
+ * are not taken, so the type is never offered (existing online orders still display).
+ */
 export const makeTypeFilter =
   (isRestaurant: boolean, driveThroughEnabled: boolean) => (type: OrderType) =>
-    type === 'dine_in' ? isRestaurant : type === 'drive_through' ? driveThroughEnabled : true;
+    type === 'online'
+      ? false
+      : type === 'dine_in'
+        ? isRestaurant
+        : type === 'drive_through'
+          ? driveThroughEnabled
+          : true;
 
 /** Order types that can use the create-here, pay-there flow. */
 export const supportsSendToPayment = (type: string) =>

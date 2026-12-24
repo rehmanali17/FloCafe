@@ -131,6 +131,7 @@ async function expectErrorCode(fn: () => Promise<unknown>, expectedStatus: numbe
 
 async function main() {
   db_.initDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
   await startServer();
   const base = `http://127.0.0.1:${getServerPort()}`;
 

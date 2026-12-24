@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import { channelOrdersEnabled } from '../services/online-ordering-switch';
 import { EVENT_SALE_HEADER, EVENT_SALE_PRODUCT_ID } from '../../shared/events';
 import { Router, Request, Response } from 'express';
 import QRCode from 'qrcode';
@@ -1892,6 +1893,13 @@ router.post(
               'Valid type is required (dine_in, takeaway, delivery, online, drive_through)',
               'invalid_type',
             ),
+          );
+      }
+      if (type === 'online' && !channelOrdersEnabled()) {
+        return res
+          .status(400)
+          .json(
+            orderRefusal(req, 'This store does not take online orders', 'online_orders_disabled'),
           );
       }
 

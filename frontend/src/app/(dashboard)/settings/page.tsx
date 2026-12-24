@@ -154,10 +154,6 @@ const IntegrationsSettingsTab = dynamic(
   () => import('@/components/settings/IntegrationsSettingsTab'),
   { ssr: false, loading: renderTabLoading },
 );
-const OnlineOrderingSettingsTab = dynamic(
-  () => import('@/components/settings/OnlineOrderingSettingsTab'),
-  { ssr: false, loading: renderTabLoading },
-);
 const DemoSettingsTab = dynamic(() => import('@/components/settings/DemoSettingsTab'), {
   ssr: false,
   loading: renderTabLoading,
@@ -428,7 +424,6 @@ export default function SettingsPage() {
   const canManageCatalog = tenantCan(currentTenant, 'catalog.manage');
   const canImportCustomers = tenantCan(currentTenant, 'customers.create');
   const canManageQrMenu = canManageCatalog || canManageGoogleDrive;
-  const canManageOnlineOrdering = tenantCan(currentTenant, 'settings.manage');
   const canManagePrinters = tenantCan(currentTenant, 'printers.manage');
   const canManagePaymentMethods = tenantCan(currentTenant, 'payment-methods.manage');
   const canManageKitchenStations = tenantCan(currentTenant, 'kitchen.stations.manage');
@@ -4342,14 +4337,6 @@ export default function SettingsPage() {
                 onClick={handleSettingsTabChange}
               />
             )}
-            {canManageOnlineOrdering && (
-              <SettingsNavItem
-                label={t('tabOnlineOrdering')}
-                value="online-ordering"
-                active={activeTab}
-                onClick={handleSettingsTabChange}
-              />
-            )}
             <SettingsNavItem
               label={t('tabCounters')}
               value="counters"
@@ -4716,12 +4703,6 @@ export default function SettingsPage() {
             {canManageIntegrations && (
               <TabsContent value="integrations">
                 <IntegrationsSettingsTab isActive={activeTab === 'integrations'} />
-              </TabsContent>
-            )}
-
-            {canManageOnlineOrdering && (
-              <TabsContent value="online-ordering">
-                <OnlineOrderingSettingsTab isActive={activeTab === 'online-ordering'} />
               </TabsContent>
             )}
 

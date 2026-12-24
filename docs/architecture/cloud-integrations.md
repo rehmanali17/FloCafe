@@ -826,7 +826,9 @@ out to. The POS never accepts a connection from the internet. The wire contract 
 [gateway protocol](../reference/gateway-protocol.md); the code is `main/services/gateway/` and the
 reference gateway in [`gateway/`](../../gateway/README.md).
 
-**Enabled by** the owner in Settings → Online ordering (`settings.manage`). The gateway address is
+**Enabled by** saving a gateway address through the gateway API (`settings.manage`); this build has
+no Online ordering settings tab, and with channel orders switched off the gateway reports the store
+as not accepting orders (see [channel orders](order-lifecycle.md#channel-orders)). The gateway address is
 `https://blue.flopos.com` unless the owner enters another; it must be a public HTTPS origin with no
 credentials, path, query, or fragment (loopback HTTP is accepted only in unpackaged builds), resolved
 addresses are checked as public at connect time, and redirects are not followed. The domain may be
@@ -867,7 +869,7 @@ script and styles in [`gateway/site/`](../../gateway/site), in the 32 languages 
 left where the language is, using the browser's language and the owner's as the fallback. It shows
 categories, search, photos, variants and add-on groups with their rules, a cart, special instructions,
 and tracking. The totals come from `order.quote`, which prices with the till's tax and charge rules.
-The owner's Settings → Online ordering → Customer ordering page choose between **Browse and order**
+The customer ordering page settings choose between **Browse and order**
 and **Browse the menu only**, the note about paying, the Call waiter and Request bill buttons, a
 counter or takeaway code that asks for a name, and whether a name or phone is asked at a table.
 Payment is at the counter or to the server unless the owner enabled online payment: then the page
@@ -881,12 +883,9 @@ cannot print or guess a code. A code can be switched off, replaced (the printed 
 working), or replaced for every table at once; archiving a table revokes its code, so bringing the
 table back never revives it. Unknown codes are counted against the client address and refused. **Printed
 codes are physical, so they come back with a backup or a JSON import**; restore disconnects the gateway
-but does not touch them, and a code made or replaced after the backup is not in it. Settings →
-Online ordering → Table QR codes lists them with copy, on, replace and select; designs the card
-(text above and below with `{table_name}`, `{store_name}` and `{url}`, a logo, an accent colour or
-black and white, size, error correction, a Wi-Fi line, language and direction); and outputs a receipt
-slip at 58 or 80 mm through the printer, an A6 card or A4 or Letter sheets to print, or PDF, PNG and
-SVG files. Printing needs a connected domain. A logo on the code forces error correction level H, and
+but does not touch them, and a code made or replaced after the backup is not in it. This build has no
+Table QR codes screen; the codes and their API remain, and a receipt slip is printed through the
+printer API. Printing needs a connected domain. A logo on the code forces error correction level H, and
 an accent too light to scan is kept off the code itself. See
 [printing](printing.md#table-qr-slips).
 

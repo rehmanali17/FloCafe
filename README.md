@@ -42,7 +42,7 @@
   <img src="docs/images/flo-cafe-pos.webp" alt="FloCafe POS screen showing an 8-item café menu, full navigation sidebar, open shift status, and an active customized dine-in order" width="100%">
 </p>
 
-FloCafe runs directly on the business's own computer. Orders, customers, receipts, inventory, and backups live in a local SQLite database, so counter checkout, kitchen displays, and printing keep running without an internet connection. No hosted or cloud account is required for core POS operation. Optional network features - including Google Drive and Dropbox backups, WhatsApp receipts and automations, online table QR ordering, FloConnect mobile live reports, an optional AI assistant, and cloud reporting - stay off until explicitly enabled.
+FloCafe runs directly on the business's own computer. Orders, customers, receipts, inventory, and backups live in a local SQLite database, so counter checkout, kitchen displays, and printing keep running without an internet connection. No hosted or cloud account is required for core POS operation. Optional network features - including Google Drive and Dropbox backups, WhatsApp receipts and automations, FloConnect mobile live reports, an optional AI assistant, and cloud reporting - stay off until explicitly enabled.
 
 ## Get FloCafe
 
@@ -116,7 +116,7 @@ Both scripts ask whether to keep application data. Do not choose their data-purg
   <tr>
     <td width="50%" valign="top">
       <h3>High-Speed Counter POS</h3>
-      <p>Touch- and keyboard-friendly checkout built for rush hours. Filter categories, switch between dine-in, takeaway, delivery, and online orders, hold carts, use the optional table-first home view, and settle cash or card tenders fast.</p>
+      <p>Touch- and keyboard-friendly checkout built for rush hours. Filter categories, switch between dine-in, takeaway, and delivery orders, hold carts, use the optional table-first home view, and settle cash or card tenders fast.</p>
       <p><a href="https://flopos.com/documentation/getting-started">Getting started guide &rarr;</a></p>
     </td>
     <td width="50%">
@@ -189,19 +189,6 @@ Both scripts ask whether to keep application data. Do not choose their data-purg
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Online &amp; Table QR Ordering Inbox</h3>
-      <p>Accept customer orders from table QR codes or your own domain through the open-source <a href="gateway/README.md">ordering gateway</a>. Review incoming orders and waiter/bill requests, edit or accept into the POS, and offer optional online payments or manual-confirm payment links and QR codes (UPI, PIX, PromptPay).</p>
-      <p><a href="docs/guides/hosting-the-gateway.md">Ordering gateway guide &rarr;</a></p>
-    </td>
-    <td width="50%">
-      <picture>
-        <source srcset="docs/assets/showcase/channel-orders.gif" type="image/gif">
-        <img src="docs/assets/showcase/channel-orders.poster.jpg" alt="FloCafe online and table QR orders inbox showing incoming customer orders and table assist alerts" width="100%">
-      </picture>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
       <h3>Sales Dashboard, Shifts &amp; Z-Reports</h3>
       <p>Track daily, monthly, and custom-range revenue, order trends, top products, and payment-method splits. Run per-shift and end-of-day cash drawer closes with printed or WhatsApp Z-reports and audit-ready XLSX, CSV, and PDF exports.</p>
       <p><a href="docs/reference/daily-sales-export.md">Daily sales export reference &rarr;</a></p>
@@ -264,7 +251,7 @@ Core POS operation and local data are offline-first. Order entry, billing, KDS c
 
 - **Data location:** The SQLite database and local backups reside in the operating system user-data directory, separate from installed application binaries. Standard in-place application updates do not remove them. Create a manual backup before reinstalling, moving to a new machine, or changing distribution channels.
 - **Pre-migration backups:** FloCafe automatically creates a timestamped database backup before running schema migrations.
-- **Optional network features:** Services such as Google Drive and Dropbox backups, WhatsApp delivery, online ordering gateway, FloConnect live reports, the optional AI assistant, and cloud reporting communicate over the network only when explicitly configured and enabled by the store owner. Owners can also enable **Offline Mode** in Settings to cut off all optional outbound connections at once while keeping local LAN devices working.
+- **Optional network features:** Services such as Google Drive and Dropbox backups, WhatsApp delivery, FloConnect live reports, the optional AI assistant, and cloud reporting communicate over the network only when explicitly configured and enabled by the store owner. Owners can also enable **Offline Mode** in Settings to cut off all optional outbound connections at once while keeping local LAN devices working.
 
 ## Languages and regional support
 

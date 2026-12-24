@@ -7,7 +7,6 @@ export type CommandPaletteItemKind = 'pages' | 'settings' | 'actions';
 export type CommandPaletteIconName =
   | 'pos'
   | 'dashboard'
-  | 'channel-orders'
   | 'orders'
   | 'whatsapp'
   | 'products'

@@ -14,7 +14,6 @@ export type SettingsTabValue =
   | 'server-app'
   | 'whatsapp'
   | 'qr-menu'
-  | 'online-ordering'
   | 'counters'
   | 'customers'
   | 'loyalty'
@@ -1598,35 +1597,6 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
       'complimentary',
       'require approval',
       'manager pin discount',
-    ],
-  },
-
-  {
-    id: 'online-ordering',
-    tab: 'online-ordering',
-    groupLabelKey: 'navGroupOperations',
-    tabLabelKey: 'tabOnlineOrdering',
-    titleKey: 'onlineOrderingTitle',
-    hintKey: 'onlineOrderingHint',
-    keywords: [
-      'online ordering',
-      'qr ordering',
-      'table qr',
-      'customer orders',
-      'order inbox',
-      'accept orders',
-      'auto accept',
-      'domain',
-      'custom domain',
-      'gateway',
-      'dns',
-      'qr code',
-      'table codes',
-      'print qr',
-      'call waiter',
-      'request bill',
-      'browse only',
-      'ordering page',
     ],
   },
 

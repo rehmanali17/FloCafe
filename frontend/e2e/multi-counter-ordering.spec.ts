@@ -200,7 +200,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
 
       const cartShell = page.getByTestId('cart-shell');
 
-      for (const type of ['Delivery', 'Online']) {
+      for (const type of ['Delivery']) {
         await cartShell.getByRole('button', { name: type, exact: true }).click();
         await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toHaveCount(0);
         await expect(cartShell.getByRole('button', { name: 'Place Order' })).toBeVisible();
@@ -289,11 +289,11 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
       expect(kdsBody.orders?.some((o: { id: number }) => o.id === createdOrderId)).toBeFalsy();
     });
 
-    await test.step('Ordering and combined counters use normal checkout for delivery and online', async () => {
+    await test.step('Ordering and combined counters use normal checkout for delivery', async () => {
       const cartShell = page.getByTestId('cart-shell');
       for (const { type, action } of [
         { type: 'Delivery', action: 'click' },
-        { type: 'Online', action: 'F4' },
+        { type: 'Delivery', action: 'F4' },
         { type: 'Delivery', action: 'Space' },
       ]) {
         await cartShell.getByRole('button', { name: type, exact: true }).click();
@@ -301,13 +301,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
         await cartShell.getByTestId('pos-order-details-summary').click();
         const detailsDrawer = page.getByTestId('pos-order-details-drawer');
         await expect(detailsDrawer).toBeVisible();
-        if (type === 'Delivery') {
-          await detailsDrawer.getByPlaceholder('Delivery address').fill('123 Test Street');
-        } else {
-          await detailsDrawer
-            .getByPlaceholder('Platform (e.g. Swiggy, Zomato)')
-            .fill('Test platform');
-        }
+        await detailsDrawer.getByPlaceholder('Delivery address').fill('123 Test Street');
         await detailsDrawer.getByTestId('pos-order-details-done-btn').click();
         await expect(detailsDrawer).toHaveCount(0);
         await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toHaveCount(0);
@@ -341,7 +335,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
       }
       await page.getByTestId('pos-counter-selector-btn').click();
       await page.getByTestId(`pos-counter-option-${combinedCounter.id}`).click();
-      for (const type of ['Delivery', 'Online']) {
+      for (const type of ['Delivery']) {
         await cartShell.getByRole('button', { name: type, exact: true }).click();
         await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toHaveCount(0);
         await expect(cartShell.getByRole('button', { name: 'Place Order' })).toBeVisible();

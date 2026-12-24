@@ -167,7 +167,9 @@ the owner role. Deleting or anonymizing a customer needs `customers.cleanup`. Re
 the staff management rules below, and permanent deletion also needs the Master PIN. Clearing the menu
 needs `catalog.manage` and the Master PIN.
 
-**Online orders.** `channel-orders.manage` opens the incoming order inbox, pauses ordering, rejects
+**Online orders.** This build takes no online or channel orders and has no inbox screen or Online
+ordering settings tab (see [channel orders](../architecture/order-lifecycle.md#channel-orders)); the
+permissions below still gate the API. `channel-orders.manage` opens the incoming order inbox, pauses ordering, rejects
 orders, clears customer requests for the waiter or bill, and triggers Demo simulations; accepting an
 order also needs `orders.create`. Reading inbox settings (`GET /api/channel-orders/settings`) is
 allowed with `channel-orders.manage`, `settings.view`, or `settings.manage`. Changing how orders are

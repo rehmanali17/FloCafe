@@ -41,6 +41,7 @@ async function call(base: string, method: string, url: string, user = 'owner') {
 async function main() {
   initDatabase();
   const db = getDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db);
   const owner = seedOwnerUser(db);
   const ts = now();
   db.prepare(

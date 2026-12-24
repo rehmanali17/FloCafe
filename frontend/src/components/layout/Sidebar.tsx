@@ -37,7 +37,6 @@ import { FULL_TOUR_ID } from '@/lib/tour/tours';
 import { isDemoMode, subscribeDemoMode } from '@/lib/demo';
 import { useTranslations, type AppConfig } from 'use-intl';
 import { useAuthStore } from '@/store/auth';
-import { useChannelOrderStore } from '@/store/channel-orders';
 import {
   CLOUD_ACCOUNT_STATUS_CHANGED_EVENT,
   useCloudAttentionStore,
@@ -93,13 +92,6 @@ const ALL_NAV_ITEMS: NavItem[] = [
     labelKey: 'dashboard',
     icon: LayoutDashboard,
     permission: 'dashboard.view',
-    businessTypes: null,
-  },
-  {
-    href: '/channel-orders',
-    labelKey: 'channelOrders',
-    icon: ScrollText,
-    permission: 'channel-orders.manage',
     businessTypes: null,
   },
   {
@@ -234,19 +226,6 @@ export default function AppSidebar() {
         : tSettings('themeSystem');
   const ThemeModeIcon = themeModeIcon;
 
-  const channelSummary = useChannelOrderStore((s) => s.summary);
-  const refreshChannelOrders = useChannelOrderStore((s) => s.refresh);
-  const clearChannelOrders = useChannelOrderStore((s) => s.clear);
-  const canUseChannelOrders = tenantCan(currentTenant, 'channel-orders.manage');
-  useEffect(() => {
-    clearChannelOrders();
-    if (!canUseChannelOrders) return;
-    void refreshChannelOrders();
-    const timer = window.setInterval(() => void refreshChannelOrders(), 15_000);
-    return () => window.clearInterval(timer);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [canUseChannelOrders, clearChannelOrders, currentTenant?.id, refreshChannelOrders, user?.id]);
-
   const businessType = currentTenant?.business_type || 'restaurant';
   const navItems = ALL_NAV_ITEMS.filter((item) => {
     if (item.href === '/tables' && !tablesRequired) return false;
@@ -367,15 +346,6 @@ export default function AppSidebar() {
                             )}
                           </span>
                           <span>{t(item.labelKey)}</span>
-                          {item.href === '/channel-orders' &&
-                            (channelSummary?.pending ?? 0) + (channelSummary?.assists ?? 0) > 0 && (
-                              <span
-                                data-testid="sidebar-channel-orders-count"
-                                className="ms-auto min-w-5 rounded-full bg-red-500 px-1.5 text-center text-xs font-semibold text-white"
-                              >
-                                {(channelSummary?.pending ?? 0) + (channelSummary?.assists ?? 0)}
-                              </span>
-                            )}
                         </Link>
                       </SidebarMenuButton>
                       {item.href === '/settings' && settingsNeedsAttention && (

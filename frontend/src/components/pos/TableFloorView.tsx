@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bike, Globe, ShoppingBag } from 'lucide-react';
+import { Bike, ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import type { Table } from '@/lib/types';
 import { resolveFloorTableStatus, type PosFloorLayout } from '@/lib/pos-home-view';
@@ -31,7 +31,6 @@ interface Props {
   onSelectHeld: (tableId: string) => void;
   onStartTakeaway: () => void;
   onStartDelivery: () => void;
-  onStartOnline: () => void;
   onContinueOrder: () => void;
   layout: PosFloorLayout;
 }
@@ -119,7 +118,6 @@ export default function TableFloorView({
   onSelectHeld,
   onStartTakeaway,
   onStartDelivery,
-  onStartOnline,
   onContinueOrder,
   layout,
 }: Props) {
@@ -357,14 +355,6 @@ export default function TableFloorView({
           >
             <Bike size={16} />
             {t('orderTypeDelivery')}
-          </button>
-          <button
-            type="button"
-            onClick={onStartOnline}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
-          >
-            <Globe size={16} />
-            {t('orderTypeOnline')}
           </button>
         </div>
       </div>

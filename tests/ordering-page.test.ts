@@ -218,6 +218,7 @@ async function main() {
 
   // ── Setup ─────────────────────────────────────────────────────────────────
   db_.initDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
   assertEqualOrThrow(
     (db().prepare('PRAGMA table_info(table_qr_codes)').all() as any[]).length > 0 &&
       (db().prepare('PRAGMA table_info(table_assists)').all() as any[]).length > 0,
@@ -1311,6 +1312,7 @@ async function main() {
   db().pragma('user_version = 134');
   db_.closeDatabase();
   db_.initDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
   assertEqualOrThrow(
     (db().prepare('PRAGMA table_info(table_qr_codes)').all() as any[]).length > 0 &&
       (db().prepare('PRAGMA table_info(table_assists)').all() as any[]).length > 0,

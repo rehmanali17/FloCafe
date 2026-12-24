@@ -44,7 +44,8 @@ the charges engine when the order is created, which stays authoritative about wh
 ## Creating the order
 
 `POST /api/orders` in [`main/routes/orders.ts`](../../main/routes/orders.ts) is the pricing entry
-point. It requires 1 to 200 items and a `type` of `dine_in`, `takeaway`, `delivery`, or `online`, and
+point. It requires 1 to 200 items and a `type` of `dine_in`, `takeaway`, `delivery`, or `online` (refused
+while online orders are switched off; see [Channel orders](#channel-orders)), and
 accepts a table, customer, guest count, notes, manual charge amounts, cart charge choices, and the
 delivery-only fields documented in the API reference. The POS does not ask for or send a guest count;
 `guest_count` comes only from API and integration callers.
@@ -496,11 +497,20 @@ available. The backend rechecks the approver and approval tier when the refund i
 
 ## Channel orders
 
+**Switched off in this build.** Online and channel orders are not taken. The
+`channel_orders_enabled` setting is not set, so `readChannelSettings()` reports ordering as paused:
+`receiveChannelOrder` refuses every source (table QR and web ordering through the gateway, API
+clients and marketplace connectors) with `409 ordering_paused`, and the gateway and partner
+connectors report the store as not accepting orders. There is no Online orders screen or Online
+ordering settings tab, and the POS does not offer the `online` order type (`POST /api/orders` answers
+`400 online_orders_disabled`). Existing channel and online orders stay readable. The rest of this
+section describes the code with the setting on, which only the test suites use.
+
 An order that comes from outside the till (a table QR code, an API client, or a marketplace
 connector) waits in the inbox in `channel_orders` until staff accept it. Nothing reaches the kitchen
 first. The service is
 [`main/services/channel-orders.ts`](../../main/services/channel-orders.ts); the routes are under
-[`/api/channel-orders`](../reference/api.md#channel-orders) and the screen is **Online orders**.
+[`/api/channel-orders`](../reference/api.md#channel-orders).
 
 - **Intake.** `receiveChannelOrder` checks the submission strictly, refuses it while ordering is
   paused, and keeps the order under its `gateway_order_id`, so a resent order is recognised and not
@@ -515,7 +525,8 @@ first. The service is
   exists on the table's order, or when `payment_state` is not `pay_later` (`paid`,
   `pay_now_pending`, or `needs_attention`), it does not append and instead takes the new-order path
   (returning `409` `table_occupied` while an active order is open on that table).
-- **Automatic acceptance** is off by default and set per order type in Settings → Online ordering.
+- **Automatic acceptance** is off by default and set per order type through
+  `PUT /api/channel-orders/settings`.
   The order has no owning staff member; the audit log and events name the channel, and an accepting
   failure leaves the order waiting with the reason shown.
 - **Expiry.** An order unanswered for `channel_expiry_minutes` (15 by default) expires. A background

@@ -41,6 +41,7 @@ const { adjustProductStock } = require('../main/services/inventory');
 async function main() {
   initDatabase();
   const db = getDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db);
   const owner = seedOwnerUser(db);
   seedCategory(db, 'cat-q', 'Queue');
   seedProduct(db, 'prod-q', 'cat-q', 'Tracked item', 5, {

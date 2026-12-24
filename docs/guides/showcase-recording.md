@@ -22,8 +22,7 @@ Captured feature scenes:
 6. `split-payments` - A part payment on one bill, then the balance.
 7. `recipe-inventory` - Supply management, recipe portions, and stock movement.
 8. `thermal-printing` - 58mm/80mm receipt, tax bill, and KOT ticket previews.
-9. `channel-orders` - Online and table QR ordering inbox with table-assist alerts.
-10. `sales-dashboard` - Daily and monthly sales analytics, shift controls, and accounting exports.
+9. `sales-dashboard` - Daily and monthly sales analytics, shift controls, and accounting exports.
 
 The script also captures the hero POS screenshot at `docs/images/flo-cafe-pos.webp` (`--hero` runs only the hero capture).
 
@@ -59,7 +58,7 @@ To record or update a single scene, pass the `--scene` flag (or `--hero` for the
 ```sh
 node scripts/demo/record-showcase.cjs --hero
 node scripts/demo/record-showcase.cjs --scene=pos-checkout
-node scripts/demo/record-showcase.cjs --scene=channel-orders
+node scripts/demo/record-showcase.cjs --scene=sales-dashboard
 ```
 
 To avoid colliding with an already running desktop app on ports `3001`-`3003`, pass custom `PORT`, `KDS_PORT`, and `SERVER_APP_PORT` environment variables.

@@ -60,7 +60,7 @@ const STANDARD_PRESETS: Record<
     id: 'packaging_charge',
     nameKey: 'entityPackaging',
     type: 'fixed',
-    order_types: ['takeaway', 'delivery', 'online'],
+    order_types: ['takeaway', 'delivery'],
   },
 };
 
@@ -418,7 +418,7 @@ export function ChargesSettingsCard({ canManage }: { canManage: boolean }) {
               <fieldset>
                 <legend className="text-sm text-muted-foreground">{t('chargeOrderTypes')}</legend>
                 <div className="flex flex-wrap gap-3 mt-1">
-                  {VALID_CHARGE_ORDER_TYPES.map((type) => (
+                  {VALID_CHARGE_ORDER_TYPES.filter((type) => type !== 'online').map((type) => (
                     <label key={type} className="flex items-center gap-1.5 text-sm">
                       <input
                         type="checkbox"

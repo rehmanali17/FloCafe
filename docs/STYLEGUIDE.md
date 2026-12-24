@@ -41,9 +41,8 @@ for `--flo-accent-source`, `--flo-accent-solid`, `--flo-accent-hover`, `--flo-ac
   that value via `color-mix(in oklab, ..., white)` inside `:where(.dark)` in `globals.css`, keeping
   contrast on dark and `bg-brand-light` surfaces while avoiding sticky touch hover and letting
   explicit `dark:text-*` / `dark:hover:text-*` overrides take precedence.
-- Thermal and browser print renderers under `frontend/src/lib/printer/` and canvas print exports
-  (`frontend/src/lib/table-qr-output.ts`) are intentionally exempt because 203 DPI thermal drivers
-  require solid `#000` / `#fff`.
+- Thermal and browser print renderers under `frontend/src/lib/printer/` are intentionally exempt
+  because 203 DPI thermal drivers require solid `#000` / `#fff`.
 - `npm run check:ratchets` enforces the hardcoded-hex ratchet across `frontend/src/`.
 
 ### Class merging with `cn()`

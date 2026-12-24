@@ -86,6 +86,7 @@ async function refusal(work: () => unknown): Promise<string> {
 
 async function main() {
   db_.initDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
   await startServer();
   const base = `http://127.0.0.1:${getServerPort()}`;
   const call = async (method: string, url: string, token: string, body?: unknown) => {
@@ -669,6 +670,7 @@ async function main() {
   db().pragma('user_version = 139');
   db_.closeDatabase();
   db_.initDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db_.getDatabase());
   assertEqualOrThrow(
     one(`SELECT amount_minor FROM online_payment_attempts WHERE id = 'lyd-legacy'`).amount_minor,
     '1250',

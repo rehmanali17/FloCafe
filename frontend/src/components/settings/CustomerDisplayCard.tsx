@@ -579,21 +579,23 @@ export function CustomerDisplayCard({ canManage = true }: { canManage?: boolean 
       <fieldset className="mb-5">
         <legend className="text-sm font-medium text-foreground mb-2">{t('orderTypesLabel')}</legend>
         <div className="flex flex-wrap gap-4">
-          {CUSTOMER_DISPLAY_ORDER_TYPES.map((orderType) => (
-            <label
-              key={orderType}
-              className="inline-flex items-center gap-2 text-sm text-foreground"
-            >
-              <input
-                type="checkbox"
-                disabled={!canManage}
-                checked={config.order_types.includes(orderType)}
-                onChange={() => toggleOrderType(orderType)}
-                className="text-brand disabled:cursor-not-allowed"
-              />
-              {t(ORDER_TYPE_LABEL_KEYS[orderType])}
-            </label>
-          ))}
+          {CUSTOMER_DISPLAY_ORDER_TYPES.filter((orderType) => orderType !== 'online').map(
+            (orderType) => (
+              <label
+                key={orderType}
+                className="inline-flex items-center gap-2 text-sm text-foreground"
+              >
+                <input
+                  type="checkbox"
+                  disabled={!canManage}
+                  checked={config.order_types.includes(orderType)}
+                  onChange={() => toggleOrderType(orderType)}
+                  className="text-brand disabled:cursor-not-allowed"
+                />
+                {t(ORDER_TYPE_LABEL_KEYS[orderType])}
+              </label>
+            ),
+          )}
         </div>
       </fieldset>
 

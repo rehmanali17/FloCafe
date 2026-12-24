@@ -90,8 +90,8 @@ The full list is in the [gateway README](../../gateway/README.md#run-it).
 ## Hosting it yourself
 
 Leave `GATEWAY_OPEN_ENROLLMENT` unset, set the setup code, and give it only to the people who may use
-your gateway. Every store you enroll is paid. They enter your address in Settings → Online ordering
-instead of the default.
+your gateway. Every store you enroll is paid. A FloCafe build with the Online ordering settings tab
+enters your address there instead of the default; this build takes no online orders.
 
 ## Before you open it to the public
 

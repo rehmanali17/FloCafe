@@ -3917,7 +3917,7 @@ export default function POSPage() {
     setPosView('menu');
   };
 
-  const handleFloorStartOrderType = async (orderType: 'takeaway' | 'delivery' | 'online') => {
+  const handleFloorStartOrderType = async (orderType: 'takeaway' | 'delivery') => {
     if (isOrderSubmitInFlight()) return;
     if (!(await leaveOrderForFloorTarget(orderType, null))) return;
     cart.setOrderType(orderType);
@@ -4862,7 +4862,6 @@ export default function POSPage() {
             onSelectHeld={handleFloorSelectHeld}
             onStartTakeaway={() => handleFloorStartOrderType('takeaway')}
             onStartDelivery={() => handleFloorStartOrderType('delivery')}
-            onStartOnline={() => handleFloorStartOrderType('online')}
             layout={posFloorLayout}
             onContinueOrder={() => {
               if (isOrderSubmitInFlight()) return;

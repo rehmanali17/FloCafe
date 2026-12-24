@@ -1,4 +1,6 @@
 /** Staff accept external orders through the same order handlers as the POS. */
+import { channelOrdersEnabled } from './online-ordering-switch';
+import { ChannelOrderError } from './channel-order-error';
 import { autoPrintReleasedOrderKot } from '../routes/printers';
 import { randomUUID } from 'node:crypto';
 import type { Request } from 'express';
@@ -57,16 +59,7 @@ import {
   sweepManualPayments,
 } from './online-payments/manual';
 
-export class ChannelOrderError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = 'ChannelOrderError';
-  }
-}
+export { ChannelOrderError };
 
 const MODE_SETTING = 'channel_acceptance_mode';
 const TYPES_SETTING = 'channel_auto_accept_types';
@@ -99,7 +92,7 @@ export function readChannelSettings(): ChannelOrderSettings {
     auto_accept_types: types,
     expiry_minutes:
       Number.isInteger(minutes) && minutes >= min && minutes <= max ? minutes : fallback,
-    paused: getSettingValue(PAUSED_SETTING) === '1',
+    paused: !channelOrdersEnabled() || getSettingValue(PAUSED_SETTING) === '1',
   };
 }
 

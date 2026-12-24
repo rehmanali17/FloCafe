@@ -56,6 +56,7 @@ async function refuses(fn: () => unknown, status: number, label: string) {
 async function main() {
   initDatabase();
   const db = getDatabase();
+  require('./helpers/test-setup').enableChannelOrders(db);
   const owner = seedOwnerUser(db);
   const ts = now();
   for (const [k, v] of [

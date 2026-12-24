@@ -1496,7 +1496,7 @@ test('Charges use presets, edit existing standard definitions, and confirm delet
   await expect(form.getByLabel('Dine In')).not.toBeChecked();
   await expect(form.getByLabel('Takeaway')).toBeChecked();
   await expect(form.getByLabel('Delivery')).toBeChecked();
-  await expect(form.getByLabel('Online')).toBeChecked();
+  await expect(form.getByLabel('Online')).toHaveCount(0);
   await expect(form.getByLabel('Apply automatically')).toBeChecked();
   await expect(form.getByLabel('Cashier can waive')).not.toBeChecked();
   await expect(form.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
