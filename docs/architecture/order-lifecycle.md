@@ -46,7 +46,8 @@ the charges engine when the order is created, which stays authoritative about wh
 `POST /api/orders` in [`main/routes/orders.ts`](../../main/routes/orders.ts) is the pricing entry
 point. It requires 1 to 200 items and a `type` of `dine_in`, `takeaway`, `delivery`, or `online`, and
 accepts a table, customer, guest count, notes, manual charge amounts, cart charge choices, and the
-delivery-only fields documented in the API reference.
+delivery-only fields documented in the API reference. The POS does not ask for or send a guest count;
+`guest_count` comes only from API and integration callers.
 
 Everything monetary is resolved server-side inside one transaction:
 

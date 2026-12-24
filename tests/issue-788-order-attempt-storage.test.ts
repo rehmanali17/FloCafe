@@ -931,7 +931,6 @@ function main() {
     tableId: null,
     customerId: null,
     orderType: 'takeaway',
-    guestCount: 1,
     orderNotes: '',
     scheduledFor: scheduledForValue,
     items: [{ product_id: 'p1', quantity: 1 }],

@@ -60,17 +60,17 @@ assert.equal(cart().customerId, null);
 assert.equal(cart().customer, null, 'clearing customerId also clears customer');
 
 cart().setCustomer(customerA);
-cart().loadItems([], 'tbl-h1', 'cust-b', 1, '', 'ho-cust-b');
+cart().loadItems([], 'tbl-h1', 'cust-b', '', 'ho-cust-b');
 assert.equal(cart().customerId, 'cust-b');
 assert.equal(cart().customer, null, 'loadItems with a different customerId clears stale customer');
 
 cart().setCustomer(customerA);
-cart().loadItems([], 'tbl-h2', null, 1, '', 'ho-cust-none');
+cart().loadItems([], 'tbl-h2', null, '', 'ho-cust-none');
 assert.equal(cart().customerId, null);
 assert.equal(cart().customer, null, 'loadItems with null customerId clears stale customer');
 
 cart().setCustomer(customerA);
-cart().loadItems([], 'tbl-h3', 'cust-a', 1, '', 'ho-cust-a');
+cart().loadItems([], 'tbl-h3', 'cust-a', '', 'ho-cust-a');
 assert.equal(
   cart().customer?.id,
   'cust-a',
@@ -89,7 +89,7 @@ const customerB = {
 };
 
 cart().clearCart();
-cart().loadItems([], 'tbl-hydrate', 'cust-a', 1, '', 'ho-hydrate');
+cart().loadItems([], 'tbl-hydrate', 'cust-a', '', 'ho-hydrate');
 assert.equal(cart().customerId, 'cust-a');
 assert.equal(cart().customer, null);
 cart().hydrateCustomer('cust-a', customerA);
@@ -101,7 +101,7 @@ assert.equal(
 
 // Stale lookup resolving after switching customer must not overwrite the newer selection.
 cart().clearCart();
-cart().loadItems([], 'tbl-race', 'cust-a', 1, '', 'ho-race');
+cart().loadItems([], 'tbl-race', 'cust-a', '', 'ho-race');
 cart().setCustomer(customerB);
 cart().hydrateCustomer('cust-a', customerA);
 assert.equal(cart().customerId, 'cust-b', 'stale lookup does not overwrite newer customerId');
@@ -109,7 +109,7 @@ assert.equal(cart().customer?.id, 'cust-b', 'stale lookup does not overwrite new
 
 // Stale lookup resolving after clearing the cart must not re-attach an old customer.
 cart().clearCart();
-cart().loadItems([], 'tbl-clear', 'cust-a', 1, '', 'ho-clear');
+cart().loadItems([], 'tbl-clear', 'cust-a', '', 'ho-clear');
 cart().clearCart();
 cart().hydrateCustomer('cust-a', customerA);
 assert.equal(cart().customerId, null, 'stale lookup after clearCart keeps customerId null');
@@ -117,8 +117,8 @@ assert.equal(cart().customer, null, 'stale lookup after clearCart keeps customer
 
 // Stale lookup resolving after loading a held order with a different customerId must be ignored.
 cart().clearCart();
-cart().loadItems([], 'tbl-swap-1', 'cust-a', 1, '', 'ho-swap-1');
-cart().loadItems([], 'tbl-swap-2', 'cust-b', 1, '', 'ho-swap-2');
+cart().loadItems([], 'tbl-swap-1', 'cust-a', '', 'ho-swap-1');
+cart().loadItems([], 'tbl-swap-2', 'cust-b', '', 'ho-swap-2');
 cart().hydrateCustomer('cust-a', customerA);
 assert.equal(cart().customerId, 'cust-b', 'stale lookup does not clobber swapped held customerId');
 assert.equal(cart().customer, null, 'stale lookup does not attach mismatched customer object');

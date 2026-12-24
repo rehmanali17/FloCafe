@@ -19,7 +19,6 @@ interface CartState {
   customerId: number | string | null;
   customer: Customer | null;
   customerSource: 'explicit' | 'reservation' | null;
-  guestCount: number;
   deliveryAddress: string;
   driveThrough: DriveThroughDraft;
   /** '' is unknown; 'pending', 'cash', 'card', or a custom method name otherwise. */
@@ -60,7 +59,6 @@ interface CartState {
     items: CartItem[],
     tableId: string | null,
     customerId: number | string | null,
-    guestCount: number,
     orderNotes?: string,
     heldOrderId?: string,
     waivedChargeIds?: string[],
@@ -72,7 +70,6 @@ interface CartState {
   setCustomer: (customer: Customer | null) => void;
   hydrateCustomer: (expectedCustomerId: number | string, customer: Customer) => void;
   setReservationCustomer: (customer: Customer | null) => void;
-  setGuestCount: (count: number) => void;
   setDeliveryAddress: (address: string) => void;
   setExpectedPaymentMethod: (method: string, methodId?: number | null) => void;
   setDeliveryNote: (note: string) => void;
@@ -101,7 +98,6 @@ export const useCartStore = create<CartState>((set, get) => ({
   customerId: null,
   customer: null,
   customerSource: null,
-  guestCount: 1,
   deliveryAddress: '',
   driveThrough: { ...EMPTY_DRIVE_THROUGH },
   expectedPaymentMethod: '',
@@ -294,7 +290,6 @@ export const useCartStore = create<CartState>((set, get) => ({
       customerId: null,
       customer: null,
       customerSource: null,
-      guestCount: 1,
       orderType: 'dine_in',
       driveThrough: { ...EMPTY_DRIVE_THROUGH },
       deliveryAddress: '',
@@ -314,7 +309,6 @@ export const useCartStore = create<CartState>((set, get) => ({
     items,
     tableId,
     customerId,
-    guestCount,
     orderNotes,
     heldOrderId,
     waivedChargeIds,
@@ -330,7 +324,6 @@ export const useCartStore = create<CartState>((set, get) => ({
           ? state.customer
           : null,
       customerSource: customerId == null ? null : 'explicit',
-      guestCount,
       orderNotes: orderNotes || '',
       scheduledFor: '',
       // Independent Sets: a resumed cart must not alias the arrays it came from.
@@ -390,7 +383,6 @@ export const useCartStore = create<CartState>((set, get) => ({
       customerId: customer?.id ?? null,
       customerSource: customer ? 'reservation' : null,
     }),
-  setGuestCount: (count) => set({ guestCount: count }),
   setDriveThrough: (patch) =>
     set((state) => ({ driveThrough: { ...state.driveThrough, ...patch } })),
   setDeliveryAddress: (address) => set({ deliveryAddress: address }),

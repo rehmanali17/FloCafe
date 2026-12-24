@@ -11,7 +11,6 @@ import {
   MapPin,
   SquarePen,
   Tag,
-  Users,
   StickyNote,
   CalendarClock,
   CreditCard,
@@ -508,7 +507,6 @@ export default function CartPanel({
         cart.tableId,
         cart.items,
         cart.customerId,
-        cart.guestCount,
         cart.orderNotes,
         [...cart.waivedChargeIds],
         [...cart.optedInChargeIds],
@@ -655,41 +653,13 @@ export default function CartPanel({
             data-testid="pos-order-details-summary"
             className="flex min-h-7 items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5"
           >
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Users size={13} className="shrink-0" />
-              <span className="font-medium text-foreground">{t('pax')}</span>
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+              <StickyNote size={13} className="shrink-0" />
+              <span className="truncate font-medium text-foreground">
+                {cart.orderNotes || t('orderNotesPlaceholder')}
+              </span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <div className="inline-flex items-center rounded-full border border-border bg-card p-0.5">
-                <button
-                  type="button"
-                  aria-label={t('decreasePax')}
-                  onClick={() => cart.setGuestCount(Math.max(1, cart.guestCount - 1))}
-                  className="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
-                >
-                  <Minus size={12} />
-                </button>
-                <input
-                  aria-label={t('pax')}
-                  inputMode="numeric"
-                  type="number"
-                  min="1"
-                  max="99"
-                  value={cart.guestCount}
-                  onChange={(e) =>
-                    cart.setGuestCount(Math.min(99, Math.max(1, Number(e.target.value) || 1)))
-                  }
-                  className="w-8 text-center text-xs font-semibold tabular-nums border-0 outline-none bg-transparent"
-                />
-                <button
-                  type="button"
-                  aria-label={t('increasePax')}
-                  onClick={() => cart.setGuestCount(Math.min(99, cart.guestCount + 1))}
-                  className="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
-                >
-                  <Plus size={12} />
-                </button>
-              </div>
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 data-testid="pos-order-details-edit-btn"

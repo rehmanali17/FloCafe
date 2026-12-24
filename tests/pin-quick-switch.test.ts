@@ -1840,7 +1840,6 @@ async function run() {
     tableId: null,
     customerId: null,
     orderType: 'takeaway',
-    guestCount: 1,
     orderNotes: null,
     items: [
       {

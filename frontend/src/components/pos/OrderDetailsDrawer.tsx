@@ -4,12 +4,9 @@ import {
   CalendarClock,
   Globe,
   MapPin,
-  Minus,
   Package,
-  Plus,
   StickyNote,
   Truck,
-  Users,
   UtensilsCrossed,
   Wallet,
   Car,
@@ -103,45 +100,6 @@ export function OrderDetailsDrawer({
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
-          {cart.orderType === 'dine_in' && (
-            <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2.5">
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <Users size={15} className="shrink-0 text-muted-foreground" />
-                <span>{t('pax')}</span>
-              </div>
-              <div className="inline-flex items-center rounded-full border border-border bg-card p-0.5">
-                <button
-                  type="button"
-                  aria-label={t('decreasePax')}
-                  onClick={() => cart.setGuestCount(Math.max(1, cart.guestCount - 1))}
-                  className="relative touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors after:content-[''] after:absolute after:-inset-1.5 hover:bg-muted hover:text-foreground active:bg-muted"
-                >
-                  <Minus size={14} />
-                </button>
-                <input
-                  aria-label={t('pax')}
-                  inputMode="numeric"
-                  type="number"
-                  min="1"
-                  max="99"
-                  value={cart.guestCount}
-                  onChange={(e) =>
-                    cart.setGuestCount(Math.min(99, Math.max(1, Number(e.target.value) || 1)))
-                  }
-                  className="w-10 text-center text-sm font-semibold tabular-nums border-0 outline-none bg-transparent"
-                />
-                <button
-                  type="button"
-                  aria-label={t('increasePax')}
-                  onClick={() => cart.setGuestCount(Math.min(99, cart.guestCount + 1))}
-                  className="relative touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors after:content-[''] after:absolute after:-inset-1.5 hover:bg-muted hover:text-foreground active:bg-muted"
-                >
-                  <Plus size={14} />
-                </button>
-              </div>
-            </div>
-          )}
-
           {cart.orderType === 'delivery' && (
             <>
               <div className="space-y-1.5">

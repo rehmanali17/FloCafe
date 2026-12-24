@@ -2409,7 +2409,6 @@ export default function OrdersPage() {
                             held.items,
                             heldOrder.tableId,
                             held.customerId,
-                            held.guestCount,
                             held.orderNotes,
                             held.id,
                             held.waivedChargeIds,

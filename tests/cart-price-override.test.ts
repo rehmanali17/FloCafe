@@ -105,7 +105,7 @@ assert.equal(
 
 // Hold/restore keeps the override and does not merge it with the menu-price line.
 const snapshot = JSON.parse(JSON.stringify(cart().items));
-cart().loadItems(snapshot, null, null, 1);
+cart().loadItems(snapshot, null, null);
 assert.equal(cart().items.length, 2, 'restore keeps both lines');
 assert.equal(cart().subtotal(), 1200, 'restore keeps the override price');
 assert.equal(

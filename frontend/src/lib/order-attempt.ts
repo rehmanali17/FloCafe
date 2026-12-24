@@ -115,7 +115,6 @@ export interface CartStateForFingerprint {
   tableId: string | null;
   customerId: number | string | null;
   orderType: string;
-  guestCount: number;
   orderNotes?: string | null;
   scheduledFor?: string | null;
   onlinePlatform?: string | null;
@@ -137,7 +136,6 @@ export function buildCartFingerprintFromState(
     table_id: cartState.tableId,
     customer_id: cartState.customerId,
     ...orderTypeFields(cartState),
-    guest_count: cartState.guestCount,
     special_instructions: cartState.orderNotes,
     scheduled_for:
       cartState.orderType === 'takeaway' || cartState.orderType === 'delivery'

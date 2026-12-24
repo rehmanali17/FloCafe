@@ -1943,7 +1943,6 @@ export default function POSPage() {
       table_id: cartState.tableId,
       customer_id: cartState.customerId,
       ...orderTypeFields(cartState),
-      guest_count: cartState.guestCount,
       special_instructions: cartState.orderNotes || undefined,
       online_platform:
         cartState.orderType === 'online' ? cartState.onlinePlatform || undefined : undefined,
@@ -2492,7 +2491,6 @@ export default function POSPage() {
           table_id: cart.tableId,
           customer_id: cart.customerId,
           ...orderTypeFields(cart),
-          guest_count: cart.guestCount,
           special_instructions: cart.orderNotes || undefined,
           online_platform:
             cart.orderType === 'online' ? cart.onlinePlatform || undefined : undefined,
@@ -2855,7 +2853,6 @@ export default function POSPage() {
         ...orderTypeFields(cart),
         table_id: cart.orderType === 'dine_in' ? cart.tableId : undefined,
         customer_id: cart.customerId || undefined,
-        guest_count: cart.orderType === 'dine_in' ? cart.guestCount : undefined,
         special_instructions: cart.orderNotes || undefined,
         scheduled_for:
           cart.orderType === 'takeaway'
@@ -3262,7 +3259,6 @@ export default function POSPage() {
             table_id: cart.tableId,
             customer_id: cart.customerId,
             ...orderTypeFields(cart),
-            guest_count: cart.guestCount,
             special_instructions: cart.orderNotes || undefined,
             online_platform:
               cart.orderType === 'online' ? cart.onlinePlatform || undefined : undefined,
@@ -3820,7 +3816,6 @@ export default function POSPage() {
           held.items,
           tableId,
           held.customerId,
-          held.guestCount,
           held.orderNotes,
           held.id,
           held.waivedChargeIds,
@@ -3849,7 +3844,6 @@ export default function POSPage() {
         tableId,
         cart.items,
         cart.customerId,
-        cart.guestCount,
         cart.orderNotes,
         [...cart.waivedChargeIds],
         [...cart.optedInChargeIds],
@@ -3944,7 +3938,6 @@ export default function POSPage() {
     setCheckoutTable(null);
     cart.setTableId(table.id);
     cart.setOrderType('dine_in');
-    cart.setGuestCount(order.guest_count || 1);
     cart.setOrderNotes(order.special_instructions || '');
     setPendingOrder(order);
     setUserNavigatedPosView(true);
@@ -4285,7 +4278,6 @@ export default function POSPage() {
               cart.tableId,
               cart.items,
               cart.customerId,
-              cart.guestCount,
               cart.orderNotes,
               [...cart.waivedChargeIds],
               [...cart.optedInChargeIds],
