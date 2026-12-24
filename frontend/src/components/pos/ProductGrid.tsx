@@ -9,6 +9,7 @@ import { usePosSettingsStore } from '@/store/pos-settings';
 import { nameToColor } from '@/lib/image-utils';
 import TagBadge from './DietaryBadge';
 import { productNeedsCustomizer } from '@/lib/product-variants';
+import { isReadyMadeProduct } from '@/lib/cart-price';
 import api from '@/lib/api';
 import { useTranslations } from 'use-intl';
 import { fractionalQuantityStep, parseDbTimestamp } from '@/lib/utils';
@@ -635,7 +636,7 @@ export default function ProductGrid({
                 <h3 className="font-medium text-foreground text-sm line-clamp-2 leading-snug">
                   {product.name}
                 </h3>
-                {product.requires_kitchen === false && (
+                {isReadyMadeProduct(product) && (
                   <p className="text-[11px] text-muted-foreground leading-snug">
                     {t('readyMadeNoKitchen')}
                   </p>

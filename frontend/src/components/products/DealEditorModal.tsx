@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import toast from 'react-hot-toast';
 import { Loader2, Plus, Trash2, X } from 'lucide-react';
 import api from '@/lib/api';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { extractApiErrorMessage } from '@/lib/api-error';
 import { clearDealCache } from '@/lib/deal-cart';
@@ -347,7 +348,7 @@ export default function DealEditorModal({
                       return (
                         <div key={optionIndex} className="flex items-center gap-2">
                           <select
-                            className={`${FIELD} flex-1`}
+                            className={cn(FIELD, 'min-w-0 flex-1')}
                             value={option.product_id}
                             onChange={(e) =>
                               updateOption(slot.key, optionIndex, {
@@ -366,7 +367,7 @@ export default function DealEditorModal({
                           </select>
                           {variants.length > 0 && (
                             <select
-                              className={`${FIELD} w-32`}
+                              className={cn(FIELD, 'w-32 shrink-0')}
                               value={option.variant_id}
                               aria-label={t('size')}
                               onChange={(e) =>
@@ -382,7 +383,7 @@ export default function DealEditorModal({
                             </select>
                           )}
                           <input
-                            className={`${FIELD} w-28`}
+                            className={cn(FIELD, 'w-28 shrink-0')}
                             type="number"
                             min="0"
                             step="any"

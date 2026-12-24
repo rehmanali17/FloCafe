@@ -267,3 +267,11 @@ export function cartVariantUnitPrice(
   const platformPrice = onlinePlatformSelected ? item.variant?.online_price : null;
   return Number(platformPrice ?? item.variant?.price ?? item.product.price) || 0;
 }
+
+/** Ready-made items skip the kitchen; a deal does too, but its components may not, so it is not labelled. */
+export function isReadyMadeProduct(product: {
+  requires_kitchen?: boolean;
+  product_kind?: string;
+}): boolean {
+  return product.requires_kitchen === false && product.product_kind !== 'deal';
+}

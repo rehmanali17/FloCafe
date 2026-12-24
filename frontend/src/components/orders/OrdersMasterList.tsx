@@ -52,7 +52,9 @@ export function OrdersMasterList({
         const badge = orderStatusBadge[order.status];
         const active = order.status !== 'cancelled';
         const itemCount = (order.items || []).filter(
-          (i) => !['cancelled', 'voided', 'void_adjustment'].includes(i.status),
+          (i) =>
+            i.parent_order_item_id == null &&
+            !['cancelled', 'voided', 'void_adjustment'].includes(i.status),
         ).length;
         return (
           <li key={order.id}>

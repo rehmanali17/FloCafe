@@ -1,6 +1,7 @@
 'use client';
 
 import { classifyTransportFailure } from '@/lib/transport-failure';
+import { foldDealComponents } from '@shared/order-item-status';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   X,
@@ -2513,7 +2514,7 @@ export default function PaymentModal({
       : []),
   ];
 
-  const visibleOrderItems = (detailOrder?.items || []).filter(
+  const visibleOrderItems = foldDealComponents(detailOrder?.items || []).filter(
     (item) => !['cancelled', 'voided', 'void_adjustment'].includes(item.status),
   );
 

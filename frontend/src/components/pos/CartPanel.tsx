@@ -40,7 +40,7 @@ import toast from 'react-hot-toast';
 import type { Table, Order, OrderItem, CartItem } from '@/lib/types';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { fractionalQuantityStep, roundToQuantityPrecision } from '@/lib/utils';
-import { cartLineUnitPrice, cartVariantUnitPrice } from '@/lib/cart-price';
+import { cartLineUnitPrice, cartVariantUnitPrice, isReadyMadeProduct } from '@/lib/cart-price';
 import { tenantCan } from '@/lib/permissions';
 import { CartPriceOverrideModal } from '@/components/pos/CartPriceOverrideModal';
 import { OrderDetailsDrawer } from '@/components/pos/OrderDetailsDrawer';
@@ -1020,7 +1020,7 @@ export default function CartPanel({
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      {item.product.requires_kitchen === false && (
+                      {isReadyMadeProduct(item.product) && (
                         <p className="text-xs text-muted-foreground leading-snug">
                           {t('readyMadeNoKitchen')}
                         </p>
