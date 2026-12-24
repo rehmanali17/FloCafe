@@ -5433,6 +5433,8 @@
     "noEntries": "Asgjë e regjistruar këtë muaj",
     "voided": "Anuluar",
     "voidEntry": "Anulo",
-    "voidReason": "Arsyeja e anulimit"
+    "voidReason": "Arsyeja e anulimit",
+    "dayRate": "Tarifa ditore",
+    "payRemaining": "Paguaj pjesën e mbetur ({amount})"
   }
 }

@@ -5433,6 +5433,8 @@
     "noEntries": "لا شيء مسجل لهذا الشهر",
     "voided": "ملغى",
     "voidEntry": "إلغاء",
-    "voidReason": "سبب الإلغاء"
+    "voidReason": "سبب الإلغاء",
+    "dayRate": "أجر اليوم",
+    "payRemaining": "ادفع المتبقي ({amount})"
   }
 }

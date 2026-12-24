@@ -5433,6 +5433,8 @@
     "noEntries": "ਇਸ ਮਹੀਨੇ ਕੁਝ ਦਰਜ ਨਹੀਂ",
     "voided": "ਰੱਦ",
     "voidEntry": "ਰੱਦ ਕਰੋ",
-    "voidReason": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ"
+    "voidReason": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ",
+    "dayRate": "ਰੋਜ਼ਾਨਾ ਦਰ",
+    "payRemaining": "ਬਾਕੀ ਅਦਾ ਕਰੋ ({amount})"
   }
 }

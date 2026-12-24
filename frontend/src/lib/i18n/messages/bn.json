@@ -5433,6 +5433,8 @@
     "noEntries": "এই মাসে কিছু লেখা হয়নি",
     "voided": "বাতিল",
     "voidEntry": "বাতিল করুন",
-    "voidReason": "বাতিলের কারণ"
+    "voidReason": "বাতিলের কারণ",
+    "dayRate": "দৈনিক হার",
+    "payRemaining": "বাকি পরিশোধ করুন ({amount})"
   }
 }

@@ -5433,6 +5433,8 @@
     "noEntries": "Hakuna kilichorekodiwa mwezi huu",
     "voided": "Imebatilishwa",
     "voidEntry": "Batilisha",
-    "voidReason": "Sababu ya kubatilisha"
+    "voidReason": "Sababu ya kubatilisha",
+    "dayRate": "Kiwango cha siku",
+    "payRemaining": "Lipa kilichobaki ({amount})"
   }
 }

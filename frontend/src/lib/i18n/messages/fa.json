@@ -5433,6 +5433,8 @@
     "noEntries": "این ماه چیزی ثبت نشده",
     "voided": "باطل شده",
     "voidEntry": "باطل کردن",
-    "voidReason": "دلیل ابطال"
+    "voidReason": "دلیل ابطال",
+    "dayRate": "نرخ روزانه",
+    "payRemaining": "پرداخت باقی مانده ({amount})"
   }
 }

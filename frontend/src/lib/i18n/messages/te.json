@@ -5433,6 +5433,8 @@
     "noEntries": "ఈ నెల ఏదీ నమోదు కాలేదు",
     "voided": "రద్దయింది",
     "voidEntry": "రద్దు చేయండి",
-    "voidReason": "రద్దుకు కారణం"
+    "voidReason": "రద్దుకు కారణం",
+    "dayRate": "రోజు రేటు",
+    "payRemaining": "మిగిలింది చెల్లించండి ({amount})"
   }
 }

@@ -127,7 +127,46 @@ async function main(): Promise<number> {
     kind: 'salary',
     period: '2026-11',
   });
-  assertEqualOrThrow(wrongType.status, 400, 'a daily employee gets wages, not salary');
+  assertEqualOrThrow(wrongType.status, 400, 'a daily employee states the salary amount');
+  assertEqualOrThrow(wrongType.body.code, 'rate_missing', 'the missing amount names its code');
+
+  // Pay type only sets defaults: a monthly employee can be paid for days, and anyone can
+  // take a stated salary.
+  const flexible = await post('/api/payroll/employees', {
+    name: 'Chand Waiter',
+    pay_type: 'monthly',
+    rate_minor: 3000000,
+  });
+  const chand = flexible.body.employee.id;
+  const monthlyDays = await post(`/api/payroll/employees/${chand}/entries`, {
+    kind: 'wages',
+    period: '2026-11',
+    days: 2,
+  });
+  assertEqualOrThrow(monthlyDays.status, 201, 'a monthly employee can be paid for days worked');
+  assertEqualOrThrow(
+    monthlyDays.body.entry.rate_minor,
+    100000,
+    'the day rate is the salary over the days in the month',
+  );
+  assertEqualOrThrow(monthlyDays.body.entry.amount_minor, 200000, 'days are paid at that day rate');
+  const customRate = await post(`/api/payroll/employees/${chand}/entries`, {
+    kind: 'wages',
+    period: '2026-11',
+    days: 1,
+    rate_minor: 150000,
+  });
+  assertEqualOrThrow(
+    customRate.body.entry.amount_minor,
+    150000,
+    'a stated day rate is used instead',
+  );
+  const statedSalary = await post(`/api/payroll/employees/${bilal}/entries`, {
+    kind: 'salary',
+    period: '2026-10',
+    amount_minor: 900000,
+  });
+  assertEqualOrThrow(statedSalary.status, 201, 'a daily employee can take a stated salary');
   const wages = await post(`/api/payroll/employees/${bilal}/entries`, {
     kind: 'wages',
     period: '2026-11',

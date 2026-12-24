@@ -5433,6 +5433,8 @@
     "noEntries": "Niets geboekt deze maand",
     "voided": "Geannuleerd",
     "voidEntry": "Annuleren",
-    "voidReason": "Reden van annulering"
+    "voidReason": "Reden van annulering",
+    "dayRate": "Dagtarief",
+    "payRemaining": "Rest betalen ({amount})"
   }
 }

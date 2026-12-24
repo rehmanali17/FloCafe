@@ -74,3 +74,17 @@ export function payrollEntrySign(kind: PayrollEntryKind): 1 | -1 {
 export function isPayrollPayout(kind: PayrollEntryKind): kind is PayrollPayoutKind {
   return kind === 'advance' || kind === 'payment';
 }
+
+/**
+ * The day rate used when days worked are entered without one: the daily wage, or for a monthly
+ * employee their monthly salary spread over the days in that month.
+ */
+export function defaultDayRate(
+  employee: Pick<PayrollEmployee, 'pay_type' | 'rate_minor'>,
+  period: string,
+): number {
+  if (employee.pay_type === 'daily') return employee.rate_minor;
+  const [year, month] = period.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return Math.round(employee.rate_minor / daysInMonth);
+}

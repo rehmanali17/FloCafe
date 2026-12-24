@@ -5433,6 +5433,8 @@
     "noEntries": "Tháng này chưa ghi nhận gì",
     "voided": "Đã hủy",
     "voidEntry": "Hủy",
-    "voidReason": "Lý do hủy"
+    "voidReason": "Lý do hủy",
+    "dayRate": "Đơn giá ngày",
+    "payRemaining": "Trả phần còn lại ({amount})"
   }
 }

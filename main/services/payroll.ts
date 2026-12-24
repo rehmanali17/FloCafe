@@ -21,6 +21,7 @@ import {
   PAYROLL_MAX_DAYS_PER_ENTRY,
   PAYROLL_PAYOUT_METHODS,
   PAYROLL_PAY_TYPES,
+  defaultDayRate,
   isPayrollPayout,
   payrollEntrySign,
   type PayrollEmployee,
@@ -251,6 +252,7 @@ export interface EntryInput {
   period?: unknown;
   amount_minor?: unknown;
   days?: unknown;
+  rate_minor?: unknown;
   note?: unknown;
   method?: unknown;
   reference?: unknown;
@@ -282,16 +284,15 @@ export function addEntry(
   let days: number | null = null;
   let rate: number | null = null;
   if (kind === 'salary') {
-    if (employee.pay_type !== 'monthly')
-      throw bad('Only monthly employees get a salary', 'pay_type_mismatch');
+    // A monthly employee defaults to their monthly rate; anyone else states the amount.
     amount =
-      input.amount_minor === undefined
-        ? employee.rate_minor
+      input.amount_minor === undefined || input.amount_minor === null
+        ? employee.pay_type === 'monthly'
+          ? employee.rate_minor
+          : 0
         : minorAmount(input.amount_minor, 'amount_minor');
-    if (amount <= 0) throw bad('Set a monthly salary for this employee first', 'rate_missing');
+    if (amount <= 0) throw bad('Enter the salary amount', 'rate_missing');
   } else if (kind === 'wages') {
-    if (employee.pay_type !== 'daily')
-      throw bad('Only daily-wage employees get wages', 'pay_type_mismatch');
     const value = input.days;
     if (
       typeof value !== 'number' ||
@@ -302,11 +303,14 @@ export function addEntry(
     ) {
       throw bad(`days must be from 0.5 to ${PAYROLL_MAX_DAYS_PER_ENTRY} in half days`);
     }
-    if (employee.rate_minor <= 0)
-      throw bad('Set a daily wage for this employee first', 'rate_missing');
+    const dayRate =
+      input.rate_minor === undefined || input.rate_minor === null
+        ? defaultDayRate(employee, period)
+        : minorAmount(input.rate_minor, 'rate_minor');
+    if (dayRate <= 0) throw bad('Enter a day rate for these days', 'rate_missing');
     days = value;
-    rate = employee.rate_minor;
-    amount = Math.round(value * employee.rate_minor);
+    rate = dayRate;
+    amount = Math.round(value * dayRate);
   } else {
     amount = minorAmount(input.amount_minor, 'amount_minor');
   }

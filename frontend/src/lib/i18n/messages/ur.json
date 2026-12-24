@@ -5433,6 +5433,8 @@
     "noEntries": "اس مہینے کچھ درج نہیں",
     "voided": "منسوخ",
     "voidEntry": "منسوخ کریں",
-    "voidReason": "منسوخی کی وجہ"
+    "voidReason": "منسوخی کی وجہ",
+    "dayRate": "یومیہ ریٹ",
+    "payRemaining": "باقی ادا کریں ({amount})"
   }
 }

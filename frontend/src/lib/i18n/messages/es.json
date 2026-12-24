@@ -5433,6 +5433,8 @@
     "noEntries": "Nada registrado este mes",
     "voided": "Anulado",
     "voidEntry": "Anular",
-    "voidReason": "Motivo de la anulación"
+    "voidReason": "Motivo de la anulación",
+    "dayRate": "Tarifa por día",
+    "payRemaining": "Pagar lo pendiente ({amount})"
   }
 }

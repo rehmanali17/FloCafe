@@ -5433,6 +5433,8 @@
     "noEntries": "यो महिना केही दर्ता छैन",
     "voided": "रद्द",
     "voidEntry": "रद्द गर्नुहोस्",
-    "voidReason": "रद्द गर्ने कारण"
+    "voidReason": "रद्द गर्ने कारण",
+    "dayRate": "दैनिक दर",
+    "payRemaining": "बाँकी तिर्नुहोस् ({amount})"
   }
 }

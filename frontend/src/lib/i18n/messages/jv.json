@@ -5433,6 +5433,8 @@
     "noEntries": "Durung ana cathetan sasi iki",
     "voided": "Dibatalake",
     "voidEntry": "Batalake",
-    "voidReason": "Alesan pambatalan"
+    "voidReason": "Alesan pambatalan",
+    "dayRate": "Tarif saben dina",
+    "payRemaining": "Bayar turahane ({amount})"
   }
 }

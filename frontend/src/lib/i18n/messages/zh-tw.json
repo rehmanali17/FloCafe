@@ -5433,6 +5433,8 @@
     "noEntries": "本月沒有記錄",
     "voided": "已作廢",
     "voidEntry": "作廢",
-    "voidReason": "作廢原因"
+    "voidReason": "作廢原因",
+    "dayRate": "日薪標準",
+    "payRemaining": "支付餘額（{amount}）"
   }
 }

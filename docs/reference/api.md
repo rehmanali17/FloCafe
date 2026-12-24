@@ -596,7 +596,10 @@ currency; a period is a month (`YYYY-MM`).
 
 An employee (`payroll_employees`) is paid a `monthly` salary or a `daily` wage (`rate_minor`) and may
 be linked to a POS user. Entries (`payroll_entries`) are `salary` (one live entry per month),
-`wages` (`days` in half days times the daily rate), `bonus`, `deduction`, `advance` and `payment`.
+`wages` (`days` in half days times a day rate), `bonus`, `deduction`, `advance` and `payment`.
+The pay type only sets defaults, so any employee can take any entry: a salary without an amount uses
+a monthly employee's rate (others must state it), and days without a `rate_minor` use the daily wage,
+or a monthly salary divided by the days in that month.
 Earned is salary plus wages plus bonuses minus deductions; paid is advances plus payments; the
 balance is what is still owed, per month and running across months. An advance or payment creates
 a paid expense in the `Payroll` expense category in the same transaction (cash needs an open shift

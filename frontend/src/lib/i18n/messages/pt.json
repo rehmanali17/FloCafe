@@ -5433,6 +5433,8 @@
     "noEntries": "Nada lançado neste mês",
     "voided": "Anulado",
     "voidEntry": "Anular",
-    "voidReason": "Motivo da anulação"
+    "voidReason": "Motivo da anulação",
+    "dayRate": "Valor por dia",
+    "payRemaining": "Pagar o restante ({amount})"
   }
 }

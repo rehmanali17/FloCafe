@@ -5433,6 +5433,8 @@
     "noEntries": "Bu ay kayıt yok",
     "voided": "İptal edildi",
     "voidEntry": "İptal et",
-    "voidReason": "İptal nedeni"
+    "voidReason": "İptal nedeni",
+    "dayRate": "Günlük ücret oranı",
+    "payRemaining": "Kalanı öde ({amount})"
   }
 }

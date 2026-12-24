@@ -5433,6 +5433,8 @@
     "noEntries": "Rien d'enregistré ce mois-ci",
     "voided": "Annulé",
     "voidEntry": "Annuler",
-    "voidReason": "Motif de l'annulation"
+    "voidReason": "Motif de l'annulation",
+    "dayRate": "Taux journalier",
+    "payRemaining": "Payer le reste ({amount})"
   }
 }

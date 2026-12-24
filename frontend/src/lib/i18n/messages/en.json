@@ -5433,6 +5433,8 @@
     "noEntries": "Nothing recorded for this month",
     "voided": "Voided",
     "voidEntry": "Void",
-    "voidReason": "Reason for voiding"
+    "voidReason": "Reason for voiding",
+    "dayRate": "Day rate",
+    "payRemaining": "Pay remaining ({amount})"
   }
 }

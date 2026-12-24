@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/auth';
 import { buildPayslipHtml } from '@/lib/printer/payslip-print';
 import { printMenuInBrowser, reservePrintGesture } from '@/lib/printer/menu-web-print';
 import {
+  defaultDayRate,
   isPayrollPayout,
   payrollEntrySign,
   type PayrollEmployee,
@@ -64,6 +65,7 @@ export default function EmployeeLedger({
   );
   const [amount, setAmount] = useState('');
   const [days, setDays] = useState('');
+  const [dayRate, setDayRate] = useState('');
   const [method, setMethod] = useState<PayrollPayoutMethod>('cash');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
@@ -105,8 +107,11 @@ export default function EmployeeLedger({
             ? tExpenses('methodOther')
             : '';
 
+  // Pay type only orders the choices: anyone can take any entry.
   const kinds: PayrollEntryKind[] = [
-    ...(employee.pay_type === 'monthly' ? (['salary'] as const) : (['wages'] as const)),
+    ...(employee.pay_type === 'monthly'
+      ? (['salary', 'wages'] as const)
+      : (['wages', 'salary'] as const)),
     'bonus',
     'deduction',
     ...(canPay ? (['advance', 'payment'] as const) : []),
@@ -114,8 +119,10 @@ export default function EmployeeLedger({
 
   const record = async () => {
     const body: Record<string, unknown> = { kind, period, note: note.trim() || null };
-    if (kind === 'wages') body.days = Number(days);
-    else if (kind !== 'salary' || amount) body.amount_minor = Math.round(Number(amount) * factor);
+    if (kind === 'wages') {
+      body.days = Number(days);
+      if (dayRate) body.rate_minor = Math.round(Number(dayRate) * factor);
+    } else if (kind !== 'salary' || amount) body.amount_minor = Math.round(Number(amount) * factor);
     if (isPayrollPayout(kind)) body.method = method;
     setSaving(true);
     try {
@@ -123,6 +130,7 @@ export default function EmployeeLedger({
       toast.success(t('recorded'));
       setAmount('');
       setDays('');
+      setDayRate('');
       setNote('');
       setRefreshKey((key) => key + 1);
       onChanged();
@@ -187,7 +195,10 @@ export default function EmployeeLedger({
     }
   };
 
-  const amountValid = kind === 'wages' ? Number(days) > 0 : kind === 'salary' || Number(amount) > 0;
+  const amountValid =
+    kind === 'wages'
+      ? Number(days) > 0 && defaultDayRate(employee, period) + Number(dayRate || 0) > 0
+      : (kind === 'salary' && employee.pay_type === 'monthly') || Number(amount) > 0;
 
   return (
     <div
@@ -266,18 +277,36 @@ export default function EmployeeLedger({
                   </select>
                 </label>
                 {kind === 'wages' ? (
-                  <label>
-                    <span className="mb-1 block text-xs text-muted-foreground">{t('days')}</span>
-                    <input
-                      className={FIELD}
-                      type="number"
-                      min="0.5"
-                      step="0.5"
-                      value={days}
-                      onChange={(e) => setDays(e.target.value)}
-                      data-testid="payroll-entry-days"
-                    />
-                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label>
+                      <span className="mb-1 block text-xs text-muted-foreground">{t('days')}</span>
+                      <input
+                        className={FIELD}
+                        type="number"
+                        min="0.5"
+                        step="0.5"
+                        value={days}
+                        onChange={(e) => setDays(e.target.value)}
+                        data-testid="payroll-entry-days"
+                      />
+                    </label>
+                    <label>
+                      <span className="mb-1 block text-xs text-muted-foreground">
+                        {t('dayRate')}
+                      </span>
+                      <input
+                        className={FIELD}
+                        type="number"
+                        min="0"
+                        step="any"
+                        inputMode="decimal"
+                        value={dayRate}
+                        placeholder={String(defaultDayRate(employee, period) / factor)}
+                        onChange={(e) => setDayRate(e.target.value)}
+                        data-testid="payroll-entry-day-rate"
+                      />
+                    </label>
+                  </div>
                 ) : (
                   <label>
                     <span className="mb-1 block text-xs text-muted-foreground">
@@ -290,10 +319,26 @@ export default function EmployeeLedger({
                       step="any"
                       inputMode="decimal"
                       value={amount}
-                      placeholder={kind === 'salary' ? String(employee.rate_minor / factor) : ''}
+                      placeholder={
+                        kind === 'salary' && employee.pay_type === 'monthly'
+                          ? String(employee.rate_minor / factor)
+                          : ''
+                      }
                       onChange={(e) => setAmount(e.target.value)}
                       data-testid="payroll-entry-amount"
                     />
+                    {kind === 'payment' && (totals?.running.balance_minor ?? 0) > 0 && (
+                      <button
+                        type="button"
+                        className="mt-1 text-xs font-medium text-brand hover:underline"
+                        onClick={() =>
+                          setAmount(String((totals?.running.balance_minor ?? 0) / factor))
+                        }
+                        data-testid="payroll-pay-remaining"
+                      >
+                        {t('payRemaining', { amount: money(totals?.running.balance_minor ?? 0) })}
+                      </button>
+                    )}
                   </label>
                 )}
                 {isPayrollPayout(kind) && (

@@ -5433,6 +5433,8 @@
     "noEntries": "今月の記録はありません",
     "voided": "取消済み",
     "voidEntry": "取消",
-    "voidReason": "取消の理由"
+    "voidReason": "取消の理由",
+    "dayRate": "日額",
+    "payRemaining": "残額を支払う ({amount})"
   }
 }

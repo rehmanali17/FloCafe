@@ -5433,6 +5433,8 @@
     "noEntries": "이번 달 기록 없음",
     "voided": "취소됨",
     "voidEntry": "취소",
-    "voidReason": "취소 사유"
+    "voidReason": "취소 사유",
+    "dayRate": "일당 단가",
+    "payRemaining": "남은 금액 지급 ({amount})"
   }
 }
