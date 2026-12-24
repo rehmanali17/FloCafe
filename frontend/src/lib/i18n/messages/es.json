@@ -4344,7 +4344,8 @@
       "product_archived": "Restaura primero su producto",
       "name_in_use": "Otra categoría ya usa este nombre",
       "barcode_in_use": "Otro artículo usa ahora su código de barras",
-      "sales_exist": "La tienda ya tiene pedidos"
+      "sales_exist": "La tienda ya tiene pedidos",
+      "deal_item": "Lo incluyen combos"
     },
     "resolution": {
       "unlink": "Quitar el vínculo",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} actualizaciones no se pudieron entregar",
     "retryNow": "Reintentar ahora",
     "clearFailed": "Borrar fallidas"
+  },
+  "deals": {
+    "addDeal": "Añadir combo",
+    "badge": "Combo",
+    "newDeal": "Nuevo combo",
+    "editDeal": "Editar combo",
+    "contents": "Qué incluye el combo",
+    "contentsHint": "Un espacio con un solo producto siempre se incluye. Añade más productos para que el cliente elija uno.",
+    "slotLabel": "Espacio {number}",
+    "slotNamePlaceholder": "p. ej. Bebida",
+    "slotQuantity": "Cantidad",
+    "chooseItem": "Elige un producto",
+    "size": "Tamaño",
+    "extraCharge": "Cargo extra",
+    "addChoice": "Añadir producto",
+    "addSlot": "Añadir espacio",
+    "saved": "Combo guardado",
+    "loadFailed": "No se pudo cargar este combo",
+    "notSetUp": "Este combo aún no tiene productos",
+    "included": "Incluido",
+    "chooseOne": "Elige uno",
+    "unavailable": "No disponible"
   }
 }

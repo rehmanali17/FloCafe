@@ -1,28 +1,25 @@
-import {
-  assertOnlineAllowed,
-  getOfflineModeAbortSignal,
-  isOfflineMode,
-  OfflineModeError,
-} from '../services/offline-mode';
+import { getOfflineModeAbortSignal, isOfflineMode } from '../services/offline-mode';
 import { Router, Request, Response } from 'express';
 import { getDatabase, now, generateShortId, getSettingValue, withTxn } from '../db';
-import { isBlockedSsrfTarget } from '../middleware/security';
 import { hasPermission, requirePermission } from '../services/authorization';
 import { getHttpRequestSignal } from '../shutdown';
+import { applyDealContents } from '../services/deals';
+import {
+  fetchPinnedHttps,
+  MAX_FETCH_BYTES,
+  resolvePublicHostname,
+} from '../services/pinned-https-fetch';
 import { getActiveCountryPack, hasConfiguredTaxCategories } from '../services/tax';
 import { adjustProductStock } from '../services/inventory';
 import { cloudSync } from '../services/cloud-sync';
 import { serializeOperationFailure } from '../lib/operation-failure';
 import * as crypto from 'crypto';
-import * as dns from 'dns';
-import * as https from 'https';
-import * as net from 'net';
 import { asyncHandler } from '../middleware/async-handler';
 import { ACTIVE_CATEGORIES_CTE_CLAUSES } from './categories';
 import { recordAudit } from '../services/audit-log';
 import type { DomainEventType } from '../../shared/domain-events';
 
-const MAX_FETCH_BYTES = 10 * 1024 * 1024;
+export { fetchPinnedHttps };
 export const MAX_IMAGE_DATA_URI_LENGTH = 50_000;
 export const MAX_IMAGE_BYTES = 37_500;
 
@@ -68,195 +65,6 @@ function captureProductStockValidation(
   } catch {
     // Diagnostics cannot change stock validation responses.
   }
-}
-
-/** Resolves hostname and rejects loopback/private/metadata/reserved IPs (SSRF guard). */
-async function resolvePublicHostname(hostname: string, signal: AbortSignal): Promise<string> {
-  const directAddress = hostname.replace(/^\[|\]$/g, '');
-  if (net.isIP(directAddress)) {
-    if (isBlockedSsrfTarget(directAddress)) throw new Error('URL resolves to a disallowed address');
-    return directAddress;
-  }
-  let addresses: dns.LookupAddress[];
-  const resolver = new dns.promises.Resolver();
-  const createAbortError = () => {
-    const error = new Error('Hostname resolution aborted');
-    error.name = 'AbortError';
-    return error;
-  };
-  if (signal.aborted) {
-    throw createAbortError();
-  }
-  let onAbort: (() => void) | undefined;
-  const aborted = new Promise<never>((_resolve, reject) => {
-    onAbort = () => {
-      resolver.cancel();
-      reject(createAbortError());
-    };
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
-  const lookup = (async () => {
-    const results = await Promise.allSettled([
-      resolver.resolve4(hostname),
-      resolver.resolve6(hostname),
-    ]);
-    if (signal.aborted) {
-      throw createAbortError();
-    }
-    const resolvedAddresses: dns.LookupAddress[] = [];
-    let firstError: { code?: string } | undefined;
-    for (const [index, result] of results.entries()) {
-      if (result.status === 'fulfilled') {
-        const family: 4 | 6 = index === 0 ? 4 : 6;
-        resolvedAddresses.push(...result.value.map((address) => ({ address, family })));
-      } else {
-        const error = result.reason as { code?: string } | undefined;
-        if (error?.code !== 'ENODATA' && error?.code !== 'ENOTFOUND') {
-          firstError ??= error;
-        }
-      }
-    }
-    if (resolvedAddresses.length > 0) {
-      return resolvedAddresses;
-    }
-    if (firstError) {
-      throw firstError;
-    }
-    const error = new Error('Hostname not found');
-    (error as NodeJS.ErrnoException).code = 'ENOTFOUND';
-    throw error;
-  })();
-  try {
-    addresses = await Promise.race([lookup, aborted]);
-  } catch (error: any) {
-    if (error?.name === 'AbortError' || error?.code === 'ENOTFOUND') {
-      throw error;
-    }
-    throw new Error('Could not resolve hostname');
-  } finally {
-    if (onAbort) signal.removeEventListener('abort', onAbort);
-  }
-  if (addresses.length === 0) {
-    throw new Error('Could not resolve hostname');
-  }
-  for (const { address } of addresses) {
-    if (isBlockedSsrfTarget(address)) {
-      throw new Error('URL resolves to a disallowed address');
-    }
-  }
-  return addresses[0].address;
-}
-
-export function fetchPinnedHttps(
-  rawUrl: string,
-  resolvedAddress: string,
-  signal?: AbortSignal,
-): Promise<{ status: number; headers: Headers; body: Buffer }> {
-  try {
-    assertOnlineAllowed('Image import');
-  } catch (error) {
-    return Promise.reject(error);
-  }
-  const parsedUrl = new URL(rawUrl);
-  const offlineSignal = getOfflineModeAbortSignal();
-  const effectiveSignal = signal ? AbortSignal.any([signal, offlineSignal]) : offlineSignal;
-  if (effectiveSignal.aborted) {
-    if (isOfflineMode() || offlineSignal.aborted) {
-      return Promise.reject(new OfflineModeError('Image import'));
-    }
-    const abortError = new Error('The operation was aborted');
-    abortError.name = 'AbortError';
-    return Promise.reject(abortError);
-  }
-
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const finish = (error?: Error, result?: { status: number; headers: Headers; body: Buffer }) => {
-      if (settled) return;
-      settled = true;
-      effectiveSignal.removeEventListener('abort', onAbort);
-      if (error) {
-        if (isOfflineMode() || offlineSignal.aborted) {
-          reject(new OfflineModeError('Image import'));
-        } else {
-          reject(error);
-        }
-      } else if (isOfflineMode() || offlineSignal.aborted) {
-        reject(new OfflineModeError('Image import'));
-      } else {
-        resolve(result!);
-      }
-    };
-
-    const onAbort = () => {
-      request.destroy();
-      if (isOfflineMode() || offlineSignal.aborted) {
-        finish(new OfflineModeError('Image import'));
-        return;
-      }
-      const abortError = new Error('The operation was aborted');
-      abortError.name = 'AbortError';
-      finish(abortError);
-    };
-
-    const request = https.request(
-      {
-        hostname: parsedUrl.hostname,
-        port: parsedUrl.port || 443,
-        path: `${parsedUrl.pathname}${parsedUrl.search}`,
-        method: 'GET',
-        headers: { 'User-Agent': 'FloCafe-ImageProxy/1.0' },
-        servername: parsedUrl.hostname,
-        signal: effectiveSignal,
-        lookup: ((_hostname, options, callback) => {
-          const family = net.isIP(resolvedAddress);
-          // Restrict lookup strictly to the verified SSRF-safe address.
-          if (options.all) {
-            callback(null, [{ address: resolvedAddress, family }]);
-            return;
-          }
-          callback(null, resolvedAddress, family);
-        }) as net.LookupFunction,
-      },
-      (response) => {
-        const chunks: Buffer[] = [];
-        let totalBytes = 0;
-
-        response.on('data', (chunk: Buffer) => {
-          if (isOfflineMode() || offlineSignal.aborted) {
-            response.destroy();
-            request.destroy();
-            finish(new OfflineModeError('Image import'));
-            return;
-          }
-          totalBytes += chunk.length;
-          if (totalBytes > MAX_FETCH_BYTES) {
-            response.destroy();
-            request.destroy();
-            finish(new Error('Image too large'));
-            return;
-          }
-          chunks.push(chunk);
-        });
-        response.on('end', () =>
-          finish(undefined, {
-            status: response.statusCode || 502,
-            headers: new Headers(response.headers as Record<string, string>),
-            body: Buffer.concat(chunks),
-          }),
-        );
-        response.on('error', (error) => finish(error));
-      },
-    );
-
-    request.on('error', (error) => finish(error));
-    if (effectiveSignal.aborted) {
-      onAbort();
-      return;
-    }
-    effectiveSignal.addEventListener('abort', onAbort, { once: true });
-    request.end();
-  });
 }
 
 /** Validates image data URI format (webp/png/jpeg) and length limit. */
@@ -1214,7 +1022,7 @@ router.get('/', requirePermission('catalog.view'), (req: Request, res: Response)
       p.sale_unit, p.allow_fractional_quantity, p.weight_precision, p.requires_kitchen,
       p.inventory_product_id, p.inventory_deduction_quantity,
       p.is_active, p.sort_order, p.track_inventory, p.stock_quantity, p.low_stock_threshold,
-      p.tax_type, p.tax_rate, p.tax_category_id, p.tax_behavior, p.cb_percent, p.tags, p.dietary_tags, p.deleted_at, p.created_at, p.updated_at,
+      p.tax_type, p.tax_rate, p.tax_category_id, p.tax_behavior, p.cb_percent, p.tags, p.dietary_tags, p.product_kind, p.deleted_at, p.created_at, p.updated_at,
       CASE WHEN p.image_url IS NULL OR p.image_url = '' THEN 0 ELSE 1 END AS has_image
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id AND c.deleted_at IS NULL
@@ -1878,6 +1686,7 @@ router.post('/', requirePermission('catalog.manage'), (req: Request, res: Respon
           stockReason(reason, 'Variant opening balance'),
         );
       }
+      applyDealContents(db, id, req.body);
       recordAudit({
         action: 'product.created',
         entityId: id,
@@ -2250,6 +2059,7 @@ router.put('/:id', requirePermission('catalog.manage'), (req: Request, res: Resp
           stockAdjustmentReason,
         );
       }
+      applyDealContents(db, String(req.params.id), req.body, product as { product_kind?: string });
       recordProductUpdate(
         db,
         String(req.params.id),

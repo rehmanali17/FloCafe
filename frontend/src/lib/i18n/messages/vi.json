@@ -4344,7 +4344,8 @@
       "product_archived": "Hãy khôi phục sản phẩm trước",
       "name_in_use": "Danh mục khác đã dùng tên này",
       "barcode_in_use": "Mặt hàng khác hiện dùng mã vạch này",
-      "sales_exist": "Cửa hàng đã có đơn hàng"
+      "sales_exist": "Cửa hàng đã có đơn hàng",
+      "deal_item": "Có trong combo"
     },
     "resolution": {
       "unlink": "Gỡ liên kết",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} cập nhật không gửi được",
     "retryNow": "Thử lại ngay",
     "clearFailed": "Xóa các mục lỗi"
+  },
+  "deals": {
+    "addDeal": "Thêm combo",
+    "badge": "Combo",
+    "newDeal": "Combo mới",
+    "editDeal": "Sửa combo",
+    "contents": "Combo gồm những gì",
+    "contentsHint": "Ô chỉ có một món luôn được bao gồm. Thêm món để khách chọn một.",
+    "slotLabel": "Ô {number}",
+    "slotNamePlaceholder": "vd. Đồ uống",
+    "slotQuantity": "Số lượng",
+    "chooseItem": "Chọn một món",
+    "size": "Cỡ",
+    "extraCharge": "Phụ thu",
+    "addChoice": "Thêm món",
+    "addSlot": "Thêm ô",
+    "saved": "Đã lưu combo",
+    "loadFailed": "Không thể tải combo này",
+    "notSetUp": "Combo này chưa có món nào",
+    "included": "Bao gồm",
+    "chooseOne": "Chọn một",
+    "unavailable": "Không có sẵn"
   }
 }

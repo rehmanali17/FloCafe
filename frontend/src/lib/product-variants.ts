@@ -49,7 +49,9 @@ export function productNeedsCustomizer(product: {
   allow_fractional_quantity?: boolean | null;
   sale_unit?: string | null;
   weight_precision?: number | null;
+  product_kind?: string | null;
 }): boolean {
+  if (product.product_kind === 'deal') return true;
   if (fractionalQuantityStep(product) !== null) return true;
   if (activeVariants(product.variants).length > 0) return true;
   return (product.addon_groups || []).some((group) => group.is_active !== false);

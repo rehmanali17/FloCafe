@@ -4344,7 +4344,8 @@
       "product_archived": "استعد المنتج أولاً",
       "name_in_use": "تستخدم فئة أخرى هذا الاسم",
       "barcode_in_use": "يستخدم صنف آخر رمزه الشريطي الآن",
-      "sales_exist": "توجد طلبات في المتجر بالفعل"
+      "sales_exist": "توجد طلبات في المتجر بالفعل",
+      "deal_item": "تتضمنه عروض"
     },
     "resolution": {
       "unlink": "إزالة الرابط",
@@ -5360,5 +5361,27 @@
     "queueFailed": "تعذّر تسليم {count} تحديثات",
     "retryNow": "إعادة المحاولة الآن",
     "clearFailed": "مسح الفاشلة"
+  },
+  "deals": {
+    "addDeal": "إضافة عرض",
+    "badge": "عرض",
+    "newDeal": "عرض جديد",
+    "editDeal": "تعديل العرض",
+    "contents": "محتويات العرض",
+    "contentsHint": "الخانة التي فيها صنف واحد مشمولة دائمًا. أضف أصنافًا أخرى ليختار العميل واحدًا.",
+    "slotLabel": "الخانة {number}",
+    "slotNamePlaceholder": "مثال: مشروب",
+    "slotQuantity": "الكمية",
+    "chooseItem": "اختر صنفًا",
+    "size": "الحجم",
+    "extraCharge": "رسوم إضافية",
+    "addChoice": "إضافة صنف",
+    "addSlot": "إضافة خانة",
+    "saved": "تم حفظ العرض",
+    "loadFailed": "تعذر تحميل هذا العرض",
+    "notSetUp": "لا يحتوي هذا العرض على أصناف بعد",
+    "included": "مشمول",
+    "chooseOne": "اختر واحدًا",
+    "unavailable": "غير متاح"
   }
 }

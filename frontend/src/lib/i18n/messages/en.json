@@ -4344,7 +4344,8 @@
       "product_archived": "Restore its product first",
       "name_in_use": "Another category already uses this name",
       "barcode_in_use": "Another item now uses its barcode",
-      "sales_exist": "The store already has orders"
+      "sales_exist": "The store already has orders",
+      "deal_item": "Deals include it"
     },
     "resolution": {
       "unlink": "Remove the link",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} updates could not be delivered",
     "retryNow": "Retry now",
     "clearFailed": "Clear failed"
+  },
+  "deals": {
+    "addDeal": "Add deal",
+    "badge": "Deal",
+    "newDeal": "New deal",
+    "editDeal": "Edit deal",
+    "contents": "What's in the deal",
+    "contentsHint": "A slot with one item is always included. Add more items to a slot to let the customer pick one.",
+    "slotLabel": "Slot {number}",
+    "slotNamePlaceholder": "e.g. Drink",
+    "slotQuantity": "Quantity",
+    "chooseItem": "Choose an item",
+    "size": "Size",
+    "extraCharge": "Extra charge",
+    "addChoice": "Add item",
+    "addSlot": "Add slot",
+    "saved": "Deal saved",
+    "loadFailed": "Couldn't load this deal",
+    "notSetUp": "This deal has no items yet",
+    "included": "Included",
+    "chooseOne": "Choose one",
+    "unavailable": "Unavailable"
   }
 }

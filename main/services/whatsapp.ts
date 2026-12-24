@@ -2975,7 +2975,7 @@ export function buildWhatsAppTemplateContext(opts: {
                 JOIN order_items oi ON oi.id = bi.order_item_id
                 WHERE bi.bill_id = ?
                   AND bi.quantity > 0
-                  AND oi.order_id = ?
+                  AND oi.order_id = ? AND oi.parent_order_item_id IS NULL
                   AND (oi.status IS NULL OR oi.status NOT IN ('cancelled', 'voided', 'void_adjustment', 'refunded'))
                 ORDER BY oi.id
               `)
@@ -2988,7 +2988,7 @@ export function buildWhatsAppTemplateContext(opts: {
               .prepare(`
                 SELECT product_name, quantity, total
                 FROM order_items
-                WHERE order_id = ?
+                WHERE order_id = ? AND parent_order_item_id IS NULL
                   AND (status IS NULL OR status NOT IN ('cancelled', 'voided', 'void_adjustment', 'refunded'))
                 ORDER BY id
               `)

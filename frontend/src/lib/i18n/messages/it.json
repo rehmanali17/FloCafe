@@ -4344,7 +4344,8 @@
       "product_archived": "Ripristina prima il prodotto",
       "name_in_use": "Un’altra categoria usa già questo nome",
       "barcode_in_use": "Un altro articolo ora usa il suo codice a barre",
-      "sales_exist": "Il negozio ha già degli ordini"
+      "sales_exist": "Il negozio ha già degli ordini",
+      "deal_item": "È incluso in alcuni menù"
     },
     "resolution": {
       "unlink": "Rimuovi il collegamento",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} aggiornamenti non sono stati consegnati",
     "retryNow": "Riprova ora",
     "clearFailed": "Cancella i falliti"
+  },
+  "deals": {
+    "addDeal": "Aggiungi menù",
+    "badge": "Menù",
+    "newDeal": "Nuovo menù",
+    "editDeal": "Modifica menù",
+    "contents": "Cosa include il menù",
+    "contentsHint": "Uno spazio con un solo articolo è sempre incluso. Aggiungi altri articoli per far scegliere il cliente.",
+    "slotLabel": "Spazio {number}",
+    "slotNamePlaceholder": "es. Bevanda",
+    "slotQuantity": "Quantità",
+    "chooseItem": "Scegli un articolo",
+    "size": "Formato",
+    "extraCharge": "Supplemento",
+    "addChoice": "Aggiungi articolo",
+    "addSlot": "Aggiungi spazio",
+    "saved": "Menù salvato",
+    "loadFailed": "Impossibile caricare questo menù",
+    "notSetUp": "Questo menù non ha ancora articoli",
+    "included": "Incluso",
+    "chooseOne": "Scegline uno",
+    "unavailable": "Non disponibile"
   }
 }

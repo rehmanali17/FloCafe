@@ -240,6 +240,18 @@ Router: `main/routes/products.ts`. Full path: `/api/products`.
 | `GET`    | `/loyalty/global-rate-candidates` | `ROLE_ACCESS.ownerManager` | none                                                                                                                                                                                                                                                                                                                                                                                                                                            | -                                                                                                                                                                                                                                                                                                                                         |
 | `POST`   | `/loyalty/apply-global-rate`      | `ROLE_ACCESS.ownerManager` | none                                                                                                                                                                                                                                                                                                                                                                                                                                            | Applies one cashback rate across products.                                                                                                                                                                                                                                                                                                |
 
+A product created with `product_kind: "deal"` is a deal: its body also carries `deal_slots`, a list
+of 1 to 10 slots, each `{ name, quantity?, options: [{ product_id, variant_id?, price_delta? }] }`
+with 1 to 30 options. A slot with one option is a fixed item; a slot with several is a choice, and
+`price_delta` is an extra charge per deal in major units. Options must be active products that are
+not deals and not sold by weight, and a sized product needs its `variant_id`. A deal takes no
+`variants` or `addon_group_ids`, and saving one forces `requires_kitchen` and `track_inventory` off.
+`product_kind` is fixed at creation (`400 deal_kind_immutable`). An update that sends `deal_slots`
+replaces the contents. Deal contents are read from `GET /api/deals` (every deal) and
+`GET /api/deals/:productId` (`main/routes/deals.ts`, `catalog.view`), each slot listing its options
+with `is_available`. The Server App forwards `GET /api/deals`. Deals are not offered on the online
+ordering menu or accepted as channel-order items.
+
 In product create/update requests, each `variants` entry may include a positive finite
 `recipe_multiplier`. If omitted, a new variant uses 1 and an existing variant keeps its stored
 value. Product reads return the field on each variant; see [product invariants](product-invariants.md#supplies-stock-and-recipe-depletion)

@@ -28,10 +28,35 @@ const MAX_LABEL_LENGTH = 40;
 function selectableItems(order: Order | null): OrderItem[] {
   return ((order?.items || []) as OrderItem[]).filter(
     (item) =>
+      item.parent_order_item_id == null &&
       !isTerminalItemStatus(item.status) &&
       Number.isSafeInteger(Number(item.quantity)) &&
       Number(item.quantity) > 0,
   );
+}
+
+/** A deal's components follow it into whichever check it goes to, in proportion. */
+function withDealComponents(
+  order: Order | null,
+  entries: { order_item_id: number; quantity: number }[],
+): { order_item_id: number; quantity: number }[] {
+  const lines = (order?.items || []) as OrderItem[];
+  return entries.flatMap((entry) => {
+    const parent = lines.find((line) => Number(line.id) === Number(entry.order_item_id));
+    const components = lines.filter(
+      (line) =>
+        Number(line.parent_order_item_id) === Number(entry.order_item_id) &&
+        !isTerminalItemStatus(line.status),
+    );
+    if (!parent || components.length === 0) return [entry];
+    return [
+      entry,
+      ...components.map((component) => ({
+        order_item_id: component.id,
+        quantity: (Number(component.quantity) * entry.quantity) / Number(parent.quantity),
+      })),
+    ];
+  });
 }
 
 function clampLabel(value: string, fallback: string): string {
@@ -267,10 +292,13 @@ export function SplitCheckModal({
     try {
       const checks = Array.from({ length: count }, (_, checkIndex) => ({
         label: labels[checkIndex],
-        items: items.flatMap((item) => {
-          const quantity = allocations[item.id]?.[checkIndex] || 0;
-          return quantity > 0 ? [{ order_item_id: item.id, quantity }] : [];
-        }),
+        items: withDealComponents(
+          sourceOrder,
+          items.flatMap((item) => {
+            const quantity = allocations[item.id]?.[checkIndex] || 0;
+            return quantity > 0 ? [{ order_item_id: item.id, quantity }] : [];
+          }),
+        ),
       }));
       const { data } = await api.post(`/bills/${bill.id}/split-check`, { checks });
       onSplit(data.bills, null);
@@ -291,17 +319,23 @@ export function SplitCheckModal({
       const checks = [
         {
           label: clampLabel(remainderLabel, t('remainingCheckLabel')),
-          items: items.flatMap((item) => {
-            const quantity = Number(item.quantity) - (selected[item.id] || 0);
-            return quantity > 0 ? [{ order_item_id: item.id, quantity }] : [];
-          }),
+          items: withDealComponents(
+            sourceOrder,
+            items.flatMap((item) => {
+              const quantity = Number(item.quantity) - (selected[item.id] || 0);
+              return quantity > 0 ? [{ order_item_id: item.id, quantity }] : [];
+            }),
+          ),
         },
         {
           label: clampLabel(guestLabel, t('leavingGuestLabel')),
-          items: items.flatMap((item) => {
-            const quantity = selected[item.id] || 0;
-            return quantity > 0 ? [{ order_item_id: item.id, quantity }] : [];
-          }),
+          items: withDealComponents(
+            sourceOrder,
+            items.flatMap((item) => {
+              const quantity = selected[item.id] || 0;
+              return quantity > 0 ? [{ order_item_id: item.id, quantity }] : [];
+            }),
+          ),
         },
       ];
       const { data } = await api.post(`/bills/${bill.id}/split-check`, { checks });

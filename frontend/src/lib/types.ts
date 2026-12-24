@@ -128,6 +128,8 @@ export interface Product {
   category?: Category;
   addon_groups?: AddonGroup[];
   addon_group_ids?: string[];
+  /** `deal` for a bundle of other products sold at one price; absent on older payloads. */
+  product_kind?: 'item' | 'deal';
 }
 
 export interface AddonGroup {
@@ -255,6 +257,9 @@ export interface Order {
 }
 
 export interface OrderItem {
+  /** Set on a deal's component lines: the deal line they belong to. */
+  parent_order_item_id?: number | null;
+  deal_slot_name?: string | null;
   id: number;
   order_id: number;
   product_id: string;

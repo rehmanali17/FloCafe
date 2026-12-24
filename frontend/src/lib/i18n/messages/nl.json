@@ -4344,7 +4344,8 @@
       "product_archived": "Herstel eerst het product",
       "name_in_use": "Een andere categorie gebruikt deze naam al",
       "barcode_in_use": "Een ander artikel gebruikt nu deze streepjescode",
-      "sales_exist": "De zaak heeft al bestellingen"
+      "sales_exist": "De zaak heeft al bestellingen",
+      "deal_item": "Deals bevatten het"
     },
     "resolution": {
       "unlink": "Koppeling verwijderen",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} updates konden niet worden bezorgd",
     "retryNow": "Nu opnieuw proberen",
     "clearFailed": "Mislukte wissen"
+  },
+  "deals": {
+    "addDeal": "Deal toevoegen",
+    "badge": "Aanbieding",
+    "newDeal": "Nieuwe deal",
+    "editDeal": "Deal bewerken",
+    "contents": "Wat zit er in de deal",
+    "contentsHint": "Een plek met één artikel zit er altijd bij. Voeg meer artikelen toe zodat de klant er één kiest.",
+    "slotLabel": "Plek {number}",
+    "slotNamePlaceholder": "bijv. Drankje",
+    "slotQuantity": "Aantal",
+    "chooseItem": "Kies een artikel",
+    "size": "Formaat",
+    "extraCharge": "Toeslag",
+    "addChoice": "Artikel toevoegen",
+    "addSlot": "Plek toevoegen",
+    "saved": "Deal opgeslagen",
+    "loadFailed": "Deze deal kon niet worden geladen",
+    "notSetUp": "Deze deal heeft nog geen artikelen",
+    "included": "Inbegrepen",
+    "chooseOne": "Kies er één",
+    "unavailable": "Niet beschikbaar"
   }
 }

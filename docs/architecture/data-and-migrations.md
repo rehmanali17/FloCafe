@@ -250,6 +250,15 @@ rest of the store. A JSON export leaves out both tables, since it cannot carry b
 JSON import never writes them. After an import replaces expenses, links to expenses that no longer
 exist and files no link points at are deleted, so the import adds no foreign-key violations.
 
+## Deal tables
+
+The `add_deals` migration (version 154) adds `products.product_kind` (`item` by default, or `deal`),
+`deal_slots` (a deal's slots with name, quantity and order) and `deal_slot_options` (each slot's
+component product, optional variant and `price_delta`), and adds `parent_order_item_id` and
+`deal_slot_name` to `order_items`. Existing products stay items and existing order lines have no
+parent. A product used as a deal option cannot be permanently deleted (removal blocker
+`deal_item`); archiving it leaves the option shown as unavailable.
+
 ## Archived and anonymized records
 
 | Record                                               | Archived when                      |

@@ -235,6 +235,13 @@ function assessProduct(db: Database.Database, id: string): Assessment | null {
       ['discard_held_orders'],
     ),
   );
+  blockers.push(
+    blocker(
+      'deal_item',
+      countRows(db, 'SELECT COUNT(*) AS n FROM deal_slot_options WHERE product_id = ?', id),
+      ['delete'],
+    ),
+  );
   if (archived) {
     const categoryArchived = product.category_id
       ? countRows(

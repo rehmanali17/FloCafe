@@ -71,6 +71,24 @@ Everything monetary is resolved server-side inside one transaction:
   other charges, rounded to the currency's decimal places. A total whose minor-unit
   value would leave the safe-integer range is rejected instead of being stored lossily.
 
+**Deals.** An order or add-items line for a deal product sends `deal_selections`
+(`[{ slot_id, option_id, special_instructions? }]`); fixed slots may be omitted. The server
+(`expandDealItems` in [`main/services/deals.ts`](../../main/services/deals.ts)) replaces the deal
+with a parent line priced at the deal price plus the chosen upgrades, taxed with the deal's own
+tax category, followed by one zero-price component line per slot, linked by
+`order_items.parent_order_item_id` and labelled with `deal_slot_name`. Components keep their own
+`requires_kitchen`, KDS status, stock deduction, recipe depletion and kitchen note; the parent never
+reaches the kitchen. A missing choice is `400 deal_selection_required`; an inactive component is
+`deal_option_unavailable`. Components cannot be edited, discounted, re-priced, cancelled, restored or
+refunded alone (`409 deal_component_locked`). Cancelling the deal line cancels its components and
+restores their stock; voiding or refunding it marks them `voided` or `refunded`; whether it is a
+cancel or a void follows its kitchen components' progress. A deal line cannot be edited or
+restored (`409 deal_edit_unsupported`, `deal_restore_unsupported`): cancel it and add it again.
+Printed bills and the order screens show components as unpriced rows under the deal line
+(`foldDealComponents` in `shared/order-item-status.ts`), kitchen tickets print the components, and
+WhatsApp receipts list the deal line only. Splitting a check by items moves components with their
+deal.
+
 Order numbers are allocated inside the transaction. Request replay follows the
 [order API idempotency contract](../reference/api.md#orders).
 Soft-deleted or inactive products, missing or inactive tables, dine-in tables that already have an

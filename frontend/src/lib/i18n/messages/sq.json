@@ -4344,7 +4344,8 @@
       "product_archived": "Riktheni së pari produktin",
       "name_in_use": "Një kategori tjetër e përdor këtë emër",
       "barcode_in_use": "Një artikull tjetër përdor tani barkodin e tij",
-      "sales_exist": "Dyqani ka tashmë porosi"
+      "sales_exist": "Dyqani ka tashmë porosi",
+      "deal_item": "E përfshijnë oferta"
     },
     "resolution": {
       "unlink": "Hiq lidhjen",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} përditësime nuk u dorëzuan",
     "retryNow": "Provo përsëri tani",
     "clearFailed": "Pastro të dështuarat"
+  },
+  "deals": {
+    "addDeal": "Shto ofertë",
+    "badge": "Ofertë",
+    "newDeal": "Ofertë e re",
+    "editDeal": "Ndrysho ofertën",
+    "contents": "Çfarë përfshin oferta",
+    "contentsHint": "Një vend me një artikull përfshihet gjithmonë. Shto artikuj që klienti të zgjedhë një.",
+    "slotLabel": "Vendi {number}",
+    "slotNamePlaceholder": "p.sh. Pije",
+    "slotQuantity": "Sasia",
+    "chooseItem": "Zgjidh një artikull",
+    "size": "Madhësia",
+    "extraCharge": "Tarifë shtesë",
+    "addChoice": "Shto artikull",
+    "addSlot": "Shto vend",
+    "saved": "Oferta u ruajt",
+    "loadFailed": "Oferta nuk u ngarkua dot",
+    "notSetUp": "Kjo ofertë nuk ka ende artikuj",
+    "included": "Përfshirë",
+    "chooseOne": "Zgjidh një",
+    "unavailable": "Jo në dispozicion"
   }
 }

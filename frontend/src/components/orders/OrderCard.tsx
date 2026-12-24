@@ -47,7 +47,7 @@ import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { parseDbTimestamp } from '@/lib/utils';
 import { formatItemHeading } from '@/lib/printer/item-heading';
-import { isTerminalItemStatus } from '../../../../shared/order-item-status';
+import { splitOrderLines } from '@/lib/order-lines';
 import {
   canCheckoutOrder,
   getRefundEligibleBills,
@@ -273,10 +273,7 @@ export function OrderCard({
   const [pendingResolveIds, setPendingResolveIds] = useState<number[]>([]);
   const itemEditBlocked = (itemId: number) => pendingResolveIds.includes(itemId);
 
-  const activeItems = (order.items || []).filter((i) => !isTerminalItemStatus(i.status));
-  const inactiveItems = (order.items || []).filter(
-    (i) => ['cancelled', 'voided', 'refunded'].includes(i.status) && !i.superseded,
-  );
+  const { activeItems, inactiveItems } = splitOrderLines(order.items);
 
   const bill = order.bill;
   const isPaid = bill?.payment_status === 'paid';

@@ -1,4 +1,5 @@
 /** Bill-level cash-back and item-level refund processing for paid bills. */
+import { DEAL_COMPONENT_LOCKED, settleDealComponents } from './deals';
 import {
   getDatabase,
   getSettingValue,
@@ -485,6 +486,13 @@ export function validateRefundPreconditions(
         | RefundOrderItemRecord
         | undefined) ?? null;
     if (!item) throw httpError('Order item not found', 404, 'item_unavailable');
+    if ((item as { parent_order_item_id?: number | null }).parent_order_item_id) {
+      throw httpError(
+        'This item is part of a deal. Refund the deal line instead.',
+        409,
+        DEAL_COMPONENT_LOCKED,
+      );
+    }
     if (String(item.order_id) !== String(bill.order_id)) {
       throw httpError("Item does not belong to this bill's order", 400, 'item_bill_mismatch');
     }
@@ -709,6 +717,7 @@ export function createRefund(db: Database, req: RefundRequest): RefundResult {
     db.prepare(
       "UPDATE order_items SET status = 'refunded', voided_at = ?, updated_at = ? WHERE id = ?",
     ).run(timestamp, timestamp, item.id);
+    settleDealComponents(db, item.id as number, 'refunded', timestamp);
     const addonDeductions = db
       .prepare(`
         SELECT addon_id, addon_name, inventory_deducted_quantity

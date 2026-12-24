@@ -4344,7 +4344,8 @@
       "product_archived": "Stellen Sie zuerst das Produkt wieder her",
       "name_in_use": "Eine andere Kategorie verwendet diesen Namen bereits",
       "barcode_in_use": "Ein anderer Artikel verwendet jetzt diesen Barcode",
-      "sales_exist": "Der Laden hat bereits Bestellungen"
+      "sales_exist": "Der Laden hat bereits Bestellungen",
+      "deal_item": "Menüs enthalten ihn"
     },
     "resolution": {
       "unlink": "Verknüpfung entfernen",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} Aktualisierungen konnten nicht zugestellt werden",
     "retryNow": "Jetzt erneut versuchen",
     "clearFailed": "Fehlgeschlagene löschen"
+  },
+  "deals": {
+    "addDeal": "Menü hinzufügen",
+    "badge": "Menü",
+    "newDeal": "Neues Menü",
+    "editDeal": "Menü bearbeiten",
+    "contents": "Inhalt des Menüs",
+    "contentsHint": "Ein Platz mit einem Artikel ist immer enthalten. Füge weitere Artikel hinzu, damit der Gast einen wählt.",
+    "slotLabel": "Platz {number}",
+    "slotNamePlaceholder": "z. B. Getränk",
+    "slotQuantity": "Menge",
+    "chooseItem": "Artikel wählen",
+    "size": "Größe",
+    "extraCharge": "Aufpreis",
+    "addChoice": "Artikel hinzufügen",
+    "addSlot": "Platz hinzufügen",
+    "saved": "Menü gespeichert",
+    "loadFailed": "Dieses Menü konnte nicht geladen werden",
+    "notSetUp": "Dieses Menü hat noch keine Artikel",
+    "included": "Enthalten",
+    "chooseOne": "Eins wählen",
+    "unavailable": "Nicht verfügbar"
   }
 }

@@ -285,6 +285,7 @@ async function main() {
   let body: Record<string, unknown> | null = null;
   try {
     process.env.FLO_TELEMETRY_DEV = '1';
+    process.env.FLO_TELEMETRY_DEV_URL = 'https://telemetry.example.test/collect';
     globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
       body = JSON.parse(String(init?.body || '{}'));
       return new Response(null, { status: 204 });

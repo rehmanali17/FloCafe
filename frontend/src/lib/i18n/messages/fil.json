@@ -4344,7 +4344,8 @@
       "product_archived": "Ibalik muna ang produkto nito",
       "name_in_use": "May ibang kategoryang gumagamit na ng pangalang ito",
       "barcode_in_use": "Ibang item na ang gumagamit ng barcode nito",
-      "sales_exist": "May mga order na ang tindahan"
+      "sales_exist": "May mga order na ang tindahan",
+      "deal_item": "Kasama sa mga combo"
     },
     "resolution": {
       "unlink": "Alisin ang ugnay",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} update ang hindi naihatid",
     "retryNow": "Subukan ulit ngayon",
     "clearFailed": "I-clear ang nabigo"
+  },
+  "deals": {
+    "addDeal": "Magdagdag ng combo",
+    "badge": "Combo",
+    "newDeal": "Bagong combo",
+    "editDeal": "I-edit ang combo",
+    "contents": "Ano ang laman ng combo",
+    "contentsHint": "Laging kasama ang slot na may isang item. Magdagdag pa ng item para makapili ang customer ng isa.",
+    "slotLabel": "Puwesto {number}",
+    "slotNamePlaceholder": "hal. Inumin",
+    "slotQuantity": "Dami",
+    "chooseItem": "Pumili ng item",
+    "size": "Laki",
+    "extraCharge": "Dagdag na singil",
+    "addChoice": "Magdagdag ng item",
+    "addSlot": "Magdagdag ng slot",
+    "saved": "Na-save ang combo",
+    "loadFailed": "Hindi ma-load ang combo na ito",
+    "notSetUp": "Wala pang item ang combo na ito",
+    "included": "Kasama",
+    "chooseOne": "Pumili ng isa",
+    "unavailable": "Hindi available"
   }
 }

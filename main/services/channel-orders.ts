@@ -362,7 +362,7 @@ function parseOrderItemShapes(value: unknown): ChannelOrderItem[] {
 function validateOrderItems(items: ChannelOrderItem[]): void {
   const db = getDatabase();
   const product = db.prepare(
-    'SELECT 1 FROM products WHERE id = ? AND deleted_at IS NULL AND is_active = 1',
+    "SELECT 1 FROM products WHERE id = ? AND deleted_at IS NULL AND is_active = 1 AND product_kind = 'item'",
   );
   const variant = db.prepare(
     'SELECT 1 FROM product_variants WHERE id = ? AND product_id = ? AND is_active = 1',

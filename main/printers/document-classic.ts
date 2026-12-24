@@ -73,7 +73,7 @@ import {
   type ThermalLayoutContext,
 } from '../../shared/print';
 import { receiptChargeLines } from '../../shared/charges';
-import { isExcludedFromBillReceipt } from '../../shared/order-item-status';
+import { foldDealComponents, isExcludedFromBillReceipt } from '../../shared/order-item-status';
 
 // Direction facts (registry-derived, no language unions).
 
@@ -144,7 +144,7 @@ export function buildBillPrintData(
       externalOrderId: safeLine(order?.external_order_id),
       deliveryAddress: safeMultiline(order?.delivery_address),
       partnerLines: partnerLinesOf(order, safeLine),
-      items: items.map((item: any) => ({
+      items: foldDealComponents<any>(items).map((item: any) => ({
         productName: safeLine(
           formatVariantItemHeading(
             String(item?.product_name ?? ''),

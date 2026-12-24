@@ -4344,7 +4344,8 @@
       "product_archived": "Pulihkan produknya dulu",
       "name_in_use": "Kategori lain sudah memakai nama ini",
       "barcode_in_use": "Item lain kini memakai kode batangnya",
-      "sales_exist": "Toko sudah memiliki pesanan"
+      "sales_exist": "Toko sudah memiliki pesanan",
+      "deal_item": "Termasuk dalam paket"
     },
     "resolution": {
       "unlink": "Hapus tautan",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} pembaruan gagal terkirim",
     "retryNow": "Coba lagi sekarang",
     "clearFailed": "Hapus yang gagal"
+  },
+  "deals": {
+    "addDeal": "Tambah paket",
+    "badge": "Paket",
+    "newDeal": "Paket baru",
+    "editDeal": "Ubah paket",
+    "contents": "Isi paket",
+    "contentsHint": "Slot dengan satu item selalu termasuk. Tambahkan item lain agar pelanggan memilih satu.",
+    "slotLabel": "Bagian {number}",
+    "slotNamePlaceholder": "mis. Minuman",
+    "slotQuantity": "Jumlah",
+    "chooseItem": "Pilih item",
+    "size": "Ukuran",
+    "extraCharge": "Biaya tambahan",
+    "addChoice": "Tambah item",
+    "addSlot": "Tambah slot",
+    "saved": "Paket disimpan",
+    "loadFailed": "Paket ini tidak dapat dimuat",
+    "notSetUp": "Paket ini belum punya item",
+    "included": "Termasuk",
+    "chooseOne": "Pilih satu",
+    "unavailable": "Tidak tersedia"
   }
 }

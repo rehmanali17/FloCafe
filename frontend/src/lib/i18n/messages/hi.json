@@ -4344,7 +4344,8 @@
       "product_archived": "पहले इसका उत्पाद बहाल करें",
       "name_in_use": "यह नाम किसी दूसरी श्रेणी का है",
       "barcode_in_use": "इसका बारकोड अब किसी दूसरी वस्तु पर है",
-      "sales_exist": "दुकान में पहले से ऑर्डर हैं"
+      "sales_exist": "दुकान में पहले से ऑर्डर हैं",
+      "deal_item": "डील में शामिल है"
     },
     "resolution": {
       "unlink": "जुड़ाव हटाएँ",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} अपडेट भेजे नहीं जा सके",
     "retryNow": "अभी फिर कोशिश करें",
     "clearFailed": "विफल हटाएँ"
+  },
+  "deals": {
+    "addDeal": "डील जोड़ें",
+    "badge": "डील",
+    "newDeal": "नई डील",
+    "editDeal": "डील बदलें",
+    "contents": "डील में क्या है",
+    "contentsHint": "एक आइटम वाला स्लॉट हमेशा शामिल रहता है। ग्राहक को एक चुनने देने के लिए और आइटम जोड़ें।",
+    "slotLabel": "स्लॉट {number}",
+    "slotNamePlaceholder": "जैसे पेय",
+    "slotQuantity": "मात्रा",
+    "chooseItem": "आइटम चुनें",
+    "size": "साइज़",
+    "extraCharge": "अतिरिक्त शुल्क",
+    "addChoice": "आइटम जोड़ें",
+    "addSlot": "स्लॉट जोड़ें",
+    "saved": "डील सहेजी गई",
+    "loadFailed": "यह डील लोड नहीं हो सकी",
+    "notSetUp": "इस डील में अभी कोई आइटम नहीं है",
+    "included": "शामिल",
+    "chooseOne": "एक चुनें",
+    "unavailable": "उपलब्ध नहीं"
   }
 }

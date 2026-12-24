@@ -4344,7 +4344,8 @@
       "product_archived": "Restaurez d’abord son produit",
       "name_in_use": "Une autre catégorie utilise déjà ce nom",
       "barcode_in_use": "Un autre article utilise désormais son code-barres",
-      "sales_exist": "La boutique a déjà des commandes"
+      "sales_exist": "La boutique a déjà des commandes",
+      "deal_item": "Des formules l'incluent"
     },
     "resolution": {
       "unlink": "Supprimer le lien",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} mises à jour n'ont pas pu être livrées",
     "retryNow": "Réessayer maintenant",
     "clearFailed": "Effacer les échecs"
+  },
+  "deals": {
+    "addDeal": "Ajouter une formule",
+    "badge": "Formule",
+    "newDeal": "Nouvelle formule",
+    "editDeal": "Modifier la formule",
+    "contents": "Contenu de la formule",
+    "contentsHint": "Un emplacement avec un seul article est toujours inclus. Ajoutez des articles pour laisser le client en choisir un.",
+    "slotLabel": "Emplacement {number}",
+    "slotNamePlaceholder": "ex. Boisson",
+    "slotQuantity": "Quantité",
+    "chooseItem": "Choisissez un article",
+    "size": "Taille",
+    "extraCharge": "Supplément",
+    "addChoice": "Ajouter un article",
+    "addSlot": "Ajouter un emplacement",
+    "saved": "Formule enregistrée",
+    "loadFailed": "Impossible de charger cette formule",
+    "notSetUp": "Cette formule n'a pas encore d'articles",
+    "included": "Inclus",
+    "chooseOne": "Choisissez-en un",
+    "unavailable": "Indisponible"
   }
 }

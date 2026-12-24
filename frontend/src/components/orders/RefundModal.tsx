@@ -342,6 +342,7 @@ export default function RefundModal({
   const originalItemById = new Map((order.items || []).map((item) => [item.id, item]));
   const eligibleItems: OrderItem[] = scopedItems.filter((item) => {
     if (!REFUND_ELIGIBLE_ITEM_STATUSES.includes(item.status)) return false;
+    if (item.parent_order_item_id != null) return false;
     const original = originalItemById.get(item.id);
     return !!original && Number(item.quantity) === Number(original.quantity);
   });

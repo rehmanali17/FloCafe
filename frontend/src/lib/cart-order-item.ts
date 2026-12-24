@@ -8,6 +8,8 @@
 
 import type { CartItem } from './types';
 import { normalizeOverridePrice } from './cart-price';
+import { dealSelectionsFromAddons } from './deal-choices';
+import type { DealSelectionInput } from '@shared/deals';
 
 export interface OrderItemAddonPayload {
   id: string;
@@ -23,6 +25,8 @@ export interface OrderItemPayload {
   addons: OrderItemAddonPayload[] | null;
   special_instructions: string | null;
   price_override?: { price: number; reason: string };
+  /** A deal line's slot choices; deals never carry add-ons. */
+  deal_selections?: DealSelectionInput[];
 }
 
 /** The cart-item fields a payload is built from; callers holding a staged or
@@ -33,6 +37,24 @@ export type OrderItemSource = Pick<
 >;
 
 export function cartItemToOrderItem(item: OrderItemSource): OrderItemPayload {
+  if (item.product.product_kind === 'deal') {
+    return {
+      product_id: item.product.id,
+      variant_id: null,
+      quantity: item.quantity,
+      addons: null,
+      special_instructions: item.special_instructions || null,
+      deal_selections: dealSelectionsFromAddons(item.addons, item.special_instructions),
+      ...(item.price_override
+        ? {
+            price_override: {
+              price: normalizeOverridePrice(item.price_override.price),
+              reason: item.price_override.reason,
+            },
+          }
+        : {}),
+    };
+  }
   return {
     product_id: item.product.id,
     variant_id: item.variant?.id ?? null,

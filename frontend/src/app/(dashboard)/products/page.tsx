@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ import {
   ChevronDown,
   Search,
 } from 'lucide-react';
-import type { Product, Category, AddonGroup, Addon } from '@/lib/types';
+import type { Product, Category, AddonGroup } from '@/lib/types';
 import {
   buildVariantsPayload,
   hasInvalidVariantRow,
@@ -40,6 +40,7 @@ import {
 import TagBadge, { tagLabel } from '@/components/pos/DietaryBadge';
 import { parseDbTimestamp } from '@/lib/utils';
 import ImageUploader from '@/components/products/ImageUploader';
+import DealEditorModal from '@/components/products/DealEditorModal';
 import { MenuCsvFilePicker, useCsvFileCheck } from '@/components/products/MenuCsvFilePicker';
 import MenuImportReviewPanel, { MenuImportIssues } from '@/components/products/MenuImportReview';
 import type { MenuCategoryChange, MenuImportReview } from '@shared/menu-import';
@@ -56,6 +57,13 @@ import { useTranslations, type AppConfig } from 'use-intl';
 import { tenantCan } from '@/lib/permissions';
 import { isMenuCategoryVisible } from '@/lib/printer/menu-web-print';
 import { HistoryButton } from '@/components/audit/EntityHistory';
+import {
+  ProductsTabQuerySync,
+  resolveProductsTab,
+  taxCategoryOptionLabel,
+  type AddonEditorRow,
+  type TabType,
+} from '@/components/products/products-page-parts';
 import { ArchivedButton } from '@/components/removal/ArchivedButton';
 import { BulkRemovalDialog, type BulkSelection } from '@/components/removal/BulkRemovalDialog';
 import { ClearCatalogButton } from '@/components/removal/ClearCatalogButton';
@@ -112,49 +120,9 @@ const CATEGORY_COLORS: { key: string; labelKey: ProductsKey; bg: string; text: s
 const VARIANT_CELL =
   'w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-border rounded-lg focus:ring-2 focus:ring-brand outline-none';
 
-type TabType = 'products' | 'categories' | 'addons';
-
-/** One editable add-on row inside the add-on group editor. */
-interface AddonEditorRow {
-  id?: number | string;
-  name: string;
-  price: number;
-  max_quantity: string;
-  is_active?: boolean;
-  track_inventory: boolean;
-  stock_quantity: string;
-  low_stock_threshold: string;
-  /**
-   * Set only when the merchant edits the stock box. The addon API reads a
-   * submitted stock_quantity as an absolute set and writes a ledger movement,
-   * so re-saving a group must not overwrite stock an order has since moved.
-   */
-  stock_edited: boolean;
-  tax_category_id?: Addon['tax_category_id'];
-  tax_behavior?: Addon['tax_behavior'];
-  inherit_parent_tax_category?: Addon['inherit_parent_tax_category'];
-}
-
-function resolveProductsTab(value: string | null | undefined): TabType {
-  return value === 'categories' || value === 'addons' ? value : 'products';
-}
-
-function ProductsTabQuerySync({ onTabChange }: { onTabChange: (tab: TabType) => void }) {
-  const tabParam = useSearchParams()?.get('tab');
-
-  useEffect(() => {
-    onTabChange(resolveProductsTab(tabParam));
-  }, [tabParam, onTabChange]);
-
-  return null;
-}
-
-function taxCategoryOptionLabel(tc: { label: string; rate_percent?: number | null }): string {
-  return tc.rate_percent != null ? `${tc.label} (${tc.rate_percent}%)` : tc.label;
-}
-
 export default function ProductsPage() {
   const t = useTranslations('products');
+  const tDeals = useTranslations('deals');
   const tCommon = useTranslations('common');
   const tQr = useTranslations('qrMenu');
   const tPos = useTranslations('pos');
@@ -254,6 +222,7 @@ export default function ProductsPage() {
     { id: string; label: string; rate_percent?: number | null; rate_label?: string | null }[]
   >([]);
   const [defaultTaxCategoryId, setDefaultTaxCategoryId] = useState('');
+  const [dealEditor, setDealEditor] = useState<Product | 'new' | null>(null);
   const [showBulkTaxModal, setShowBulkTaxModal] = useState(false);
   const [bulkTaxCategoryId, setBulkTaxCategoryId] = useState('');
   const [bulkTaxApplying, setBulkTaxApplying] = useState(false);
@@ -1153,9 +1122,14 @@ export default function ProductsPage() {
       <div className="mb-6 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
         {activeTab === 'products' && (
-          <Button data-tour="products-add" onClick={openCreate}>
-            <Plus size={16} className="me-1" /> {t('addProduct')}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setDealEditor('new')} data-testid="deal-add">
+              <Plus size={16} className="me-1" /> {tDeals('addDeal')}
+            </Button>
+            <Button data-tour="products-add" onClick={openCreate}>
+              <Plus size={16} className="me-1" /> {t('addProduct')}
+            </Button>
+          </div>
         )}
         {activeTab === 'categories' && (
           <Button
@@ -1411,7 +1385,14 @@ export default function ProductsPage() {
                             )}
                           </div>
                           <div>
-                            <p className="font-medium text-foreground">{product.name}</p>
+                            <p className="font-medium text-foreground">
+                              {product.name}
+                              {product.product_kind === 'deal' && (
+                                <span className="ms-2 rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-semibold text-brand">
+                                  {tDeals('badge')}
+                                </span>
+                              )}
+                            </p>
                             {product.sku && (
                               <p className="text-xs text-gray-400 mt-0.5">
                                 {t('skuLabel', { sku: product.sku })}
@@ -1526,7 +1507,11 @@ export default function ProductsPage() {
                           {isOwnerOrManager && (
                             <>
                               <button
-                                onClick={() => openEdit(product)}
+                                onClick={() =>
+                                  product.product_kind === 'deal'
+                                    ? setDealEditor(product)
+                                    : openEdit(product)
+                                }
                                 aria-label={tCommon('edit')}
                                 title={tCommon('edit')}
                                 className="p-1.5 text-gray-400 hover:text-brand"
@@ -3251,6 +3236,21 @@ export default function ProductsPage() {
         }}
       />
       <PrintMenuModal open={showPrintMenuModal} onOpenChange={setShowPrintMenuModal} />
+      {dealEditor && (
+        <DealEditorModal
+          deal={dealEditor === 'new' ? null : dealEditor}
+          products={products}
+          categories={categories}
+          taxCategories={taxCategories}
+          defaultTaxCategoryId={defaultTaxCategoryId}
+          currencySymbol={currency}
+          onClose={() => setDealEditor(null)}
+          onSaved={() => {
+            setDealEditor(null);
+            void fetchData();
+          }}
+        />
+      )}
       {ConfirmDialog}
     </div>
   );

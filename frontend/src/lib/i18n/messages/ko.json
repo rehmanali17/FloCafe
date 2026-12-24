@@ -4344,7 +4344,8 @@
       "product_archived": "먼저 상품을 복원하세요",
       "name_in_use": "다른 카테고리가 이미 이 이름을 사용합니다",
       "barcode_in_use": "이 바코드는 다른 상품이 사용 중입니다",
-      "sales_exist": "매장에 이미 주문이 있습니다"
+      "sales_exist": "매장에 이미 주문이 있습니다",
+      "deal_item": "세트에 포함됨"
     },
     "resolution": {
       "unlink": "연결 해제",
@@ -5360,5 +5361,27 @@
     "queueFailed": "업데이트 {count}건을 전달하지 못했습니다",
     "retryNow": "지금 다시 시도",
     "clearFailed": "실패 항목 지우기"
+  },
+  "deals": {
+    "addDeal": "세트 추가",
+    "badge": "세트",
+    "newDeal": "새 세트",
+    "editDeal": "세트 편집",
+    "contents": "세트 구성",
+    "contentsHint": "품목이 하나인 칸은 항상 포함됩니다. 품목을 더 추가하면 손님이 하나를 고를 수 있습니다.",
+    "slotLabel": "칸 {number}",
+    "slotNamePlaceholder": "예: 음료",
+    "slotQuantity": "수량",
+    "chooseItem": "품목 선택",
+    "size": "사이즈",
+    "extraCharge": "추가 요금",
+    "addChoice": "품목 추가",
+    "addSlot": "칸 추가",
+    "saved": "세트를 저장했습니다",
+    "loadFailed": "이 세트를 불러오지 못했습니다",
+    "notSetUp": "이 세트에는 아직 품목이 없습니다",
+    "included": "포함",
+    "chooseOne": "하나 선택",
+    "unavailable": "판매 불가"
   }
 }

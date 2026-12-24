@@ -56,7 +56,7 @@ export function buildPublicMenu(): PublicMenu {
                 CASE WHEN image_url IS NULL OR image_url = '' THEN NULL
                      ELSE length(image_url) || ':' || substr(image_url, length(image_url) / 2, 24) || substr(image_url, -24)
                 END AS image_marker
-         FROM products WHERE deleted_at IS NULL AND is_active = 1
+         FROM products WHERE deleted_at IS NULL AND is_active = 1 AND product_kind = 'item'
          ORDER BY sort_order, name`,
       )
       .all() as Row[]

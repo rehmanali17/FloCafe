@@ -4344,7 +4344,8 @@
       "product_archived": "Rejesha bidhaa yake kwanza",
       "name_in_use": "Kategoria nyingine inatumia jina hili",
       "barcode_in_use": "Bidhaa nyingine sasa inatumia msimbomwambaa wake",
-      "sales_exist": "Duka tayari lina oda"
+      "sales_exist": "Duka tayari lina oda",
+      "deal_item": "Imo kwenye ofa"
     },
     "resolution": {
       "unlink": "Ondoa uhusiano",
@@ -5360,5 +5361,27 @@
     "queueFailed": "Masasisho {count} hayakuweza kutumwa",
     "retryNow": "Jaribu tena sasa",
     "clearFailed": "Futa yaliyoshindwa"
+  },
+  "deals": {
+    "addDeal": "Ongeza ofa",
+    "badge": "Ofa",
+    "newDeal": "Ofa mpya",
+    "editDeal": "Hariri ofa",
+    "contents": "Kilicho ndani ya ofa",
+    "contentsHint": "Nafasi yenye bidhaa moja hujumuishwa kila wakati. Ongeza bidhaa zaidi ili mteja achague moja.",
+    "slotLabel": "Nafasi {number}",
+    "slotNamePlaceholder": "mf. Kinywaji",
+    "slotQuantity": "Kiasi",
+    "chooseItem": "Chagua bidhaa",
+    "size": "Ukubwa",
+    "extraCharge": "Gharama ya ziada",
+    "addChoice": "Ongeza bidhaa",
+    "addSlot": "Ongeza nafasi",
+    "saved": "Ofa imehifadhiwa",
+    "loadFailed": "Imeshindwa kupakia ofa hii",
+    "notSetUp": "Ofa hii bado haina bidhaa",
+    "included": "Imejumuishwa",
+    "chooseOne": "Chagua moja",
+    "unavailable": "Haipatikani"
   }
 }

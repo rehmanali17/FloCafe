@@ -4344,7 +4344,8 @@
       "product_archived": "Pulihake produke dhisik",
       "name_in_use": "Kategori liya wis nganggo jeneng iki",
       "barcode_in_use": "Barang liya saiki nganggo barcode iki",
-      "sales_exist": "Toko wis duwe pesenan"
+      "sales_exist": "Toko wis duwe pesenan",
+      "deal_item": "Kalebu ing paket"
     },
     "resolution": {
       "unlink": "Busak sambungane",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} nganyari ora bisa dikirim",
     "retryNow": "Coba maneh saiki",
     "clearFailed": "Busak sing gagal"
+  },
+  "deals": {
+    "addDeal": "Tambah paket",
+    "badge": "Paket",
+    "newDeal": "Paket anyar",
+    "editDeal": "Owahi paket",
+    "contents": "Isi paket",
+    "contentsHint": "Slot kanthi siji item tansah kalebu. Tambahake item liyane supaya pelanggan milih siji.",
+    "slotLabel": "Pérangan {number}",
+    "slotNamePlaceholder": "conto Ombèn-ombèn",
+    "slotQuantity": "Jumlah",
+    "chooseItem": "Pilih item",
+    "size": "Ukuran",
+    "extraCharge": "Biaya tambahan",
+    "addChoice": "Tambah item",
+    "addSlot": "Tambah slot",
+    "saved": "Paket disimpen",
+    "loadFailed": "Paket iki ora bisa dimuat",
+    "notSetUp": "Paket iki durung duwe item",
+    "included": "Kalebu",
+    "chooseOne": "Pilih siji",
+    "unavailable": "Ora kasedhiya"
   }
 }

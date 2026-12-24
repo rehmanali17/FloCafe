@@ -4344,7 +4344,8 @@
       "product_archived": "请先恢复其商品",
       "name_in_use": "已有其他分类使用该名称",
       "barcode_in_use": "其条码已被其他商品使用",
-      "sales_exist": "门店已有订单"
+      "sales_exist": "门店已有订单",
+      "deal_item": "套餐中包含它"
     },
     "resolution": {
       "unlink": "解除关联",
@@ -5360,5 +5361,27 @@
     "queueFailed": "有 {count} 条更新无法送达",
     "retryNow": "立即重试",
     "clearFailed": "清除失败项"
+  },
+  "deals": {
+    "addDeal": "添加套餐",
+    "badge": "套餐",
+    "newDeal": "新建套餐",
+    "editDeal": "编辑套餐",
+    "contents": "套餐内容",
+    "contentsHint": "只有一个商品的栏位总会包含在内。添加更多商品可让顾客任选其一。",
+    "slotLabel": "栏位 {number}",
+    "slotNamePlaceholder": "例如：饮品",
+    "slotQuantity": "数量",
+    "chooseItem": "选择商品",
+    "size": "规格",
+    "extraCharge": "加价",
+    "addChoice": "添加商品",
+    "addSlot": "添加栏位",
+    "saved": "套餐已保存",
+    "loadFailed": "无法加载此套餐",
+    "notSetUp": "此套餐还没有商品",
+    "included": "已包含",
+    "chooseOne": "任选其一",
+    "unavailable": "暂不可售"
   }
 }

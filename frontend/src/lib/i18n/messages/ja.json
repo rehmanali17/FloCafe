@@ -4344,7 +4344,8 @@
       "product_archived": "先に商品を復元してください",
       "name_in_use": "同じ名前のカテゴリーがすでにあります",
       "barcode_in_use": "このバーコードは別の商品で使われています",
-      "sales_exist": "店舗にはすでに注文があります"
+      "sales_exist": "店舗にはすでに注文があります",
+      "deal_item": "セットに含まれています"
     },
     "resolution": {
       "unlink": "紐付けを解除",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count}件の更新を配信できませんでした",
     "retryNow": "今すぐ再試行",
     "clearFailed": "失敗分を消去"
+  },
+  "deals": {
+    "addDeal": "セットを追加",
+    "badge": "セット",
+    "newDeal": "新しいセット",
+    "editDeal": "セットを編集",
+    "contents": "セットの内容",
+    "contentsHint": "品目が1つの枠は必ず含まれます。品目を追加すると、お客様が1つ選べます。",
+    "slotLabel": "枠 {number}",
+    "slotNamePlaceholder": "例: ドリンク",
+    "slotQuantity": "数量",
+    "chooseItem": "品目を選択",
+    "size": "サイズ",
+    "extraCharge": "追加料金",
+    "addChoice": "品目を追加",
+    "addSlot": "枠を追加",
+    "saved": "セットを保存しました",
+    "loadFailed": "このセットを読み込めませんでした",
+    "notSetUp": "このセットにはまだ品目がありません",
+    "included": "含まれます",
+    "chooseOne": "1つ選択",
+    "unavailable": "販売停止中"
   }
 }

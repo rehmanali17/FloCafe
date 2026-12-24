@@ -25,6 +25,20 @@ import {
 } from '../db';
 import type { OrderCreateDisplayCode } from '../lib/order-create-display-codes';
 import { orderCreateDisplayCodeFromError } from '../lib/order-create-display-codes';
+import { resolveItemAddons } from '../services/order-item-addons';
+export { resolveItemAddons };
+import {
+  assertDealLineEditable,
+  assertDealLineRestorable,
+  assertNotDealComponent,
+  dealAdjustedUnitPrice,
+  dealComponentRows,
+  effectiveLineStatus,
+  expandDealItems,
+  isDealLineInput,
+  recordDealLine,
+  settleDealComponents,
+} from '../services/deals';
 import { asyncHandler } from '../middleware/async-handler';
 import {
   calculateDocumentTaxes,
@@ -554,189 +568,6 @@ function orderItemAddonStockLines(
     .all(orderItemId) as AddonStockLine[];
 }
 
-/** Resolves and validates item add-ons against catalog to enforce authoritative pricing. */
-export function resolveItemAddons(
-  db: ReturnType<typeof getDatabase>,
-  productId: string,
-  addons: any[] | null | undefined,
-  itemQuantity: unknown,
-  options?: { deferStockDeduction?: boolean },
-): {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  inventory_deducted_quantity: number;
-}[] {
-  const addonInputs = Array.isArray(addons) ? addons : [];
-
-  const product = db.prepare('SELECT category_id FROM products WHERE id = ?').get(productId) as
-    | { category_id: string | null }
-    | undefined;
-  const productGroupIds = (
-    db
-      .prepare('SELECT addon_group_id FROM addon_group_product WHERE product_id = ?')
-      .all(productId) as { addon_group_id: string }[]
-  ).map((row) => row.addon_group_id);
-  const categoryGroupIds = product?.category_id
-    ? (
-        db
-          .prepare('SELECT addon_group_id FROM category_addon_groups WHERE category_id = ?')
-          .all(product.category_id) as { addon_group_id: string }[]
-      ).map((row) => row.addon_group_id)
-    : [];
-  const linkedGroupIds = new Set([...productGroupIds, ...categoryGroupIds]);
-
-  const resolved: {
-    id: string;
-    name: string;
-    price: number;
-    quantity: number;
-    inventory_deducted_quantity: number;
-  }[] = [];
-  const groupSelections = new Map<string, { totalQty: number; hasMultiQty: boolean }>();
-  const addonQuantities = new Map<string, number>();
-
-  for (const addon of addonInputs) {
-    if (!addon) continue;
-    if (!addon.id || typeof addon.id !== 'string') {
-      throw new Error('Each add-on must reference a valid catalog add-on ID');
-    }
-    const catalog = db
-      .prepare(`
-      SELECT addons.*, addon_groups.is_active AS addon_group_is_active
-      FROM addons LEFT JOIN addon_groups ON addon_groups.id = addons.addon_group_id
-      WHERE addons.id = ?
-    `)
-      .get(addon.id) as
-      | {
-          id: string;
-          addon_group_id: string | null;
-          name: string;
-          price: number;
-          is_active: number;
-          addon_group_is_active: number | null;
-          track_inventory: number | null;
-          stock_quantity: number | null;
-          max_quantity: number | null;
-        }
-      | undefined;
-    if (!catalog) {
-      throw new Error(`Add-on "${addon.id}" was not found`);
-    }
-    if (
-      catalog.is_active !== 1 ||
-      (catalog.addon_group_id !== null && catalog.addon_group_is_active !== 1)
-    ) {
-      throw new Error(`Add-on "${catalog.name}" is not available`);
-    }
-    const addonGroupId = catalog.addon_group_id;
-    if (!addonGroupId || !linkedGroupIds.has(addonGroupId)) {
-      throw new Error(`Add-on "${catalog.name}" is not available for this product`);
-    }
-
-    const quantity = addon.quantity ?? 1;
-    if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity <= 0) {
-      throw Object.assign(
-        new Error(`Invalid add-on quantity for "${catalog.name}": must be a positive integer`),
-        { statusCode: 400, diagnosticCode: 'ADDON_QUANTITY_INVALID' },
-      );
-    }
-    // Counted across entries, so repeating an add-on id cannot exceed its cap.
-    const requestedQuantity = (addonQuantities.get(catalog.id) || 0) + quantity;
-    if (catalog.max_quantity !== null && requestedQuantity > catalog.max_quantity) {
-      throw Object.assign(
-        new Error(
-          `Add-on "${catalog.name}" exceeds its maximum quantity (${catalog.max_quantity})`,
-        ),
-        { statusCode: 400, diagnosticCode: 'ADDON_MAX_QUANTITY_EXCEEDED' },
-      );
-    }
-
-    // One tracked add-on on a line consumes a whole item's worth: three burgers
-    // with two extra bacon each take six, not two. An item quantity that is not
-    // yet a positive number is refused by validateProductQuantity before the
-    // order is written, so there is no requirement to check here.
-    const unitCount = Number(itemQuantity);
-    const requirement = Number.isFinite(unitCount) && unitCount > 0 ? unitCount * quantity : 0;
-    let inventoryDeductedQuantity = 0;
-    if (Number(catalog.track_inventory) === 1 && !options?.deferStockDeduction) {
-      const available = Number(catalog.stock_quantity ?? 0);
-      // Refusing is the point: a tracked add-on with nothing left must not be
-      // silently substituted, so there is no variant-style fallback here.
-      if (requirement - available > 1e-8) {
-        throw new InventoryServiceError(
-          400,
-          `Add-on "${catalog.name}" is out of stock (requested ${requirement}, available ${available})`,
-          describeStockRefusal('addon', available),
-        );
-      }
-      inventoryDeductedQuantity = requirement;
-    }
-
-    resolved.push({
-      id: catalog.id,
-      name: catalog.name,
-      price: Number(catalog.price) || 0,
-      quantity,
-      inventory_deducted_quantity: inventoryDeductedQuantity,
-    });
-
-    const qty = Math.max(1, Math.floor(quantity));
-    const addonTotalQty = (addonQuantities.get(catalog.id) || 0) + qty;
-    addonQuantities.set(catalog.id, addonTotalQty);
-    const current = groupSelections.get(addonGroupId) || { totalQty: 0, hasMultiQty: false };
-    groupSelections.set(addonGroupId, {
-      totalQty: current.totalQty + qty,
-      hasMultiQty: current.hasMultiQty || addonTotalQty > 1,
-    });
-  }
-
-  // Validate every group linked to the product, not just ones with a selection —
-  // otherwise a required group (e.g. Size) can be silently skipped by omitting `addons`.
-  for (const groupId of linkedGroupIds) {
-    const group = db
-      .prepare('SELECT * FROM addon_groups WHERE id = ? AND is_active = 1')
-      .get(groupId) as
-      | {
-          id: string;
-          name: string;
-          allow_multiple_quantities: number;
-          max_selection: number | null;
-          is_required: number;
-          min_selection: number | null;
-        }
-      | undefined;
-    if (!group) continue;
-    const selection = groupSelections.get(groupId) || { totalQty: 0, hasMultiQty: false };
-
-    if (!group.allow_multiple_quantities && selection.hasMultiQty) {
-      throw new Error(`Add-on group "${group.name}" does not allow multiple quantities`);
-    }
-
-    if (
-      group.max_selection !== null &&
-      group.max_selection !== undefined &&
-      selection.totalQty > group.max_selection
-    ) {
-      throw new Error(
-        `Total add-on quantity for group "${group.name}" exceeds maximum allowed (${group.max_selection})`,
-      );
-    }
-
-    const requiredMin = group.is_required
-      ? Math.max(1, group.min_selection || 1)
-      : group.min_selection || 0;
-    if (requiredMin > 0 && selection.totalQty < requiredMin) {
-      throw new Error(
-        `Selection for group "${group.name}" requires at least ${requiredMin} item(s)`,
-      );
-    }
-  }
-
-  return resolved;
-}
-
 router.get(
   '/',
   orderReadRateLimit,
@@ -1180,9 +1011,10 @@ function insertOrderItems(
     });
     let unitPrice = context.preserveUnitPrice
       ? Number(item.unit_price)
-      : variant
-        ? variantUnitPrice(variant, isOnlineOrder)
-        : parseFloat(String(product.price));
+      : dealAdjustedUnitPrice(
+          item,
+          variant ? variantUnitPrice(variant, isOnlineOrder) : parseFloat(String(product.price)),
+        );
     const menuUnitPrice = unitPrice;
     let priceOverride: PriceOverrideInput | null = null;
     if (item.price_override !== undefined && item.price_override !== null) {
@@ -1291,6 +1123,7 @@ function insertOrderItems(
       productRequiresKitchen(product) ? 1 : 0,
     );
     insertOrderItemAddons(db, insertItemResult.lastInsertRowid, item.addons, itemCreatedAt);
+    recordDealLine(db, item, insertItemResult.lastInsertRowid);
     insertedItemIds.push(insertItemResult.lastInsertRowid);
     if (priceOverride) {
       markItemPriceOverridden(db, insertItemResult.lastInsertRowid, {
@@ -1397,6 +1230,7 @@ function resolveOrderLevelDiscountAmount(
 interface OrderItemRow {
   id: number;
   status: string;
+  parent_order_item_id?: number | null;
   product_id: string;
   variant_id: string | null;
   quantity: number;
@@ -1453,6 +1287,21 @@ function cancelOrderItemAndRestoreStock(
       actorUserId: actorId,
       referenceId: `${currentItem.id}:${currentItem.updated_at}`,
     });
+  }
+}
+
+/** A deal's components follow its cancel or void; they carry no money of their own. */
+function cascadeDealLine(
+  db: ReturnType<typeof getDatabase>,
+  parent: OrderItemRow,
+  voided: boolean,
+  actorId: string,
+  reason: string | undefined,
+  skipStockRestore: boolean,
+): void {
+  if (voided) return settleDealComponents(db, parent.id, 'voided', now());
+  for (const component of dealComponentRows<OrderItemRow>(db, parent.id)) {
+    cancelOrderItemAndRestoreStock(db, component, actorId, reason, { skipStockRestore });
   }
 }
 
@@ -2296,11 +2145,14 @@ router.post(
 
       try {
         validateOrderNotes(db, special_instructions);
+        items.splice(0, items.length, ...expandDealItems(db, items));
         for (const item of items) {
           validateItemNotes(db, item.special_instructions);
-          item.addons = resolveItemAddons(db, item.product_id, item.addons, item.quantity, {
-            deferStockDeduction: shouldDeferRelease,
-          });
+          item.addons = isDealLineInput(item)
+            ? []
+            : resolveItemAddons(db, item.product_id, item.addons, item.quantity, {
+                deferStockDeduction: shouldDeferRelease,
+              });
         }
       } catch (err: unknown) {
         if (err instanceof InventoryServiceError) throw err;
@@ -2593,9 +2445,10 @@ router.post(
           // Validate quantity and price
           validateProductQuantity(product, quantity);
           const variant = resolveOrderItemVariant(db, product, item, isOnlineOrder);
-          let unitPrice = variant
-            ? variantUnitPrice(variant, isOnlineOrder)
-            : parseFloat(product.price);
+          let unitPrice = dealAdjustedUnitPrice(
+            item,
+            variant ? variantUnitPrice(variant, isOnlineOrder) : parseFloat(product.price),
+          );
           const menuUnitPrice = unitPrice;
           let priceOverride: PriceOverrideInput | null = null;
           if (item.price_override !== undefined && item.price_override !== null) {
@@ -2769,6 +2622,7 @@ router.post(
             productRequiresKitchen(product) ? 1 : 0,
           );
           insertOrderItemAddons(db, insertItemResult.lastInsertRowid, item.addons, itemCreatedAt);
+          recordDealLine(db, item, insertItemResult.lastInsertRowid);
           if (priceOverride) {
             markItemPriceOverridden(db, insertItemResult.lastInsertRowid, {
               originalUnitPrice: menuUnitPrice,
@@ -3310,11 +3164,14 @@ router.post(
         const deferUnreleased = isUnreleasedOrderRow(currentOrder);
 
         try {
+          items.splice(0, items.length, ...expandDealItems(db, items));
           for (const item of items) {
             validateItemNotes(db, item.special_instructions);
-            item.addons = resolveItemAddons(db, item.product_id, item.addons, item.quantity, {
-              deferStockDeduction: deferUnreleased,
-            });
+            item.addons = isDealLineInput(item)
+              ? []
+              : resolveItemAddons(db, item.product_id, item.addons, item.quantity, {
+                  deferStockDeduction: deferUnreleased,
+                });
           }
           if (special_instructions !== undefined) {
             validateOrderNotes(db, special_instructions);
@@ -5705,6 +5562,7 @@ const handleItemDiscount = asyncHandler(async (req: Request, res: Response) => {
       if (!currentItem) {
         throw Object.assign(new Error('Item not found'), { statusCode: 404 });
       }
+      assertNotDealComponent(currentItem);
       if (['cancelled', 'voided', 'void_adjustment', 'refunded'].includes(currentItem.status)) {
         throw Object.assign(
           new Error('Cannot apply discount to a cancelled, voided, or refunded item'),
@@ -6018,6 +5876,7 @@ const handleItemPriceOverride = asyncHandler(async (req: Request, res: Response)
       if (!currentItem) {
         throw Object.assign(new Error('Item not found'), { statusCode: 404 });
       }
+      assertNotDealComponent(currentItem);
       if (['cancelled', 'voided', 'void_adjustment', 'refunded'].includes(currentItem.status)) {
         throw Object.assign(new Error('Cannot override the price of a cancelled or voided item'), {
           statusCode: 400,
@@ -6400,7 +6259,8 @@ router.patch(
       }
 
       const isItemVoidInProgress =
-        !isUnreleasedOrderRow(order) && ['preparing', 'ready', 'served'].includes(item.status);
+        !isUnreleasedOrderRow(order) &&
+        ['preparing', 'ready', 'served'].includes(effectiveLineStatus(db, item));
       const suppliedApproverIds = [req.body.approver_id, req.body.manager_id, req.body.user_id]
         .filter((val) => val !== undefined && val !== null && String(val).trim() !== '')
         .map((val) => String(val).trim());
@@ -6476,6 +6336,7 @@ router.patch(
         if (!currentItem || !currentOrder) {
           throw Object.assign(new Error('Item or order not found'), { statusCode: 404 });
         }
+        assertNotDealComponent(currentItem);
         const actor = db
           .prepare('SELECT id FROM users WHERE id = ? AND is_active = 1')
           .get(actorId) as { id: string } | undefined;
@@ -6539,7 +6400,7 @@ router.patch(
         // Voiding items in preparation or already served requires manager PIN and records a void adjustment line.
         const isItemVoid =
           !isUnreleasedOrderRow(currentOrder) &&
-          ['preparing', 'ready', 'served'].includes(currentItem.status);
+          ['preparing', 'ready', 'served'].includes(effectiveLineStatus(db, currentItem));
         const requiredPermission = isItemVoid ? 'orders.item.void' : 'orders.item.cancel';
         if (!hasPermission(actorId, requiredPermission)) {
           throw Object.assign(new Error('Only owner or manager can cancel this item'), {
@@ -6627,6 +6488,14 @@ router.patch(
             skipStockRestore: isUnreleasedOrderRow(currentOrder),
           });
         }
+        cascadeDealLine(
+          db,
+          currentItem,
+          isItemVoid,
+          actorId,
+          reason,
+          isUnreleasedOrderRow(currentOrder),
+        );
 
         // Recalculate order totals excluding terminal items.
         const orderTotals = calculateOrderTotals(db, orderId);
@@ -6880,6 +6749,7 @@ router.patch(
         if (!oldItem) {
           throw Object.assign(new Error('Item not found in this order'), { statusCode: 404 });
         }
+        assertDealLineEditable(db, oldItem, replacement?.product_id);
 
         const currentEditVersion = getOrderItemEditVersion(db, orderId, oldItem.id);
         if (expected_edit_version !== currentEditVersion) {
@@ -7374,6 +7244,7 @@ router.patch(
         if (!currentItem || !currentOrder) {
           throw Object.assign(new Error('Item or order not found'), { statusCode: 404 });
         }
+        assertDealLineRestorable(db, currentItem);
         const actor = db
           .prepare('SELECT id FROM users WHERE id = ? AND is_active = 1')
           .get(actorId) as { id: string } | undefined;

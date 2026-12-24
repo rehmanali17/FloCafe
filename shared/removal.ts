@@ -92,6 +92,7 @@ export const REMOVAL_BLOCKERS = [
   'name_in_use',
   'barcode_in_use',
   'sales_exist',
+  'deal_item',
 ] as const;
 export type RemovalBlockerKey = (typeof REMOVAL_BLOCKERS)[number];
 

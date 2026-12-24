@@ -399,5 +399,54 @@ export function migrationsFrom150(getDb: () => Database.Database): Entry[] {
   return [
     ...migration150To152(getDb),
     { version: 153, name: 'add_expense_attachments', up: () => expenseAttachments(getDb()) },
+    { version: 154, name: 'add_deals', up: () => deals(getDb()) },
   ];
+}
+
+/**
+ * Migration 154: deals. A deal is a product of kind `deal` whose contents are slots; each slot
+ * offers one or more component products. A sold deal is a priced order line whose components are
+ * zero-price child lines linked through `parent_order_item_id`.
+ */
+export function deals(db: Database.Database): void {
+  const columns = (table: string) =>
+    new Set(
+      (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name),
+    );
+  if (!columns('products').has('product_kind')) {
+    db.exec(
+      "ALTER TABLE products ADD COLUMN product_kind TEXT NOT NULL DEFAULT 'item' CHECK (product_kind IN ('item', 'deal'))",
+    );
+  }
+  const itemColumns = columns('order_items');
+  if (!itemColumns.has('parent_order_item_id')) {
+    db.exec(
+      'ALTER TABLE order_items ADD COLUMN parent_order_item_id INTEGER REFERENCES order_items(id)',
+    );
+  }
+  if (!itemColumns.has('deal_slot_name')) {
+    db.exec('ALTER TABLE order_items ADD COLUMN deal_slot_name TEXT');
+  }
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_order_items_parent
+      ON order_items(parent_order_item_id) WHERE parent_order_item_id IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS deal_slots (
+      id TEXT PRIMARY KEY,
+      deal_product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity BETWEEN 1 AND 20),
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS idx_deal_slots_product ON deal_slots(deal_product_id, sort_order);
+    CREATE TABLE IF NOT EXISTS deal_slot_options (
+      id TEXT PRIMARY KEY,
+      slot_id TEXT NOT NULL REFERENCES deal_slots(id) ON DELETE CASCADE,
+      product_id TEXT NOT NULL REFERENCES products(id),
+      variant_id TEXT REFERENCES product_variants(id),
+      price_delta REAL NOT NULL DEFAULT 0 CHECK (price_delta >= 0),
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS idx_deal_slot_options_slot ON deal_slot_options(slot_id, sort_order);
+    CREATE INDEX IF NOT EXISTS idx_deal_slot_options_product ON deal_slot_options(product_id);
+  `);
 }

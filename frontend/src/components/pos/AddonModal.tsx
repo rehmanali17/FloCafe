@@ -12,6 +12,7 @@ import { addonStockCeiling, isAddonLowStock, isAddonSoldOut } from '@/lib/addon-
 import { activeVariants, isVariantSoldOut, selectDefaultVariant } from '@/lib/product-variants';
 import { cartVariantUnitPrice } from '@/lib/cart-price';
 import type { Product, Addon, AddonGroup, ProductVariant } from '@/lib/types';
+import DealPickerModal from '@/components/pos/DealPickerModal';
 
 interface Props {
   product: Product;
@@ -137,7 +138,16 @@ function addonStockBadges(
   );
 }
 
-export default function AddonModal({
+/** Opens the deal picker for a deal and the add-on customizer for any other product. */
+export default function AddonModal(props: Props) {
+  return props.product.product_kind === 'deal' ? (
+    <DealPickerModal {...props} />
+  ) : (
+    <ItemAddonModal {...props} />
+  );
+}
+
+function ItemAddonModal({
   product,
   currency,
   country,

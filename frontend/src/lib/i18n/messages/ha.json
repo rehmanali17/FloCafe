@@ -4344,7 +4344,8 @@
       "product_archived": "Dawo da kayansa tukuna",
       "name_in_use": "Wani rukuni yana amfani da wannan suna",
       "barcode_in_use": "Wani kaya yanzu yana amfani da lambar sirrinsa",
-      "sales_exist": "Shagon yana da oda tuni"
+      "sales_exist": "Shagon yana da oda tuni",
+      "deal_item": "Yana cikin tayi"
     },
     "resolution": {
       "unlink": "Cire alaƙar",
@@ -5360,5 +5361,27 @@
     "queueFailed": "Ba a iya isar da sabuntawa {count} ba",
     "retryNow": "Sake gwadawa yanzu",
     "clearFailed": "Share waɗanda suka gaza"
+  },
+  "deals": {
+    "addDeal": "Ƙara tayi",
+    "badge": "Tayi",
+    "newDeal": "Sabon tayi",
+    "editDeal": "Gyara tayi",
+    "contents": "Abin da ke cikin tayi",
+    "contentsHint": "Gurbi mai abu ɗaya koyaushe yana ciki. Ƙara wasu abubuwa don abokin ciniki ya zaɓi ɗaya.",
+    "slotLabel": "Gurbi {number}",
+    "slotNamePlaceholder": "misali Abin sha",
+    "slotQuantity": "Yawa",
+    "chooseItem": "Zaɓi abu",
+    "size": "Girma",
+    "extraCharge": "Ƙarin kuɗi",
+    "addChoice": "Ƙara abu",
+    "addSlot": "Ƙara gurbi",
+    "saved": "An adana tayi",
+    "loadFailed": "An kasa loda wannan tayi",
+    "notSetUp": "Wannan tayi bai da abubuwa tukuna",
+    "included": "Yana ciki",
+    "chooseOne": "Zaɓi ɗaya",
+    "unavailable": "Babu shi"
   }
 }

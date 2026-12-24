@@ -109,3 +109,57 @@ export function isWithinCompletedKdsProjectionWindow(
   const normalized = createdAt.trim().replace('T', ' ').replace(/\..*$/, '').replace(/Z$/, '');
   return normalized >= completedKdsProjectionCutoff(nowMs);
 }
+
+interface DealFoldLine {
+  id?: unknown;
+  parent_order_item_id?: unknown;
+  product_name?: unknown;
+  quantity?: unknown;
+  variant_selection?: unknown;
+  special_instructions?: unknown;
+  addons?: unknown;
+}
+
+function variantLabel(selection: unknown): string {
+  let value = selection;
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return '';
+    }
+  }
+  const name = value && typeof value === 'object' ? (value as { name?: unknown }).name : null;
+  return typeof name === 'string' && name ? ` (${name})` : '';
+}
+
+/**
+ * Printed bills show a deal as one priced line with its components underneath, the way add-ons
+ * print: each component becomes an unpriced add-on row of its deal line.
+ */
+export function foldDealComponents<T extends DealFoldLine>(items: readonly T[]): T[] {
+  const components = new Map<string, T[]>();
+  for (const item of items) {
+    if (item.parent_order_item_id == null) continue;
+    const key = String(item.parent_order_item_id);
+    components.set(key, [...(components.get(key) ?? []), item]);
+  }
+  if (components.size === 0) return [...items];
+  return items
+    .filter((item) => item.parent_order_item_id == null)
+    .map((item) => {
+      const children = components.get(String(item.id));
+      if (!children) return item;
+      const rows = children.map((child) => ({
+        name: `${Number(child.quantity) || 0}× ${String(child.product_name ?? '')}${variantLabel(child.variant_selection)}${child.special_instructions ? ` - ${String(child.special_instructions)}` : ''}`,
+        price: 0,
+        quantity: 1,
+      }));
+      return { ...item, addons: [...(Array.isArray(item.addons) ? item.addons : []), ...rows] };
+    });
+}
+
+/** Cancelled, voided or refunded lines listed apart on order screens; superseded edits are hidden. */
+export function isInactiveDisplayItem(item: { status?: unknown; superseded?: unknown }): boolean {
+  return ['cancelled', 'voided', 'refunded'].includes(String(item.status)) && !item.superseded;
+}

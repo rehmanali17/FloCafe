@@ -4344,7 +4344,8 @@
       "product_archived": "Önce ürününü geri yükleyin",
       "name_in_use": "Bu adı başka bir kategori kullanıyor",
       "barcode_in_use": "Barkodunu artık başka bir ürün kullanıyor",
-      "sales_exist": "İşletmede zaten sipariş var"
+      "sales_exist": "İşletmede zaten sipariş var",
+      "deal_item": "Menülerde yer alıyor"
     },
     "resolution": {
       "unlink": "Bağlantıyı kaldır",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} güncelleme iletilemedi",
     "retryNow": "Şimdi yeniden dene",
     "clearFailed": "Başarısızları temizle"
+  },
+  "deals": {
+    "addDeal": "Menü ekle",
+    "badge": "Menü",
+    "newDeal": "Yeni menü",
+    "editDeal": "Menüyü düzenle",
+    "contents": "Menüde neler var",
+    "contentsHint": "Tek ürünlü bir yer her zaman dahildir. Müşterinin birini seçmesi için daha fazla ürün ekleyin.",
+    "slotLabel": "Yer {number}",
+    "slotNamePlaceholder": "ör. İçecek",
+    "slotQuantity": "Miktar",
+    "chooseItem": "Bir ürün seçin",
+    "size": "Boyut",
+    "extraCharge": "Ek ücret",
+    "addChoice": "Ürün ekle",
+    "addSlot": "Yer ekle",
+    "saved": "Menü kaydedildi",
+    "loadFailed": "Bu menü yüklenemedi",
+    "notSetUp": "Bu menüde henüz ürün yok",
+    "included": "Dahil",
+    "chooseOne": "Birini seçin",
+    "unavailable": "Mevcut değil"
   }
 }

@@ -4344,7 +4344,8 @@
       "product_archived": "請先還原其商品",
       "name_in_use": "已有其他分類使用此名稱",
       "barcode_in_use": "其條碼已被其他商品使用",
-      "sales_exist": "門市已有訂單"
+      "sales_exist": "門市已有訂單",
+      "deal_item": "套餐中包含它"
     },
     "resolution": {
       "unlink": "解除連結",
@@ -5360,5 +5361,27 @@
     "queueFailed": "有 {count} 項更新無法送達",
     "retryNow": "立即重試",
     "clearFailed": "清除失敗項目"
+  },
+  "deals": {
+    "addDeal": "新增套餐",
+    "badge": "套餐",
+    "newDeal": "新套餐",
+    "editDeal": "編輯套餐",
+    "contents": "套餐內容",
+    "contentsHint": "只有一個品項的欄位一定會包含在內。新增更多品項可讓顧客任選其一。",
+    "slotLabel": "欄位 {number}",
+    "slotNamePlaceholder": "例如：飲品",
+    "slotQuantity": "數量",
+    "chooseItem": "選擇品項",
+    "size": "規格",
+    "extraCharge": "加價",
+    "addChoice": "新增品項",
+    "addSlot": "新增欄位",
+    "saved": "套餐已儲存",
+    "loadFailed": "無法載入此套餐",
+    "notSetUp": "此套餐還沒有品項",
+    "included": "已包含",
+    "chooseOne": "任選其一",
+    "unavailable": "暫停販售"
   }
 }

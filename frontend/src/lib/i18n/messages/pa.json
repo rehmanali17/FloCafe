@@ -4344,7 +4344,8 @@
       "product_archived": "ਪਹਿਲਾਂ ਇਸ ਦਾ ਉਤਪਾਦ ਬਹਾਲ ਕਰੋ",
       "name_in_use": "ਇਹ ਨਾਂ ਕਿਸੇ ਹੋਰ ਸ਼੍ਰੇਣੀ ਕੋਲ ਹੈ",
       "barcode_in_use": "ਇਸ ਦਾ ਬਾਰਕੋਡ ਹੁਣ ਹੋਰ ਚੀਜ਼ 'ਤੇ ਹੈ",
-      "sales_exist": "ਦੁਕਾਨ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਆਰਡਰ ਹਨ"
+      "sales_exist": "ਦੁਕਾਨ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਆਰਡਰ ਹਨ",
+      "deal_item": "ਡੀਲਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੈ"
     },
     "resolution": {
       "unlink": "ਜੋੜ ਹਟਾਓ",
@@ -5360,5 +5361,27 @@
     "queueFailed": "{count} ਅੱਪਡੇਟ ਭੇਜੇ ਨਹੀਂ ਜਾ ਸਕੇ",
     "retryNow": "ਹੁਣੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "clearFailed": "ਅਸਫਲ ਮਿਟਾਓ"
+  },
+  "deals": {
+    "addDeal": "ਡੀਲ ਜੋੜੋ",
+    "badge": "ਡੀਲ",
+    "newDeal": "ਨਵੀਂ ਡੀਲ",
+    "editDeal": "ਡੀਲ ਸੋਧੋ",
+    "contents": "ਡੀਲ ਵਿੱਚ ਕੀ ਹੈ",
+    "contentsHint": "ਇੱਕ ਆਈਟਮ ਵਾਲਾ ਸਲਾਟ ਹਮੇਸ਼ਾ ਸ਼ਾਮਲ ਹੁੰਦਾ ਹੈ। ਗਾਹਕ ਨੂੰ ਇੱਕ ਚੁਣਨ ਦੇਣ ਲਈ ਹੋਰ ਆਈਟਮ ਜੋੜੋ।",
+    "slotLabel": "ਸਲਾਟ {number}",
+    "slotNamePlaceholder": "ਜਿਵੇਂ ਪੀਣ ਵਾਲਾ",
+    "slotQuantity": "ਮਾਤਰਾ",
+    "chooseItem": "ਆਈਟਮ ਚੁਣੋ",
+    "size": "ਸਾਈਜ਼",
+    "extraCharge": "ਵਾਧੂ ਚਾਰਜ",
+    "addChoice": "ਆਈਟਮ ਜੋੜੋ",
+    "addSlot": "ਸਲਾਟ ਜੋੜੋ",
+    "saved": "ਡੀਲ ਸੰਭਾਲੀ ਗਈ",
+    "loadFailed": "ਇਹ ਡੀਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ",
+    "notSetUp": "ਇਸ ਡੀਲ ਵਿੱਚ ਅਜੇ ਕੋਈ ਆਈਟਮ ਨਹੀਂ",
+    "included": "ਸ਼ਾਮਲ",
+    "chooseOne": "ਇੱਕ ਚੁਣੋ",
+    "unavailable": "ਉਪਲਬਧ ਨਹੀਂ"
   }
 }

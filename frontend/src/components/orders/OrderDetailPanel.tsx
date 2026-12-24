@@ -51,7 +51,7 @@ import { useFormatDate } from '@/hooks/useFormatDate';
 import { parseDbTimestamp } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 import { formatItemHeading } from '@/lib/printer/item-heading';
-import { isTerminalItemStatus } from '../../../../shared/order-item-status';
+import { splitOrderLines } from '@/lib/order-lines';
 import { ROLE_ACCESS, hasRole } from '../../../../shared/role-permissions';
 import {
   canCheckoutOrder,
@@ -203,10 +203,7 @@ function OrderDetailContent({
   const [pendingResolveIds, setPendingResolveIds] = useState<number[]>([]);
   const itemEditBlocked = (itemId: number) => pendingResolveIds.includes(itemId);
 
-  const activeItems = (order.items || []).filter((i) => !isTerminalItemStatus(i.status));
-  const inactiveItems = (order.items || []).filter(
-    (i) => ['cancelled', 'voided', 'refunded'].includes(i.status) && !i.superseded,
-  );
+  const { activeItems, inactiveItems } = splitOrderLines(order.items);
 
   const bill = order.bill;
   const isPaid = bill?.payment_status === 'paid';
