@@ -9,6 +9,7 @@
  * past dates, so prices, stock, expenses and payroll stay internally consistent.
  *
  * Usage: npm run build && node scripts/dev/seed-desi-demo.cjs
+ * SEED_ONLY=vendors adds the demo vendors and links existing expenses by payee, clearing nothing.
  * Keep a backup first: the clear step is destructive. Stop the dev server, then restart it after,
  * so it does not keep serving cached data. Try it on a copy with SEED_DB_PATH=/path/copy.db.
  */
@@ -139,6 +140,7 @@ const SHIFT_TABLES = [
   'expense_mutations',
   'payroll_entries',
   'payroll_employees',
+  'vendors',
   'customers',
   'payment_idempotency',
   'order_idempotency',
@@ -209,6 +211,7 @@ const CLEAR_TABLES = [
   'expense_payments',
   'expense_mutations',
   'expenses',
+  'vendors',
   'expense_categories',
   'payroll_entries',
   'payroll_employees',
@@ -931,6 +934,82 @@ const EMPLOYEES = [
   ['Naveed Masih', 'Cleaner', 'daily', 1200, '03071112233'],
 ];
 
+// Every non-payroll payee in the seeded expenses, as a vendor with contact details.
+const VENDORS = [
+  {
+    name: 'Butt Poultry & Meat',
+    phone: '03214567890',
+    contact_person: 'Nadeem Butt',
+    address: 'Shop 14, Akbari Mandi, Lahore',
+    tax_id: '3520112-4',
+    notes: 'Chicken and mutton, delivers before 9am. Weekly credit.',
+  },
+  {
+    name: 'Sabzi Mandi',
+    phone: '03004561237',
+    contact_person: 'Haji Rafiq',
+    address: 'Badami Bagh Sabzi Mandi, Lahore',
+    notes: 'Onions, tomatoes, herbs and greens. Cash on pickup.',
+  },
+  {
+    name: 'Hamza LPG',
+    phone: '03334569812',
+    contact_person: 'Hamza Ali',
+    address: 'Main Ferozepur Road, Lahore',
+    notes: '45.4 kg commercial cylinders, refill on call.',
+  },
+  {
+    name: 'Imtiaz Store',
+    phone: '04235761234',
+    address: 'Imtiaz Super Market, Gulberg, Lahore',
+    notes: 'Cleaning supplies and dry groceries.',
+  },
+  {
+    name: 'Al-Rehman Packages',
+    phone: '03134567321',
+    contact_person: 'Abdul Rehman',
+    address: 'Shah Alam Market, Lahore',
+    tax_id: '4210987-6',
+    notes: 'Pizza boxes, burger boxes and takeaway bags. Pays in parts.',
+  },
+  {
+    name: 'Ustad Akram',
+    phone: '03224561100',
+    contact_person: 'Muhammad Akram',
+    notes: 'Tandoor and oven repairs.',
+  },
+  {
+    name: 'Malik Properties',
+    phone: '03008889900',
+    contact_person: 'Tariq Malik',
+    address: 'Main Boulevard, Gulberg III, Lahore',
+    notes: 'Shop rent, due on the 1st.',
+  },
+  { name: 'LESCO', phone: '118', notes: 'Electricity. Reference 07 11234 5678900.' },
+  { name: 'SNGPL', phone: '1199', notes: 'Gas. Consumer no. 0123456789.' },
+  { name: 'PTCL', phone: '1218', notes: 'Internet and landline.' },
+];
+
+/** Adds the demo vendors (skipping names already active) and links unlinked expenses by payee. */
+async function seedVendors(sinceDay) {
+  const { vendors: existing } = await call('GET', '/vendors');
+  const byName = new Map(existing.map((vendor) => [vendor.name.toLowerCase(), vendor]));
+  const link = db.prepare(
+    "UPDATE expenses SET vendor_id = ? WHERE payee = ? AND vendor_id IS NULL AND category_name <> 'Payroll'",
+  );
+  let linked = 0;
+  for (const fields of VENDORS) {
+    let vendor = byName.get(fields.name.toLowerCase());
+    if (!vendor) {
+      const start = Date.now();
+      vendor = (await call('POST', '/vendors', fields)).vendor;
+      backdate(start, karachi(sinceDay, 10, between(0, 50)));
+    }
+    linked += link.run(vendor.id, vendor.name).changes;
+  }
+  console.log(`  ${VENDORS.length} vendors, ${linked} expenses linked`);
+}
+
 async function payroll(action, employee, body, day, hour = 18) {
   const start = Date.now();
   const data =
@@ -969,7 +1048,19 @@ async function main() {
   );
   await new Promise((resolve) => setTimeout(resolve, 1100));
 
-  console.log('Clearing orders, bills, menu, tables, expenses and payroll...');
+  if (process.env.SEED_ONLY === 'vendors') {
+    await startServer();
+    try {
+      console.log('Seeding vendors...');
+      await seedVendors(addDays(localDate(Date.now()), -30));
+    } finally {
+      await stopServer?.();
+      dbModule.closeDatabase();
+    }
+    return;
+  }
+
+  console.log('Clearing orders, bills, menu, tables, expenses, vendors and payroll...');
   clearData();
   await startServer();
   try {
@@ -1259,6 +1350,8 @@ async function main() {
       renumberDay(day);
       process.stdout.write(`  ${day}: ${times.length} orders\n`);
     }
+    console.log('Seeding vendors...');
+    await seedVendors(addDays(firstDay, -20));
     db.prepare(
       "INSERT INTO settings (key, value, updated_at) VALUES ('sequence_repair_pending', '1', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
     ).run(sqlUtc(Date.now()));
