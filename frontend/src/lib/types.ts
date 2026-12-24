@@ -406,6 +406,8 @@ export interface ExpenseRecord {
   currency_code: string;
   incurred_on: string;
   created_by: string;
+  /** Recorder's display name; null when the user record no longer exists. */
+  created_by_name: string | null;
   created_at: string;
   replaces_expense_id: string | null;
   voided_at: string | null;

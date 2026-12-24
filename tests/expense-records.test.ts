@@ -781,6 +781,11 @@ function runServiceChecks(db: any): void {
     'expense ids use the repo UUID convention',
   );
   const rentExpenseId = created.body.expense.id;
+  assertEqualOrThrow(
+    service.getExpense(db, rentExpenseId).created_by_name,
+    'Owner',
+    'an expense read carries the recorder name, not only the user id',
+  );
 
   const createReplay = service.createExpense(db, createInput({ currency_code: 'THB' }));
   assertEqualOrThrow(

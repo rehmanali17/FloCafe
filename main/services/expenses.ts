@@ -81,6 +81,7 @@ export interface ExpenseRecord {
   currency_code: string;
   incurred_on: string;
   created_by: string;
+  created_by_name: string | null;
   created_at: string;
   replaces_expense_id: string | null;
   voided_at: string | null;
@@ -482,6 +483,7 @@ export function updateExpenseCategory(
 
 const EXPENSE_PROJECTION = `
   e.*,
+  (SELECT u.name FROM users u WHERE u.id = e.created_by) AS created_by_name,
   CASE
     WHEN e.voided_at IS NULL THEN 'active'
     WHEN EXISTS (SELECT 1 FROM expenses r WHERE r.replaces_expense_id = e.id) THEN 'replaced'
@@ -519,6 +521,7 @@ function projectExpenseRow(row: RawExpenseRow): ExpenseRecord {
     currency_code: row.currency_code,
     incurred_on: row.incurred_on,
     created_by: row.created_by,
+    created_by_name: row.created_by_name ?? null,
     created_at: row.created_at,
     replaces_expense_id: row.replaces_expense_id,
     voided_at: row.voided_at,

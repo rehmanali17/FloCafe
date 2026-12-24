@@ -532,7 +532,8 @@ converts currencies or assumes a minor-unit factor. Active incurred totals per c
 subtracting the replaced source on replacement) and returned aggregate totals must fit within
 `Number.MAX_SAFE_INTEGER`, or the operation fails with `422 amount_range_exceeded`; legacy rows with
 an out-of-range stored amount project `amount_minor` and `due_minor` as `null` so list, detail, and
-recovery mutations stay usable without rounding.
+recovery mutations stay usable without rounding. Every expense row also carries `created_by_name`,
+the recorder's display name, or `null` when that user record no longer exists.
 
 | Method  | Path                               | Authorization                                                                                                                   | Parameters                                                                                                                   | Response                                                                                                                                                                                                                                                                                                                                                                               |
 | ------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

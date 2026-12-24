@@ -863,7 +863,7 @@ export default function ExpenseWorkflow({
                 )}
                 <div>
                   <dt className="text-muted-foreground">{t('recordedBy')}</dt>
-                  <dd>{record.created_by}</dd>
+                  <dd>{record.created_by_name || tCommon('unknown')}</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">{t('recordedAt')}</dt>
