@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Chi tiền mặt trong ca này",
     "shiftBillsEmpty": "Không có khoản chi tiền mặt nào được trả từ ngăn kéo này.",
     "shiftBillsMissing": "Không có hóa đơn: {count}",
-    "shiftBillReversal": "Đã đảo"
+    "shiftBillReversal": "Đã đảo",
+    "vendors": "Nhà cung cấp",
+    "vendor": "Nhà cung cấp",
+    "addVendor": "Thêm nhà cung cấp",
+    "editVendor": "Sửa nhà cung cấp",
+    "noVendor": "Không có nhà cung cấp (nhập người nhận)",
+    "vendorName": "Tên nhà cung cấp",
+    "phone": "Điện thoại",
+    "contactPerson": "Người liên hệ",
+    "address": "Địa chỉ",
+    "taxId": "Mã số thuế",
+    "vendorsEmpty": "Chưa có nhà cung cấp. Hãy thêm nơi bạn mua hàng.",
+    "vendorSaved": "Đã lưu nhà cung cấp",
+    "vendorSaveFailed": "Không thể lưu nhà cung cấp",
+    "showInactiveVendors": "Hiện nhà cung cấp ngừng hoạt động",
+    "vendorExpenses": "Chi phí: {count}",
+    "vendorSpent": "Đã lập hóa đơn {amount}",
+    "vendorDue": "Chưa trả {amount}"
   },
   "inventory": {
     "tabSupplies": "Vật tư",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Công việc giao hàng",
       "expense_bill": "Hóa đơn chi phí",
       "payroll_employee": "Nhân viên bảng lương",
-      "payroll_entry": "Mục bảng lương"
+      "payroll_entry": "Mục bảng lương",
+      "vendor": "Nhà cung cấp"
     },
     "verb": {
       "created": "Đã tạo",

@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Gharama za pesa taslimu za zamu hii",
     "shiftBillsEmpty": "Hakuna gharama ya pesa taslimu iliyolipwa kutoka droo hii.",
     "shiftBillsMissing": "Bila risiti: {count}",
-    "shiftBillReversal": "Imerejeshwa"
+    "shiftBillReversal": "Imerejeshwa",
+    "vendors": "Wasambazaji",
+    "vendor": "Msambazaji",
+    "addVendor": "Ongeza msambazaji",
+    "editVendor": "Hariri msambazaji",
+    "noVendor": "Hakuna msambazaji (andika anayelipwa)",
+    "vendorName": "Jina la msambazaji",
+    "phone": "Simu",
+    "contactPerson": "Mtu wa kuwasiliana",
+    "address": "Anwani",
+    "taxId": "Namba ya kodi",
+    "vendorsEmpty": "Bado hakuna wasambazaji. Ongeza wale unaonunua kutoka kwao.",
+    "vendorSaved": "Msambazaji amehifadhiwa",
+    "vendorSaveFailed": "Imeshindikana kuhifadhi msambazaji",
+    "showInactiveVendors": "Onyesha wasambazaji wasiotumika",
+    "vendorExpenses": "Matumizi: {count}",
+    "vendorSpent": "Ankara {amount}",
+    "vendorDue": "Haijalipwa {amount}"
   },
   "inventory": {
     "tabSupplies": "Malighafi",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Kazi ya uwasilishaji",
       "expense_bill": "Risiti ya gharama",
       "payroll_employee": "Mfanyakazi wa mishahara",
-      "payroll_entry": "Rekodi ya mishahara"
+      "payroll_entry": "Rekodi ya mishahara",
+      "vendor": "Msambazaji"
     },
     "verb": {
       "created": "Imeundwa",

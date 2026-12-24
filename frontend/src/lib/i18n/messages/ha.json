@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Kashe kuɗin tsabar kuɗi na wannan aiki",
     "shiftBillsEmpty": "Ba a biya wani kashe kuɗin tsabar kuɗi daga wannan aljihu ba.",
     "shiftBillsMissing": "Babu rasit: {count}",
-    "shiftBillReversal": "An juya"
+    "shiftBillReversal": "An juya",
+    "vendors": "Masu kawo kaya",
+    "vendor": "Mai kawo kaya",
+    "addVendor": "Ƙara mai kawo kaya",
+    "editVendor": "Gyara mai kawo kaya",
+    "noVendor": "Babu mai kawo kaya (rubuta wanda aka biya)",
+    "vendorName": "Sunan mai kawo kaya",
+    "phone": "Waya",
+    "contactPerson": "Wanda za a tuntuɓa",
+    "address": "Adireshi",
+    "taxId": "Lambar haraji",
+    "vendorsEmpty": "Babu masu kawo kaya tukuna. Ƙara waɗanda kuke saya daga gare su.",
+    "vendorSaved": "An adana mai kawo kaya",
+    "vendorSaveFailed": "Ba a iya adana mai kawo kaya ba",
+    "showInactiveVendors": "Nuna masu kawo kaya marasa aiki",
+    "vendorExpenses": "Kashe-kashe: {count}",
+    "vendorSpent": "Kuɗin da aka caje {amount}",
+    "vendorDue": "Ba a biya ba {amount}"
   },
   "inventory": {
     "tabSupplies": "Kayan Aiki da Sinadarai",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Aikin isar da kaya",
       "expense_bill": "Rasit na kashe kuɗi",
       "payroll_employee": "Ma'aikacin albashi",
-      "payroll_entry": "Shigarwar albashi"
+      "payroll_entry": "Shigarwar albashi",
+      "vendor": "Mai kawo kaya"
     },
     "verb": {
       "created": "An ƙirƙira",

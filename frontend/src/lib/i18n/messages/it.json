@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Spese in contanti di questo turno",
     "shiftBillsEmpty": "Nessuna spesa in contanti è stata pagata da questo cassetto.",
     "shiftBillsMissing": "Senza ricevuta: {count}",
-    "shiftBillReversal": "Stornato"
+    "shiftBillReversal": "Stornato",
+    "vendors": "Fornitori",
+    "vendor": "Fornitore",
+    "addVendor": "Aggiungi fornitore",
+    "editVendor": "Modifica fornitore",
+    "noVendor": "Nessun fornitore (scrivi il beneficiario)",
+    "vendorName": "Nome del fornitore",
+    "phone": "Telefono",
+    "contactPerson": "Referente",
+    "address": "Indirizzo",
+    "taxId": "Partita IVA",
+    "vendorsEmpty": "Nessun fornitore. Aggiungi quelli da cui acquisti.",
+    "vendorSaved": "Fornitore salvato",
+    "vendorSaveFailed": "Impossibile salvare il fornitore",
+    "showInactiveVendors": "Mostra fornitori inattivi",
+    "vendorExpenses": "Spese: {count}",
+    "vendorSpent": "Fatturato {amount}",
+    "vendorDue": "Da pagare {amount}"
   },
   "inventory": {
     "tabSupplies": "Scorte",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Consegna",
       "expense_bill": "Ricevuta di spesa",
       "payroll_employee": "Dipendente in paghe",
-      "payroll_entry": "Voce paghe"
+      "payroll_entry": "Voce paghe",
+      "vendor": "Fornitore"
     },
     "verb": {
       "created": "Creato",

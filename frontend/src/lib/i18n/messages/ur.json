@@ -590,7 +590,24 @@
     "shiftBillsTitle": "اس شفٹ کے نقد اخراجات",
     "shiftBillsEmpty": "اس دراز سے کوئی نقد خرچ ادا نہیں ہوا۔",
     "shiftBillsMissing": "بغیر رسید: {count}",
-    "shiftBillReversal": "واپس کیا گیا"
+    "shiftBillReversal": "واپس کیا گیا",
+    "vendors": "سپلائرز",
+    "vendor": "سپلائر",
+    "addVendor": "سپلائر شامل کریں",
+    "editVendor": "سپلائر میں ترمیم کریں",
+    "noVendor": "کوئی سپلائر نہیں (وصول کنندہ لکھیں)",
+    "vendorName": "سپلائر کا نام",
+    "phone": "فون",
+    "contactPerson": "رابطہ شخص",
+    "address": "پتہ",
+    "taxId": "ٹیکس نمبر (NTN)",
+    "vendorsEmpty": "ابھی کوئی سپلائر نہیں۔ جن سے آپ خریدتے ہیں انہیں شامل کریں۔",
+    "vendorSaved": "سپلائر محفوظ ہو گیا",
+    "vendorSaveFailed": "سپلائر محفوظ نہیں ہو سکا",
+    "showInactiveVendors": "غیر فعال سپلائرز دکھائیں",
+    "vendorExpenses": "اخراجات: {count}",
+    "vendorSpent": "بل {amount}",
+    "vendorDue": "واجب الادا {amount}"
   },
   "inventory": {
     "tabSupplies": "سامان",
@@ -4071,7 +4088,8 @@
       "delivery_job": "ڈیلیوری کام",
       "expense_bill": "خرچ کی رسید",
       "payroll_employee": "پے رول ملازم",
-      "payroll_entry": "پے رول اندراج"
+      "payroll_entry": "پے رول اندراج",
+      "vendor": "سپلائر"
     },
     "verb": {
       "created": "بنایا گیا",

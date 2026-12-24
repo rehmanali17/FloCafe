@@ -590,7 +590,24 @@
     "shiftBillsTitle": "هزینه‌های نقدی این شیفت",
     "shiftBillsEmpty": "از این صندوق هزینهٔ نقدی پرداخت نشده است.",
     "shiftBillsMissing": "بدون رسید: {count}",
-    "shiftBillReversal": "برگشت‌خورده"
+    "shiftBillReversal": "برگشت‌خورده",
+    "vendors": "تأمین کنندگان",
+    "vendor": "تأمین کننده",
+    "addVendor": "افزودن تأمین کننده",
+    "editVendor": "ویرایش تأمین کننده",
+    "noVendor": "بدون تأمین کننده (نام گیرنده را بنویسید)",
+    "vendorName": "نام تأمین کننده",
+    "phone": "تلفن",
+    "contactPerson": "فرد رابط",
+    "address": "نشانی",
+    "taxId": "شناسه مالیاتی",
+    "vendorsEmpty": "هنوز تأمین کننده ثبت نشده است. فروشندگان خود را اضافه کنید.",
+    "vendorSaved": "تأمین کننده ذخیره شد",
+    "vendorSaveFailed": "ذخیره تأمین کننده ممکن نشد",
+    "showInactiveVendors": "نمایش تأمین کنندگان غیرفعال",
+    "vendorExpenses": "تعداد هزینه: {count}",
+    "vendorSpent": "صورتحساب {amount}",
+    "vendorDue": "پرداخت نشده {amount}"
   },
   "inventory": {
     "tabSupplies": "مواد اولیه",
@@ -4071,7 +4088,8 @@
       "delivery_job": "کار تحویل",
       "expense_bill": "رسید هزینه",
       "payroll_employee": "کارمند حقوق",
-      "payroll_entry": "ثبت حقوق"
+      "payroll_entry": "ثبت حقوق",
+      "vendor": "تأمین کننده"
     },
     "verb": {
       "created": "ساخته‌شده",

@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Despesas em dinheiro deste turno",
     "shiftBillsEmpty": "Nenhuma despesa em dinheiro foi paga deste caixa.",
     "shiftBillsMissing": "Sem nota: {count}",
-    "shiftBillReversal": "Estornado"
+    "shiftBillReversal": "Estornado",
+    "vendors": "Fornecedores",
+    "vendor": "Fornecedor",
+    "addVendor": "Adicionar fornecedor",
+    "editVendor": "Editar fornecedor",
+    "noVendor": "Sem fornecedor (digite o favorecido)",
+    "vendorName": "Nome do fornecedor",
+    "phone": "Telefone",
+    "contactPerson": "Pessoa de contato",
+    "address": "Endereço",
+    "taxId": "Número fiscal",
+    "vendorsEmpty": "Ainda não há fornecedores. Adicione aqueles de quem você compra.",
+    "vendorSaved": "Fornecedor salvo",
+    "vendorSaveFailed": "Não foi possível salvar o fornecedor",
+    "showInactiveVendors": "Mostrar fornecedores inativos",
+    "vendorExpenses": "Despesas: {count}",
+    "vendorSpent": "Faturado {amount}",
+    "vendorDue": "Em aberto {amount}"
   },
   "inventory": {
     "tabSupplies": "Insumos",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Tarefa de entrega",
       "expense_bill": "Nota de despesa",
       "payroll_employee": "Funcionário da folha",
-      "payroll_entry": "Lançamento da folha"
+      "payroll_entry": "Lançamento da folha",
+      "vendor": "Fornecedor"
     },
     "verb": {
       "created": "Criado",

@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Pengeluaran awis shift iki",
     "shiftBillsEmpty": "Ora ana pengeluaran awis sing dibayar saka laci iki.",
     "shiftBillsMissing": "Tanpa nota: {count}",
-    "shiftBillReversal": "Dibalik"
+    "shiftBillReversal": "Dibalik",
+    "vendors": "Pemasok",
+    "vendor": "Pemasok",
+    "addVendor": "Tambah pemasok",
+    "editVendor": "Owahi pemasok",
+    "noVendor": "Tanpa pemasok (ketik sing dibayar)",
+    "vendorName": "Jeneng pemasok",
+    "phone": "Telpon",
+    "contactPerson": "Wong sing bisa dihubungi",
+    "address": "Alamat",
+    "taxId": "Nomer pajak",
+    "vendorsEmpty": "Durung ana pemasok. Tambahna pemasok panggonan sampeyan tuku.",
+    "vendorSaved": "Pemasok wis disimpen",
+    "vendorSaveFailed": "Ora bisa nyimpen pemasok",
+    "showInactiveVendors": "Tampilake pemasok sing ora aktif",
+    "vendorExpenses": "Pengeluaran: {count}",
+    "vendorSpent": "Tagihan {amount}",
+    "vendorDue": "Durung dibayar {amount}"
   },
   "inventory": {
     "tabSupplies": "Pasokan",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Tugas pangiriman",
       "expense_bill": "Nota pengeluaran",
       "payroll_employee": "Karyawan bayaran",
-      "payroll_entry": "Cathetan bayaran"
+      "payroll_entry": "Cathetan bayaran",
+      "vendor": "Pemasok"
     },
     "verb": {
       "created": "Digawe",

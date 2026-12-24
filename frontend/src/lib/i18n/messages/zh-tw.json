@@ -590,7 +590,24 @@
     "shiftBillsTitle": "本班現金支出",
     "shiftBillsEmpty": "此錢箱沒有支付現金支出。",
     "shiftBillsMissing": "無單據：{count}",
-    "shiftBillReversal": "已沖銷"
+    "shiftBillReversal": "已沖銷",
+    "vendors": "供應商",
+    "vendor": "供應商",
+    "addVendor": "新增供應商",
+    "editVendor": "編輯供應商",
+    "noVendor": "無供應商（輸入收款方）",
+    "vendorName": "供應商名稱",
+    "phone": "電話",
+    "contactPerson": "聯絡人",
+    "address": "地址",
+    "taxId": "統一編號",
+    "vendorsEmpty": "尚無供應商。請新增您的進貨來源。",
+    "vendorSaved": "已儲存供應商",
+    "vendorSaveFailed": "無法儲存供應商",
+    "showInactiveVendors": "顯示已停用的供應商",
+    "vendorExpenses": "支出：{count}",
+    "vendorSpent": "帳單 {amount}",
+    "vendorDue": "未付 {amount}"
   },
   "inventory": {
     "tabSupplies": "庫存",
@@ -4071,7 +4088,8 @@
       "delivery_job": "外送任務",
       "expense_bill": "支出單據",
       "payroll_employee": "薪資員工",
-      "payroll_entry": "薪資記錄"
+      "payroll_entry": "薪資記錄",
+      "vendor": "供應商"
     },
     "verb": {
       "created": "已建立",

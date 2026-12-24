@@ -401,6 +401,7 @@ export function migrationsFrom150(getDb: () => Database.Database): Entry[] {
     { version: 153, name: 'add_expense_attachments', up: () => expenseAttachments(getDb()) },
     { version: 154, name: 'add_deals', up: () => deals(getDb()) },
     { version: 155, name: 'add_payroll', up: () => payroll(getDb()) },
+    { version: 156, name: 'add_vendors', up: () => vendors(getDb()) },
   ];
 }
 
@@ -498,4 +499,38 @@ export function payroll(db: Database.Database): void {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_payroll_entries_one_salary
       ON payroll_entries(employee_id, period) WHERE kind = 'salary' AND voided_at IS NULL;
   `);
+}
+
+/**
+ * Migration 156: vendors. A vendor is a supplier or service provider; an expense may link one
+ * through `vendor_id` while still keeping the payee name it was recorded with.
+ */
+export function vendors(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS vendors (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      name_key TEXT NOT NULL,
+      phone TEXT,
+      contact_person TEXT,
+      address TEXT,
+      tax_id TEXT,
+      notes TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_vendors_active_name
+      ON vendors(name_key) WHERE is_active = 1;
+  `);
+  const expenseColumns = new Set(
+    (db.prepare('PRAGMA table_info(expenses)').all() as { name: string }[]).map((c) => c.name),
+  );
+  if (!expenseColumns.has('vendor_id')) {
+    db.exec('ALTER TABLE expenses ADD COLUMN vendor_id TEXT REFERENCES vendors(id)');
+  }
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_expenses_vendor ON expenses(vendor_id) WHERE vendor_id IS NOT NULL',
+  );
 }

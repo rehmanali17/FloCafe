@@ -8,7 +8,7 @@
  * payment or reversal writes exactly one linked drawer movement inside the
  * same transaction.
  */
-import { createHash, randomUUID } from 'crypto';
+import { randomUUID } from 'crypto';
 import {
   getDatabase,
   getSettingValue,
@@ -21,6 +21,10 @@ import { resolveRegionalSnapshot } from '../countries';
 import { getOpenSession, type CashSessionRow } from './shift-session-gate';
 import { MAX_MOVEMENT_REASON_LENGTH, insertCashDrawerMovement } from './cash-drawer-movements';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
+import { expenseRequestHash } from './expense-request-hash';
+import { resolveExpenseVendor } from './vendors';
+
+export { canonicalizeExpenseRequest, expenseRequestHash } from './expense-request-hash';
 
 type ExpenseDb = ReturnType<typeof getDatabase>;
 
@@ -80,6 +84,7 @@ export interface ExpenseRecord {
   amount_minor: number | null;
   currency_code: string;
   incurred_on: string;
+  vendor_id: string | null;
   created_by: string;
   created_by_name: string | null;
   created_at: string;
@@ -156,6 +161,7 @@ export interface ExpenseWriteFields {
   currency_code?: unknown;
   incurred_on?: unknown;
   payee?: unknown;
+  vendor_id?: unknown;
   notes?: unknown;
   replaces_expense_id?: unknown;
 }
@@ -184,28 +190,6 @@ export function normalizeIdempotencyKey(value: unknown): string | null {
     throw badRequest('Idempotency-Key is invalid or too long', 'invalid_idempotency_key');
   }
   return key;
-}
-
-/** Stable JSON for hashing: object keys sorted, arrays kept in order. */
-export function canonicalizeExpenseRequest(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalizeExpenseRequest).join(',')}]`;
-  if (value && typeof value === 'object') {
-    const entries = Object.keys(value as Record<string, unknown>)
-      .sort()
-      .map(
-        (key) =>
-          `${JSON.stringify(key)}:${canonicalizeExpenseRequest((value as Record<string, unknown>)[key])}`,
-      );
-    return `{${entries.join(',')}}`;
-  }
-  if (value === undefined) return 'undefined';
-  return JSON.stringify(value);
-}
-
-export function expenseRequestHash(operation: string, resourceId: string, fields: unknown): string {
-  return createHash('sha256')
-    .update(canonicalizeExpenseRequest({ operation, resource_id: resourceId, fields }))
-    .digest('hex');
 }
 
 function requireTrimmedText(value: unknown, field: string, maxLength: number): string {
@@ -520,6 +504,7 @@ function projectExpenseRow(row: RawExpenseRow): ExpenseRecord {
     amount_minor: amountMinor,
     currency_code: row.currency_code,
     incurred_on: row.incurred_on,
+    vendor_id: row.vendor_id ?? null,
     created_by: row.created_by,
     created_by_name: row.created_by_name ?? null,
     created_at: row.created_at,
@@ -868,6 +853,7 @@ interface ValidatedExpenseFields {
   currencyCode: string;
   incurredOn: string;
   payee: string | null;
+  vendorId: string | null;
   notes: string | null;
 }
 
@@ -886,7 +872,11 @@ function validateExpenseFields(db: ExpenseDb, input: ExpenseWriteFields): Valida
     amountMinor,
     currencyCode,
     incurredOn,
-    payee: optionalTrimmedText(input.payee, 'payee', PAYEE_LIMIT),
+    ...resolveExpenseVendor(
+      db,
+      input.vendor_id,
+      optionalTrimmedText(input.payee, 'payee', PAYEE_LIMIT),
+    ),
     notes: optionalTrimmedText(input.notes, 'notes', NOTES_LIMIT),
   };
 }
@@ -900,15 +890,16 @@ function insertExpense(
   const id = `exp_${randomUUID()}`;
   db.prepare(`
     INSERT INTO expenses (
-      id, category_id, category_name, description, payee, notes, amount_minor,
+      id, category_id, category_name, description, payee, vendor_id, notes, amount_minor,
       currency_code, incurred_on, created_by, created_at, replaces_expense_id
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     fields.categoryId,
     fields.categoryName,
     fields.description,
     fields.payee,
+    fields.vendorId,
     fields.notes,
     fields.amountMinor,
     fields.currencyCode,
@@ -1056,6 +1047,10 @@ function expenseMutationFields(input: ExpenseWriteFields): Record<string, unknow
     currency_code: canonicalCurrency,
     incurred_on: input.incurred_on,
     payee: normalizeOptionalText(input.payee),
+    // Only a linked vendor joins the hash, so requests without one hash as they always have.
+    ...(normalizeOptionalText(input.vendor_id) === null
+      ? {}
+      : { vendor_id: normalizeOptionalText(input.vendor_id) }),
     notes: normalizeOptionalText(input.notes),
   };
 }

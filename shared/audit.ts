@@ -206,6 +206,8 @@ export const AUDIT_ACTIONS = {
   'payroll_employee.updated': action('expenses', 'notable'),
   'payroll_entry.created': action('expenses', 'notable'),
   'payroll_entry.voided': action('expenses', 'critical'),
+  'vendor.created': action('expenses', 'notable'),
+  'vendor.updated': action('expenses', 'notable'),
 
   // Settings, printing, tax
   'settings.updated': action('settings', 'notable'),

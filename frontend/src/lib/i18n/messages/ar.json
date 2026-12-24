@@ -590,7 +590,24 @@
     "shiftBillsTitle": "المصروفات النقدية في هذه الوردية",
     "shiftBillsEmpty": "لم تُدفع أي مصروفات نقدية من هذا الدرج.",
     "shiftBillsMissing": "بدون فاتورة: {count}",
-    "shiftBillReversal": "معكوس"
+    "shiftBillReversal": "معكوس",
+    "vendors": "الموردون",
+    "vendor": "المورد",
+    "addVendor": "إضافة مورد",
+    "editVendor": "تعديل المورد",
+    "noVendor": "بدون مورد (اكتب اسم المستفيد)",
+    "vendorName": "اسم المورد",
+    "phone": "الهاتف",
+    "contactPerson": "جهة الاتصال",
+    "address": "العنوان",
+    "taxId": "الرقم الضريبي",
+    "vendorsEmpty": "لا يوجد موردون بعد. أضف الموردين الذين تشتري منهم.",
+    "vendorSaved": "تم حفظ المورد",
+    "vendorSaveFailed": "تعذر حفظ المورد",
+    "showInactiveVendors": "إظهار الموردين غير النشطين",
+    "vendorExpenses": "المصروفات: {count}",
+    "vendorSpent": "المفوتر {amount}",
+    "vendorDue": "غير مدفوع {amount}"
   },
   "inventory": {
     "tabSupplies": "المستلزمات",
@@ -4071,7 +4088,8 @@
       "delivery_job": "مهمة توصيل",
       "expense_bill": "فاتورة مصروف",
       "payroll_employee": "موظف الرواتب",
-      "payroll_entry": "قيد الرواتب"
+      "payroll_entry": "قيد الرواتب",
+      "vendor": "مورد"
     },
     "verb": {
       "created": "تم إنشاؤه",

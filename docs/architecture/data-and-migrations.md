@@ -265,12 +265,19 @@ The `add_payroll` migration (version 155) adds `payroll_employees` and `payroll_
 entry links to the expense it created through `expense_id`; entries are voided, never deleted.
 Both tables are part of backups and JSON exports.
 
+## Vendors
+
+The `add_vendors` migration (version 156) adds `vendors` (name, contact details and `is_active`, with
+active names unique case-insensitively) and a nullable `expenses.vendor_id`. Existing expenses keep
+their typed payee and have no vendor. An expense with a vendor still stores the vendor's name as its
+payee, so later renames never rewrite past expenses.
+
 ## Archived and anonymized records
 
 | Record                                               | Archived when                      |
 | ---------------------------------------------------- | ---------------------------------- |
 | Products, categories, supplies                       | `deleted_at` is set                |
-| Add-on groups, add-ons, tables, kitchen stations, staff, payment methods, expense categories | `is_active` is `0` |
+| Add-on groups, add-ons, tables, kitchen stations, staff, payment methods, expense categories, vendors | `is_active` is `0` |
 | Product variants                                     | `archived_at` is set; an inactive variant without it stays editable |
 
 The `add_removal_columns` migration adds `product_variants.archived_at`,

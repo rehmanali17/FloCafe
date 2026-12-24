@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Dépenses en espèces de ce service",
     "shiftBillsEmpty": "Aucune dépense en espèces n'a été payée depuis ce tiroir.",
     "shiftBillsMissing": "Sans justificatif : {count}",
-    "shiftBillReversal": "Annulé"
+    "shiftBillReversal": "Annulé",
+    "vendors": "Fournisseurs",
+    "vendor": "Fournisseur",
+    "addVendor": "Ajouter un fournisseur",
+    "editVendor": "Modifier le fournisseur",
+    "noVendor": "Aucun fournisseur (saisir le bénéficiaire)",
+    "vendorName": "Nom du fournisseur",
+    "phone": "Téléphone",
+    "contactPerson": "Personne à contacter",
+    "address": "Adresse",
+    "taxId": "Numéro fiscal",
+    "vendorsEmpty": "Aucun fournisseur pour l'instant. Ajoutez ceux chez qui vous achetez.",
+    "vendorSaved": "Fournisseur enregistré",
+    "vendorSaveFailed": "Impossible d'enregistrer le fournisseur",
+    "showInactiveVendors": "Afficher les fournisseurs inactifs",
+    "vendorExpenses": "Dépenses : {count}",
+    "vendorSpent": "Facturé {amount}",
+    "vendorDue": "Impayé {amount}"
   },
   "inventory": {
     "tabSupplies": "Approvisionnements",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Course de livraison",
       "expense_bill": "Justificatif de dépense",
       "payroll_employee": "Employé de paie",
-      "payroll_entry": "Écriture de paie"
+      "payroll_entry": "Écriture de paie",
+      "vendor": "Fournisseur"
     },
     "verb": {
       "created": "Créé",

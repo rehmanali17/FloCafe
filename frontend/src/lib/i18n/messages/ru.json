@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Наличные расходы за смену",
     "shiftBillsEmpty": "Из этой кассы не оплачивались наличные расходы.",
     "shiftBillsMissing": "Без чека: {count}",
-    "shiftBillReversal": "Сторнировано"
+    "shiftBillReversal": "Сторнировано",
+    "vendors": "Поставщики",
+    "vendor": "Поставщик",
+    "addVendor": "Добавить поставщика",
+    "editVendor": "Изменить поставщика",
+    "noVendor": "Без поставщика (введите получателя)",
+    "vendorName": "Название поставщика",
+    "phone": "Телефон",
+    "contactPerson": "Контактное лицо",
+    "address": "Адрес",
+    "taxId": "ИНН",
+    "vendorsEmpty": "Поставщиков пока нет. Добавьте тех, у кого вы закупаетесь.",
+    "vendorSaved": "Поставщик сохранён",
+    "vendorSaveFailed": "Не удалось сохранить поставщика",
+    "showInactiveVendors": "Показать неактивных поставщиков",
+    "vendorExpenses": "Расходы: {count}",
+    "vendorSpent": "Выставлено {amount}",
+    "vendorDue": "Не оплачено {amount}"
   },
   "inventory": {
     "tabSupplies": "Расходные материалы",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Заказ на доставку",
       "expense_bill": "Чек расхода",
       "payroll_employee": "Сотрудник (зарплата)",
-      "payroll_entry": "Запись по зарплате"
+      "payroll_entry": "Запись по зарплате",
+      "vendor": "Поставщик"
     },
     "verb": {
       "created": "Создано",

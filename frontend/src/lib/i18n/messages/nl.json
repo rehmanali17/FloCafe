@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Contante uitgaven deze dienst",
     "shiftBillsEmpty": "Er zijn geen contante uitgaven uit deze kassa betaald.",
     "shiftBillsMissing": "Zonder bon: {count}",
-    "shiftBillReversal": "Teruggedraaid"
+    "shiftBillReversal": "Teruggedraaid",
+    "vendors": "Leveranciers",
+    "vendor": "Leverancier",
+    "addVendor": "Leverancier toevoegen",
+    "editVendor": "Leverancier bewerken",
+    "noVendor": "Geen leverancier (typ een ontvanger)",
+    "vendorName": "Naam leverancier",
+    "phone": "Telefoon",
+    "contactPerson": "Contactpersoon",
+    "address": "Adres",
+    "taxId": "Btw-nummer",
+    "vendorsEmpty": "Nog geen leveranciers. Voeg de leveranciers toe bij wie u inkoopt.",
+    "vendorSaved": "Leverancier opgeslagen",
+    "vendorSaveFailed": "Leverancier kon niet worden opgeslagen",
+    "showInactiveVendors": "Inactieve leveranciers tonen",
+    "vendorExpenses": "Uitgaven: {count}",
+    "vendorSpent": "Gefactureerd {amount}",
+    "vendorDue": "Openstaand {amount}"
   },
   "inventory": {
     "tabSupplies": "Voorraadartikelen",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Bezorgopdracht",
       "expense_bill": "Uitgavenbon",
       "payroll_employee": "Salarismedewerker",
-      "payroll_entry": "Salarisboeking"
+      "payroll_entry": "Salarisboeking",
+      "vendor": "Leverancier"
     },
     "verb": {
       "created": "Gemaakt",

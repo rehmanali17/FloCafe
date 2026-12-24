@@ -18,6 +18,8 @@ import { useCurrencyUnitAdapter } from '@/hooks/useCurrencyUnitAdapter';
 import { displayAmountToCents } from '@/lib/money';
 import { getCurrencyMinorUnitFactor } from '@/lib/countries';
 import { createPaymentIdempotencyKey } from '@/lib/payment-idempotency';
+import ExpenseVendorField from './ExpenseVendorField';
+import type { Vendor } from '@shared/vendors';
 import {
   clearExpenseAttempt,
   isUnresolvedExpenseFailure,
@@ -68,6 +70,8 @@ interface ExpenseWorkflowProps {
   /** Re-read the filtered list and summary after a committed mutation. */
   onChanged: () => void;
   onCategoryCreated: (category: ExpenseCategory) => void;
+  vendors: Vendor[];
+  onVendorCreated: (vendor: Vendor) => void;
   /** A created or replaced expense becomes the record the operator continues with. */
   onSaved: (expense: ExpenseRecord) => void;
   onBillsChanged?: () => void;
@@ -92,6 +96,8 @@ export default function ExpenseWorkflow({
   onClose,
   onChanged,
   onCategoryCreated,
+  vendors,
+  onVendorCreated,
   onSaved,
   onBillsChanged,
 }: ExpenseWorkflowProps) {
@@ -175,6 +181,9 @@ export default function ExpenseWorkflow({
   const [payee, setPayee] = useState(() =>
     initialViewResolved === 'replace' && expense ? (expense.payee ?? '') : '',
   );
+  const [vendorId, setVendorId] = useState(() =>
+    initialViewResolved === 'replace' && expense ? (expense.vendor_id ?? '') : '',
+  );
   const [notes, setNotes] = useState(() =>
     initialViewResolved === 'replace' && expense ? (expense.notes ?? '') : '',
   );
@@ -226,6 +235,7 @@ export default function ExpenseWorkflow({
       );
       setIncurredOn(record.incurred_on);
       setPayee(record.payee ?? '');
+      setVendorId(record.vendor_id ?? '');
       setNotes(record.notes ?? '');
     }
     setView('replace');
@@ -434,7 +444,7 @@ export default function ExpenseWorkflow({
       description: description.trim(),
       amount_minor: cents,
       incurred_on: incurredOn,
-      ...(payee.trim() ? { payee: payee.trim() } : {}),
+      ...(vendorId ? { vendor_id: vendorId } : payee.trim() ? { payee: payee.trim() } : {}),
       ...(notes.trim() ? { notes: notes.trim() } : {}),
     });
     if (result) resolveCommitted(result.snapshot, result.data);
@@ -455,7 +465,7 @@ export default function ExpenseWorkflow({
       amount_minor: cents,
       incurred_on: incurredOn,
       reason: reason.trim(),
-      ...(payee.trim() ? { payee: payee.trim() } : {}),
+      ...(vendorId ? { vendor_id: vendorId } : payee.trim() ? { payee: payee.trim() } : {}),
       ...(notes.trim() ? { notes: notes.trim() } : {}),
     });
     if (result) resolveCommitted(result.snapshot, result.data);
@@ -761,19 +771,16 @@ export default function ExpenseWorkflow({
                 </div>
               </div>
 
+              <ExpenseVendorField
+                vendors={vendors}
+                vendorId={vendorId}
+                payee={payee}
+                canAddVendor={canManage}
+                onVendorChange={setVendorId}
+                onPayeeChange={setPayee}
+                onVendorCreated={onVendorCreated}
+              />
               <div className="flex gap-3">
-                <div className="flex-1">
-                  <label className="mb-1 block text-sm font-medium" htmlFor="expense-payee">
-                    {t('payee')}
-                  </label>
-                  <input
-                    id="expense-payee"
-                    data-testid="expense-form-payee"
-                    value={payee}
-                    onChange={(event) => setPayee(event.target.value)}
-                    className="w-full rounded-lg border border-border px-3 py-2 outline-none focus:ring-2 focus:ring-brand"
-                  />
-                </div>
                 <div className="flex-1">
                   <label className="mb-1 block text-sm font-medium" htmlFor="expense-notes">
                     {t('notes')}

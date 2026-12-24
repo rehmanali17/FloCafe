@@ -590,7 +590,24 @@
     "shiftBillsTitle": "এই শিফটের নগদ খরচ",
     "shiftBillsEmpty": "এই ড্রয়ার থেকে কোনো নগদ খরচ পরিশোধ করা হয়নি।",
     "shiftBillsMissing": "বিল ছাড়া: {count}",
-    "shiftBillReversal": "উল্টানো হয়েছে"
+    "shiftBillReversal": "উল্টানো হয়েছে",
+    "vendors": "সরবরাহকারীরা",
+    "vendor": "সরবরাহকারী",
+    "addVendor": "সরবরাহকারী যোগ করুন",
+    "editVendor": "সরবরাহকারী সম্পাদনা করুন",
+    "noVendor": "কোনো সরবরাহকারী নেই (প্রাপকের নাম লিখুন)",
+    "vendorName": "সরবরাহকারীর নাম",
+    "phone": "ফোন",
+    "contactPerson": "যোগাযোগের ব্যক্তি",
+    "address": "ঠিকানা",
+    "taxId": "কর নম্বর",
+    "vendorsEmpty": "এখনও কোনো সরবরাহকারী নেই। যাদের কাছ থেকে কেনেন তাদের যোগ করুন।",
+    "vendorSaved": "সরবরাহকারী সংরক্ষিত হয়েছে",
+    "vendorSaveFailed": "সরবরাহকারী সংরক্ষণ করা যায়নি",
+    "showInactiveVendors": "নিষ্ক্রিয় সরবরাহকারী দেখান",
+    "vendorExpenses": "খরচ: {count}",
+    "vendorSpent": "বিল {amount}",
+    "vendorDue": "বকেয়া {amount}"
   },
   "inventory": {
     "tabSupplies": "সরবরাহ",
@@ -4071,7 +4088,8 @@
       "delivery_job": "ডেলিভারি কাজ",
       "expense_bill": "খরচের বিল",
       "payroll_employee": "পেরোল কর্মী",
-      "payroll_entry": "পেরোল এন্ট্রি"
+      "payroll_entry": "পেরোল এন্ট্রি",
+      "vendor": "সরবরাহকারী"
     },
     "verb": {
       "created": "তৈরি হয়েছে",

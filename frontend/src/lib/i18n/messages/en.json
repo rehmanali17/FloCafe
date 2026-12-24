@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Cash expenses this shift",
     "shiftBillsEmpty": "No cash expenses were paid from this drawer.",
     "shiftBillsMissing": "Without a bill: {count}",
-    "shiftBillReversal": "Reversed"
+    "shiftBillReversal": "Reversed",
+    "vendors": "Vendors",
+    "vendor": "Vendor",
+    "addVendor": "Add vendor",
+    "editVendor": "Edit vendor",
+    "noVendor": "No vendor (type a payee)",
+    "vendorName": "Vendor name",
+    "phone": "Phone",
+    "contactPerson": "Contact person",
+    "address": "Address",
+    "taxId": "Tax ID",
+    "vendorsEmpty": "No vendors yet. Add the suppliers you buy from.",
+    "vendorSaved": "Vendor saved",
+    "vendorSaveFailed": "Couldn't save the vendor",
+    "showInactiveVendors": "Show inactive vendors",
+    "vendorExpenses": "Expenses: {count}",
+    "vendorSpent": "Billed {amount}",
+    "vendorDue": "Unpaid {amount}"
   },
   "inventory": {
     "tabSupplies": "Supplies",
@@ -4141,7 +4158,8 @@
       "delivery_job": "Delivery job",
       "expense_bill": "Expense bill",
       "payroll_employee": "Payroll employee",
-      "payroll_entry": "Payroll entry"
+      "payroll_entry": "Payroll entry",
+      "vendor": "Vendor"
     },
     "verb": {
       "created": "Created",

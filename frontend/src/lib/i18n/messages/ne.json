@@ -590,7 +590,24 @@
     "shiftBillsTitle": "यो सिफ्टका नगद खर्च",
     "shiftBillsEmpty": "यो दराजबाट कुनै नगद खर्च तिरिएको छैन।",
     "shiftBillsMissing": "बिलबिना: {count}",
-    "shiftBillReversal": "उल्टाइएको"
+    "shiftBillReversal": "उल्टाइएको",
+    "vendors": "आपूर्तिकर्ता",
+    "vendor": "आपूर्तिकर्ता",
+    "addVendor": "आपूर्तिकर्ता थप्नुहोस्",
+    "editVendor": "आपूर्तिकर्ता सम्पादन गर्नुहोस्",
+    "noVendor": "आपूर्तिकर्ता छैन (भुक्तानी पाउनेको नाम लेख्नुहोस्)",
+    "vendorName": "आपूर्तिकर्ताको नाम",
+    "phone": "फोन",
+    "contactPerson": "सम्पर्क व्यक्ति",
+    "address": "ठेगाना",
+    "taxId": "कर नम्बर",
+    "vendorsEmpty": "अहिलेसम्म कुनै आपूर्तिकर्ता छैन। जसबाट किन्नुहुन्छ उनीहरूलाई थप्नुहोस्।",
+    "vendorSaved": "आपूर्तिकर्ता सुरक्षित गरियो",
+    "vendorSaveFailed": "आपूर्तिकर्ता सुरक्षित गर्न सकिएन",
+    "showInactiveVendors": "निष्क्रिय आपूर्तिकर्ता देखाउनुहोस्",
+    "vendorExpenses": "खर्च: {count}",
+    "vendorSpent": "बिल {amount}",
+    "vendorDue": "बाँकी {amount}"
   },
   "inventory": {
     "tabSupplies": "आपूर्तिहरू",
@@ -4071,7 +4088,8 @@
       "delivery_job": "डेलिभरी कार्य",
       "expense_bill": "खर्च बिल",
       "payroll_employee": "पेरोल कर्मचारी",
-      "payroll_entry": "पेरोल प्रविष्टि"
+      "payroll_entry": "पेरोल प्रविष्टि",
+      "vendor": "आपूर्तिकर्ता"
     },
     "verb": {
       "created": "सिर्जना गरियो",

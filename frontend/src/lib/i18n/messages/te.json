@@ -590,7 +590,24 @@
     "shiftBillsTitle": "ఈ షిఫ్ట్ నగదు ఖర్చులు",
     "shiftBillsEmpty": "ఈ డ్రాయర్ నుండి నగదు ఖర్చు ఏదీ చెల్లించలేదు.",
     "shiftBillsMissing": "బిల్లు లేకుండా: {count}",
-    "shiftBillReversal": "తిప్పికొట్టబడింది"
+    "shiftBillReversal": "తిప్పికొట్టబడింది",
+    "vendors": "సరఫరాదారులు",
+    "vendor": "సరఫరాదారు",
+    "addVendor": "సరఫరాదారును జోడించండి",
+    "editVendor": "సరఫరాదారును సవరించండి",
+    "noVendor": "సరఫరాదారు లేరు (చెల్లింపు పొందేవారిని టైప్ చేయండి)",
+    "vendorName": "సరఫరాదారు పేరు",
+    "phone": "ఫోన్",
+    "contactPerson": "సంప్రదింపు వ్యక్తి",
+    "address": "చిరునామా",
+    "taxId": "పన్ను సంఖ్య",
+    "vendorsEmpty": "ఇంకా సరఫరాదారులు లేరు. మీరు కొనే వారిని జోడించండి.",
+    "vendorSaved": "సరఫరాదారు సేవ్ చేయబడింది",
+    "vendorSaveFailed": "సరఫరాదారును సేవ్ చేయలేకపోయాము",
+    "showInactiveVendors": "నిష్క్రియ సరఫరాదారులను చూపించు",
+    "vendorExpenses": "ఖర్చులు: {count}",
+    "vendorSpent": "బిల్లు {amount}",
+    "vendorDue": "బకాయి {amount}"
   },
   "inventory": {
     "tabSupplies": "సరఫరాలు",
@@ -4071,7 +4088,8 @@
       "delivery_job": "డెలివరీ పని",
       "expense_bill": "ఖర్చు బిల్లు",
       "payroll_employee": "పేరోల్ ఉద్యోగి",
-      "payroll_entry": "పేరోల్ నమోదు"
+      "payroll_entry": "పేరోల్ నమోదు",
+      "vendor": "సరఫరాదారు"
     },
     "verb": {
       "created": "సృష్టించబడింది",

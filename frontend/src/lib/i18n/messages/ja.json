@@ -590,7 +590,24 @@
     "shiftBillsTitle": "このシフトの現金経費",
     "shiftBillsEmpty": "このドロワーから支払われた現金経費はありません。",
     "shiftBillsMissing": "領収書なし: {count}",
-    "shiftBillReversal": "取消済み"
+    "shiftBillReversal": "取消済み",
+    "vendors": "仕入先",
+    "vendor": "仕入先",
+    "addVendor": "仕入先を追加",
+    "editVendor": "仕入先を編集",
+    "noVendor": "仕入先なし（支払先を入力）",
+    "vendorName": "仕入先名",
+    "phone": "電話番号",
+    "contactPerson": "担当者",
+    "address": "住所",
+    "taxId": "税番号",
+    "vendorsEmpty": "まだ仕入先がありません。購入先を追加してください。",
+    "vendorSaved": "仕入先を保存しました",
+    "vendorSaveFailed": "仕入先を保存できませんでした",
+    "showInactiveVendors": "無効な仕入先を表示",
+    "vendorExpenses": "経費: {count}",
+    "vendorSpent": "請求額 {amount}",
+    "vendorDue": "未払い {amount}"
   },
   "inventory": {
     "tabSupplies": "食材",
@@ -4071,7 +4088,8 @@
       "delivery_job": "配達ジョブ",
       "expense_bill": "経費の領収書",
       "payroll_employee": "給与対象の従業員",
-      "payroll_entry": "給与の記録"
+      "payroll_entry": "給与の記録",
+      "vendor": "仕入先"
     },
     "verb": {
       "created": "作成済み",

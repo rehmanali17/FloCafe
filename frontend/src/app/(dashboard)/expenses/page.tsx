@@ -19,6 +19,8 @@ import type {
   ExpenseSummary,
 } from '@/lib/types';
 import { ExpenseCategoriesButton } from '@/components/removal/ExpenseCategoriesButton';
+import { ExpenseVendorsButton } from '@/components/expenses/ExpenseVendorsButton';
+import type { VendorWithTotals } from '@shared/vendors';
 
 const LIST_PAGE_SIZE = 50;
 
@@ -78,6 +80,15 @@ export default function ExpensesPage() {
   const requestSeq = useRef(0);
 
   const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
+  // Inactive vendors are kept so an edited expense still shows the vendor it is linked to.
+  const [vendors, setVendors] = useState<VendorWithTotals[]>([]);
+  const loadVendors = useCallback(() => {
+    void api
+      .get('/vendors', { params: { include_inactive: true } })
+      .then(({ data }) => setVendors(data.vendors ?? []))
+      .catch(() => undefined);
+  }, []);
+  useEffect(() => loadVendors(), [loadVendors, refreshKey]);
 
   const recordCurrencies = useCallback((codes: Iterable<string | null | undefined>) => {
     setKnownCurrencies((previous) => {
@@ -284,7 +295,14 @@ export default function ExpensesPage() {
     >
       <div className="mb-4 flex shrink-0 items-center justify-between">
         <h1 className="text-2xl font-bold text-foreground">{tNav('expenses')}</h1>
-        <div className="ms-auto me-2">
+        <div className="ms-auto me-2 flex gap-2">
+          {context && (
+            <ExpenseVendorsButton
+              vendors={vendors}
+              currencyCode={context.currency_code}
+              onChanged={loadVendors}
+            />
+          )}
           <ExpenseCategoriesButton
             categories={categories}
             onChanged={() =>
@@ -676,6 +694,8 @@ export default function ExpensesPage() {
           onClose={() => setWorkflow(null)}
           onChanged={refresh}
           onCategoryCreated={(category) => setCategories((previous) => [...previous, category])}
+          vendors={vendors}
+          onVendorCreated={loadVendors}
           onBillsChanged={refresh}
           onSaved={(saved) => {
             refresh();

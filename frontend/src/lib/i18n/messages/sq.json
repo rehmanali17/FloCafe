@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Shpenzimet në para në dorë të këtij turni",
     "shiftBillsEmpty": "Nga ky sirtar nuk u pagua asnjë shpenzim në para në dorë.",
     "shiftBillsMissing": "Pa faturë: {count}",
-    "shiftBillReversal": "Kthyer"
+    "shiftBillReversal": "Kthyer",
+    "vendors": "Furnitorët",
+    "vendor": "Furnitori",
+    "addVendor": "Shto furnitor",
+    "editVendor": "Ndrysho furnitorin",
+    "noVendor": "Pa furnitor (shkruaj përfituesin)",
+    "vendorName": "Emri i furnitorit",
+    "phone": "Telefoni",
+    "contactPerson": "Personi i kontaktit",
+    "address": "Adresa",
+    "taxId": "Numri tatimor (NIPT)",
+    "vendorsEmpty": "Ende nuk ka furnitorë. Shto ata nga të cilët blen.",
+    "vendorSaved": "Furnitori u ruajt",
+    "vendorSaveFailed": "Furnitori nuk u ruajt dot",
+    "showInactiveVendors": "Shfaq furnitorët joaktivë",
+    "vendorExpenses": "Shpenzime: {count}",
+    "vendorSpent": "Faturuar {amount}",
+    "vendorDue": "Pa paguar {amount}"
   },
   "inventory": {
     "tabSupplies": "Materialet",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Detyrë dërgese",
       "expense_bill": "Faturë shpenzimi",
       "payroll_employee": "Punonjës në paga",
-      "payroll_entry": "Regjistrim page"
+      "payroll_entry": "Regjistrim page",
+      "vendor": "Furnitor"
     },
     "verb": {
       "created": "Krijuar",

@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Barausgaben dieser Schicht",
     "shiftBillsEmpty": "Aus dieser Kasse wurden keine Barausgaben bezahlt.",
     "shiftBillsMissing": "Ohne Beleg: {count}",
-    "shiftBillReversal": "Storniert"
+    "shiftBillReversal": "Storniert",
+    "vendors": "Lieferanten",
+    "vendor": "Lieferant",
+    "addVendor": "Lieferant hinzufügen",
+    "editVendor": "Lieferant bearbeiten",
+    "noVendor": "Kein Lieferant (Empfänger eingeben)",
+    "vendorName": "Name des Lieferanten",
+    "phone": "Telefon",
+    "contactPerson": "Ansprechpartner",
+    "address": "Adresse",
+    "taxId": "Steuernummer",
+    "vendorsEmpty": "Noch keine Lieferanten. Fügen Sie die Lieferanten hinzu, bei denen Sie einkaufen.",
+    "vendorSaved": "Lieferant gespeichert",
+    "vendorSaveFailed": "Lieferant konnte nicht gespeichert werden",
+    "showInactiveVendors": "Inaktive Lieferanten anzeigen",
+    "vendorExpenses": "Ausgaben: {count}",
+    "vendorSpent": "Berechnet {amount}",
+    "vendorDue": "Offen {amount}"
   },
   "inventory": {
     "tabSupplies": "Vorräte",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Lieferauftrag",
       "expense_bill": "Ausgabenbeleg",
       "payroll_employee": "Lohn-Mitarbeiter",
-      "payroll_entry": "Lohnbuchung"
+      "payroll_entry": "Lohnbuchung",
+      "vendor": "Lieferant"
     },
     "verb": {
       "created": "Erstellt",

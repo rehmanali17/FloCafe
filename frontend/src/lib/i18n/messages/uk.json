@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Готівкові витрати цієї зміни",
     "shiftBillsEmpty": "З цієї каси не сплачувалися готівкові витрати.",
     "shiftBillsMissing": "Без чека: {count}",
-    "shiftBillReversal": "Сторновано"
+    "shiftBillReversal": "Сторновано",
+    "vendors": "Постачальники",
+    "vendor": "Постачальник",
+    "addVendor": "Додати постачальника",
+    "editVendor": "Редагувати постачальника",
+    "noVendor": "Без постачальника (введіть отримувача)",
+    "vendorName": "Назва постачальника",
+    "phone": "Телефон",
+    "contactPerson": "Контактна особа",
+    "address": "Адреса",
+    "taxId": "Податковий номер",
+    "vendorsEmpty": "Постачальників ще немає. Додайте тих, у кого ви купуєте.",
+    "vendorSaved": "Постачальника збережено",
+    "vendorSaveFailed": "Не вдалося зберегти постачальника",
+    "showInactiveVendors": "Показати неактивних постачальників",
+    "vendorExpenses": "Витрати: {count}",
+    "vendorSpent": "Виставлено {amount}",
+    "vendorDue": "Не сплачено {amount}"
   },
   "inventory": {
     "tabSupplies": "Запаси",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Завдання доставки",
       "expense_bill": "Чек витрати",
       "payroll_employee": "Працівник (зарплата)",
-      "payroll_entry": "Запис по зарплаті"
+      "payroll_entry": "Запис по зарплаті",
+      "vendor": "Постачальник"
     },
     "verb": {
       "created": "Створено",

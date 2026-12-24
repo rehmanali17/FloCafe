@@ -590,7 +590,24 @@
     "shiftBillsTitle": "이번 교대 현금 지출",
     "shiftBillsEmpty": "이 금전함에서 지급된 현금 지출이 없습니다.",
     "shiftBillsMissing": "영수증 없음: {count}",
-    "shiftBillReversal": "취소됨"
+    "shiftBillReversal": "취소됨",
+    "vendors": "거래처",
+    "vendor": "거래처",
+    "addVendor": "거래처 추가",
+    "editVendor": "거래처 수정",
+    "noVendor": "거래처 없음(수취인 입력)",
+    "vendorName": "거래처 이름",
+    "phone": "전화번호",
+    "contactPerson": "담당자",
+    "address": "주소",
+    "taxId": "사업자 번호",
+    "vendorsEmpty": "아직 거래처가 없습니다. 구매하는 거래처를 추가하세요.",
+    "vendorSaved": "거래처를 저장했습니다",
+    "vendorSaveFailed": "거래처를 저장하지 못했습니다",
+    "showInactiveVendors": "비활성 거래처 표시",
+    "vendorExpenses": "지출: {count}",
+    "vendorSpent": "청구액 {amount}",
+    "vendorDue": "미지급 {amount}"
   },
   "inventory": {
     "tabSupplies": "재고",
@@ -4071,7 +4088,8 @@
       "delivery_job": "배달 작업",
       "expense_bill": "지출 영수증",
       "payroll_employee": "급여 직원",
-      "payroll_entry": "급여 기록"
+      "payroll_entry": "급여 기록",
+      "vendor": "거래처"
     },
     "verb": {
       "created": "생성됨",

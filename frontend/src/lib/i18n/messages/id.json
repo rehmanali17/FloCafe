@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Pengeluaran tunai shift ini",
     "shiftBillsEmpty": "Tidak ada pengeluaran tunai yang dibayar dari laci ini.",
     "shiftBillsMissing": "Tanpa nota: {count}",
-    "shiftBillReversal": "Dibalik"
+    "shiftBillReversal": "Dibalik",
+    "vendors": "Pemasok",
+    "vendor": "Pemasok",
+    "addVendor": "Tambah pemasok",
+    "editVendor": "Ubah pemasok",
+    "noVendor": "Tanpa pemasok (ketik penerima)",
+    "vendorName": "Nama pemasok",
+    "phone": "Telepon",
+    "contactPerson": "Narahubung",
+    "address": "Alamat",
+    "taxId": "NPWP",
+    "vendorsEmpty": "Belum ada pemasok. Tambahkan pemasok tempat Anda berbelanja.",
+    "vendorSaved": "Pemasok disimpan",
+    "vendorSaveFailed": "Tidak dapat menyimpan pemasok",
+    "showInactiveVendors": "Tampilkan pemasok nonaktif",
+    "vendorExpenses": "Pengeluaran: {count}",
+    "vendorSpent": "Ditagih {amount}",
+    "vendorDue": "Belum dibayar {amount}"
   },
   "inventory": {
     "tabSupplies": "Persediaan",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Tugas pengiriman",
       "expense_bill": "Nota pengeluaran",
       "payroll_employee": "Karyawan penggajian",
-      "payroll_entry": "Catatan penggajian"
+      "payroll_entry": "Catatan penggajian",
+      "vendor": "Pemasok"
     },
     "verb": {
       "created": "Dibuat",

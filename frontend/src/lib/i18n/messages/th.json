@@ -590,7 +590,24 @@
     "shiftBillsTitle": "รายจ่ายเงินสดในกะนี้",
     "shiftBillsEmpty": "ไม่มีรายจ่ายเงินสดที่จ่ายจากลิ้นชักนี้",
     "shiftBillsMissing": "ไม่มีใบเสร็จ: {count}",
-    "shiftBillReversal": "กลับรายการแล้ว"
+    "shiftBillReversal": "กลับรายการแล้ว",
+    "vendors": "ผู้จำหน่าย",
+    "vendor": "ผู้จำหน่าย",
+    "addVendor": "เพิ่มผู้จำหน่าย",
+    "editVendor": "แก้ไขผู้จำหน่าย",
+    "noVendor": "ไม่มีผู้จำหน่าย (พิมพ์ชื่อผู้รับเงิน)",
+    "vendorName": "ชื่อผู้จำหน่าย",
+    "phone": "โทรศัพท์",
+    "contactPerson": "ผู้ติดต่อ",
+    "address": "ที่อยู่",
+    "taxId": "เลขประจำตัวผู้เสียภาษี",
+    "vendorsEmpty": "ยังไม่มีผู้จำหน่าย เพิ่มผู้จำหน่ายที่คุณซื้อสินค้าด้วย",
+    "vendorSaved": "บันทึกผู้จำหน่ายแล้ว",
+    "vendorSaveFailed": "บันทึกผู้จำหน่ายไม่ได้",
+    "showInactiveVendors": "แสดงผู้จำหน่ายที่ไม่ใช้งาน",
+    "vendorExpenses": "ค่าใช้จ่าย: {count}",
+    "vendorSpent": "เรียกเก็บ {amount}",
+    "vendorDue": "ค้างชำระ {amount}"
   },
   "inventory": {
     "tabSupplies": "วัสดุ",
@@ -4071,7 +4088,8 @@
       "delivery_job": "งานจัดส่ง",
       "expense_bill": "ใบเสร็จรายจ่าย",
       "payroll_employee": "พนักงานในระบบเงินเดือน",
-      "payroll_entry": "รายการเงินเดือน"
+      "payroll_entry": "รายการเงินเดือน",
+      "vendor": "ผู้จำหน่าย"
     },
     "verb": {
       "created": "สร้างแล้ว",

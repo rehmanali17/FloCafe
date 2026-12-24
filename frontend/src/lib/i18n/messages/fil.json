@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Mga cash na gastos ngayong shift",
     "shiftBillsEmpty": "Walang cash na gastos na binayaran mula sa drawer na ito.",
     "shiftBillsMissing": "Walang resibo: {count}",
-    "shiftBillReversal": "Binaliktad"
+    "shiftBillReversal": "Binaliktad",
+    "vendors": "Mga tagapagtustos",
+    "vendor": "Tagapagtustos",
+    "addVendor": "Magdagdag ng tagapagtustos",
+    "editVendor": "I-edit ang tagapagtustos",
+    "noVendor": "Walang tagapagtustos (i-type ang babayaran)",
+    "vendorName": "Pangalan ng tagapagtustos",
+    "phone": "Telepono",
+    "contactPerson": "Taong makakausap",
+    "address": "Tirahan",
+    "taxId": "Numero ng buwis",
+    "vendorsEmpty": "Wala pang tagapagtustos. Idagdag ang mga binibilhan mo.",
+    "vendorSaved": "Nai-save ang tagapagtustos",
+    "vendorSaveFailed": "Hindi ma-save ang tagapagtustos",
+    "showInactiveVendors": "Ipakita ang mga hindi aktibong tagapagtustos",
+    "vendorExpenses": "Mga gastos: {count}",
+    "vendorSpent": "Siningil {amount}",
+    "vendorDue": "Hindi pa bayad {amount}"
   },
   "inventory": {
     "tabSupplies": "Mga Supply",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Trabaho sa paghahatid",
       "expense_bill": "Resibo ng gastos",
       "payroll_employee": "Empleyado sa payroll",
-      "payroll_entry": "Tala ng payroll"
+      "payroll_entry": "Tala ng payroll",
+      "vendor": "Tagapagtustos"
     },
     "verb": {
       "created": "Nagawa",

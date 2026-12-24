@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Bu vardiyanın nakit giderleri",
     "shiftBillsEmpty": "Bu kasadan nakit gider ödenmedi.",
     "shiftBillsMissing": "Fişsiz: {count}",
-    "shiftBillReversal": "Ters kaydedildi"
+    "shiftBillReversal": "Ters kaydedildi",
+    "vendors": "Tedarikçiler",
+    "vendor": "Tedarikçi",
+    "addVendor": "Tedarikçi ekle",
+    "editVendor": "Tedarikçiyi düzenle",
+    "noVendor": "Tedarikçi yok (alıcıyı yazın)",
+    "vendorName": "Tedarikçi adı",
+    "phone": "Telefon",
+    "contactPerson": "İlgili kişi",
+    "address": "Adres",
+    "taxId": "Vergi numarası",
+    "vendorsEmpty": "Henüz tedarikçi yok. Alışveriş yaptığınız tedarikçileri ekleyin.",
+    "vendorSaved": "Tedarikçi kaydedildi",
+    "vendorSaveFailed": "Tedarikçi kaydedilemedi",
+    "showInactiveVendors": "Pasif tedarikçileri göster",
+    "vendorExpenses": "Giderler: {count}",
+    "vendorSpent": "Faturalanan {amount}",
+    "vendorDue": "Ödenmemiş {amount}"
   },
   "inventory": {
     "tabSupplies": "Sarf malzemeleri",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Teslimat işi",
       "expense_bill": "Gider fişi",
       "payroll_employee": "Bordro çalışanı",
-      "payroll_entry": "Bordro kaydı"
+      "payroll_entry": "Bordro kaydı",
+      "vendor": "Tedarikçi"
     },
     "verb": {
       "created": "Oluşturuldu",

@@ -590,7 +590,24 @@
     "shiftBillsTitle": "本班现金支出",
     "shiftBillsEmpty": "本钱箱没有支付现金支出。",
     "shiftBillsMissing": "无票据：{count}",
-    "shiftBillReversal": "已冲销"
+    "shiftBillReversal": "已冲销",
+    "vendors": "供应商",
+    "vendor": "供应商",
+    "addVendor": "添加供应商",
+    "editVendor": "编辑供应商",
+    "noVendor": "无供应商（输入收款方）",
+    "vendorName": "供应商名称",
+    "phone": "电话",
+    "contactPerson": "联系人",
+    "address": "地址",
+    "taxId": "税号",
+    "vendorsEmpty": "还没有供应商。请添加您的进货来源。",
+    "vendorSaved": "供应商已保存",
+    "vendorSaveFailed": "无法保存供应商",
+    "showInactiveVendors": "显示已停用的供应商",
+    "vendorExpenses": "支出：{count}",
+    "vendorSpent": "账单 {amount}",
+    "vendorDue": "未付 {amount}"
   },
   "inventory": {
     "tabSupplies": "库存",
@@ -4071,7 +4088,8 @@
       "delivery_job": "配送任务",
       "expense_bill": "支出票据",
       "payroll_employee": "工资员工",
-      "payroll_entry": "工资记录"
+      "payroll_entry": "工资记录",
+      "vendor": "供应商"
     },
     "verb": {
       "created": "已创建",

@@ -16,6 +16,7 @@ import { supplyRoutes } from './supplies';
 import { expenseRoutes } from './expenses';
 import { dealRoutes } from './deals';
 import { payrollRoutes } from './payroll';
+import { vendorRoutes } from './vendors';
 import { expenseAttachmentRoutes } from './expense-attachments';
 import { recipeRoutes } from './recipes';
 import { tableRoutes } from './tables';
@@ -135,6 +136,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/supplies', supplyRoutes);
   app.use('/api/deals', dealRoutes);
   app.use('/api/payroll', payrollRoutes);
+  app.use('/api/vendors', vendorRoutes);
   app.use('/api/expenses', expenseAttachmentRoutes);
   app.use('/api/expenses', expenseRoutes);
   app.use('/api/recipes', recipeRoutes);

@@ -590,7 +590,24 @@
     "shiftBillsTitle": "या शिफ्टचे रोख खर्च",
     "shiftBillsEmpty": "या ड्रॉवरमधून कोणताही रोख खर्च दिला गेला नाही.",
     "shiftBillsMissing": "बिलाशिवाय: {count}",
-    "shiftBillReversal": "उलटवले"
+    "shiftBillReversal": "उलटवले",
+    "vendors": "पुरवठादार",
+    "vendor": "पुरवठादार",
+    "addVendor": "पुरवठादार जोडा",
+    "editVendor": "पुरवठादार संपादित करा",
+    "noVendor": "पुरवठादार नाही (प्राप्तकर्ता लिहा)",
+    "vendorName": "पुरवठादाराचे नाव",
+    "phone": "फोन",
+    "contactPerson": "संपर्क व्यक्ती",
+    "address": "पत्ता",
+    "taxId": "कर क्रमांक",
+    "vendorsEmpty": "अद्याप पुरवठादार नाहीत. ज्यांच्याकडून खरेदी करता त्यांना जोडा.",
+    "vendorSaved": "पुरवठादार जतन केला",
+    "vendorSaveFailed": "पुरवठादार जतन करता आला नाही",
+    "showInactiveVendors": "निष्क्रिय पुरवठादार दाखवा",
+    "vendorExpenses": "खर्च: {count}",
+    "vendorSpent": "बिल {amount}",
+    "vendorDue": "थकबाकी {amount}"
   },
   "inventory": {
     "tabSupplies": "पुरवठा साहित्य",
@@ -4071,7 +4088,8 @@
       "delivery_job": "डिलिव्हरी काम",
       "expense_bill": "खर्चाचे बिल",
       "payroll_employee": "पेरोल कर्मचारी",
-      "payroll_entry": "पेरोल नोंद"
+      "payroll_entry": "पेरोल नोंद",
+      "vendor": "पुरवठादार"
     },
     "verb": {
       "created": "तयार केलेले",

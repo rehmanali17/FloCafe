@@ -590,7 +590,24 @@
     "shiftBillsTitle": "ਇਸ ਸ਼ਿਫ਼ਟ ਦੇ ਨਕਦ ਖ਼ਰਚ",
     "shiftBillsEmpty": "ਇਸ ਦਰਾਜ਼ ਤੋਂ ਕੋਈ ਨਕਦ ਖ਼ਰਚ ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ।",
     "shiftBillsMissing": "ਬਿਨਾਂ ਬਿੱਲ: {count}",
-    "shiftBillReversal": "ਉਲਟਾਇਆ ਗਿਆ"
+    "shiftBillReversal": "ਉਲਟਾਇਆ ਗਿਆ",
+    "vendors": "ਸਪਲਾਇਰ",
+    "vendor": "ਸਪਲਾਇਰ",
+    "addVendor": "ਸਪਲਾਇਰ ਜੋੜੋ",
+    "editVendor": "ਸਪਲਾਇਰ ਸੋਧੋ",
+    "noVendor": "ਕੋਈ ਸਪਲਾਇਰ ਨਹੀਂ (ਭੁਗਤਾਨ ਲੈਣ ਵਾਲਾ ਲਿਖੋ)",
+    "vendorName": "ਸਪਲਾਇਰ ਦਾ ਨਾਮ",
+    "phone": "ਫ਼ੋਨ",
+    "contactPerson": "ਸੰਪਰਕ ਵਿਅਕਤੀ",
+    "address": "ਪਤਾ",
+    "taxId": "ਟੈਕਸ ਨੰਬਰ",
+    "vendorsEmpty": "ਅਜੇ ਕੋਈ ਸਪਲਾਇਰ ਨਹੀਂ। ਜਿਨ੍ਹਾਂ ਤੋਂ ਤੁਸੀਂ ਖਰੀਦਦੇ ਹੋ ਉਨ੍ਹਾਂ ਨੂੰ ਜੋੜੋ।",
+    "vendorSaved": "ਸਪਲਾਇਰ ਸੰਭਾਲਿਆ ਗਿਆ",
+    "vendorSaveFailed": "ਸਪਲਾਇਰ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
+    "showInactiveVendors": "ਅਕਿਰਿਆਸ਼ੀਲ ਸਪਲਾਇਰ ਦਿਖਾਓ",
+    "vendorExpenses": "ਖਰਚੇ: {count}",
+    "vendorSpent": "ਬਿੱਲ {amount}",
+    "vendorDue": "ਬਕਾਇਆ {amount}"
   },
   "inventory": {
     "tabSupplies": "ਸਪਲਾਈ",
@@ -4071,7 +4088,8 @@
       "delivery_job": "ਡਿਲੀਵਰੀ ਕੰਮ",
       "expense_bill": "ਖ਼ਰਚ ਦਾ ਬਿੱਲ",
       "payroll_employee": "ਪੇਰੋਲ ਮੁਲਾਜ਼ਮ",
-      "payroll_entry": "ਪੇਰੋਲ ਇੰਦਰਾਜ"
+      "payroll_entry": "ਪੇਰੋਲ ਇੰਦਰਾਜ",
+      "vendor": "ਸਪਲਾਇਰ"
     },
     "verb": {
       "created": "ਬਣਾਇਆ ਗਿਆ",

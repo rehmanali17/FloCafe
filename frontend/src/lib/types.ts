@@ -405,6 +405,7 @@ export interface ExpenseRecord {
   amount_minor: number | null;
   currency_code: string;
   incurred_on: string;
+  vendor_id: string | null;
   created_by: string;
   /** Recorder's display name; null when the user record no longer exists. */
   created_by_name: string | null;

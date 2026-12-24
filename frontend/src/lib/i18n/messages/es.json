@@ -590,7 +590,24 @@
     "shiftBillsTitle": "Gastos en efectivo de este turno",
     "shiftBillsEmpty": "No se pagaron gastos en efectivo desde esta caja.",
     "shiftBillsMissing": "Sin factura: {count}",
-    "shiftBillReversal": "Revertido"
+    "shiftBillReversal": "Revertido",
+    "vendors": "Proveedores",
+    "vendor": "Proveedor",
+    "addVendor": "Añadir proveedor",
+    "editVendor": "Editar proveedor",
+    "noVendor": "Sin proveedor (escribe el beneficiario)",
+    "vendorName": "Nombre del proveedor",
+    "phone": "Teléfono",
+    "contactPerson": "Persona de contacto",
+    "address": "Dirección",
+    "taxId": "Identificación fiscal",
+    "vendorsEmpty": "Aún no hay proveedores. Añade a quienes les compras.",
+    "vendorSaved": "Proveedor guardado",
+    "vendorSaveFailed": "No se pudo guardar el proveedor",
+    "showInactiveVendors": "Mostrar proveedores inactivos",
+    "vendorExpenses": "Gastos: {count}",
+    "vendorSpent": "Facturado {amount}",
+    "vendorDue": "Pendiente {amount}"
   },
   "inventory": {
     "tabSupplies": "Insumos",
@@ -4071,7 +4088,8 @@
       "delivery_job": "Trabajo de entrega",
       "expense_bill": "Factura de gasto",
       "payroll_employee": "Empleado de nómina",
-      "payroll_entry": "Movimiento de nómina"
+      "payroll_entry": "Movimiento de nómina",
+      "vendor": "Proveedor"
     },
     "verb": {
       "created": "Creada",

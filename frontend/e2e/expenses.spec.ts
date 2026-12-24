@@ -661,3 +661,52 @@ test('row-level replace, partial payment, and void workflows update detail, row 
   await expect(voidedRow).toBeVisible();
   await expect(voidedRow.locator('td').nth(6)).toContainText('Voided');
 });
+
+test('a vendor added from the expense form is linked, and the vendor list shows what is unpaid', async ({
+  page,
+}) => {
+  const headers = await ownerAuth(page);
+  await signIn(page, 'owner@flo.local');
+  await page.goto(`${BASE}/expenses`);
+  await expect(page.getByTestId('expenses-page')).toBeVisible({ timeout: 20000 });
+  const vendorName = `E2E Vendor ${STAMP}`;
+  const description = `E2E Vendor Expense ${STAMP}`;
+
+  await page.getByTestId('expense-add').click();
+  await page.getByTestId('expense-form-description').fill(description);
+  await page.getByTestId('expense-form-category').selectOption(categoryId);
+  await page.getByTestId('expense-form-amount').fill((EXPENSE_MINOR / 100).toFixed(2));
+  // A typed payee prefills the vendor added from the form.
+  await page.getByTestId('expense-form-payee').fill(vendorName);
+  await page.getByTestId('expense-form-add-vendor').click();
+  const vendorForm = page.getByTestId('vendor-form');
+  await expect(vendorForm.getByTestId('vendor-form-name')).toHaveValue(vendorName);
+  await vendorForm.getByTestId('vendor-form-phone').fill('0300 1234567');
+  await vendorForm.getByTestId('vendor-form-save').click();
+  await expect(vendorForm).toBeHidden();
+  await expect(page.getByTestId('expense-form-vendor').locator('option:checked')).toHaveText(
+    vendorName,
+  );
+  await expect(page.getByTestId('expense-form-payee')).toHaveCount(0);
+  await page.getByTestId('expense-form-submit').click();
+
+  await expect(page.getByTestId('expense-detail')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('expense-detail-payee')).toHaveText(vendorName);
+  const list = await page.request.get(`${BASE}/api/expenses?status=all&limit=100`, { headers });
+  const row = (await list.json()).expenses.find(
+    (candidate: { description: string }) => candidate.description === description,
+  );
+  expect(row.vendor_id).toMatch(/^ven_/);
+  expect(row.payee).toBe(vendorName);
+
+  await page.getByTestId('expense-workflow-close').click();
+  await page.getByTestId('expense-vendors-button').click();
+  const vendorRow = page
+    .getByTestId('expense-vendors')
+    .getByTestId('vendor-row')
+    .filter({ hasText: vendorName });
+  await expect(vendorRow).toContainText('0300 1234567');
+  await expect(vendorRow).toContainText('Expenses: 1');
+  await expect(vendorRow).toContainText(FULL_AMOUNT);
+  await expect(vendorRow).toContainText('Unpaid');
+});
