@@ -10,6 +10,7 @@
  *
  * Usage: npm run build && node scripts/dev/seed-desi-demo.cjs
  * SEED_ONLY=vendors adds the demo vendors and links existing expenses by payee, clearing nothing.
+ * SEED_ONLY=events adds the demo catering events (with their payments and costs), clearing nothing.
  * Keep a backup first: the clear step is destructive. Stop the dev server, then restart it after,
  * so it does not keep serving cached data. Try it on a copy with SEED_DB_PATH=/path/copy.db.
  */
@@ -141,6 +142,8 @@ const SHIFT_TABLES = [
   'payroll_entries',
   'payroll_employees',
   'vendors',
+  'events',
+  'event_payments',
   'customers',
   'payment_idempotency',
   'order_idempotency',
@@ -210,7 +213,11 @@ const CLEAR_TABLES = [
   'expense_attachment_files',
   'expense_payments',
   'expense_mutations',
+  'event_payments',
+  'event_staff',
+  'event_lines',
   'expenses',
+  'events',
   'vendors',
   'expense_categories',
   'payroll_entries',
@@ -1010,6 +1017,295 @@ async function seedVendors(sinceDay) {
   console.log(`  ${VENDORS.length} vendors, ${linked} expenses linked`);
 }
 
+/** Runs one API write and moves what it created to a past moment in Karachi time. */
+async function at(day, hour, write) {
+  const start = Date.now();
+  const result = await write();
+  backdate(start, karachi(day, hour, between(0, 50)));
+  return result;
+}
+
+/**
+ * Demo catering bookings around today: a barat and walima with advances, a mehndi still an
+ * inquiry, a corporate dinner half paid, a birthday paid in full with its costs, and a cancelled
+ * engagement. Past payments are card sales on their own days; today's installment is cash.
+ */
+async function seedEvents(today) {
+  const { events: existing } = await call('GET', '/events');
+  const titles = new Set(existing.map((event) => event.title));
+  const { employees } = await call('GET', '/payroll/employees');
+  const employee = (name) => employees.find((e) => e.name === name)?.id;
+  const { vendors } = await call('GET', '/vendors');
+  const vendor = (name) => vendors.find((v) => v.name === name)?.id ?? null;
+  const customers = (await call('GET', '/customers?limit=100')).data ?? [];
+  const customer = (name) => customers.find((c) => c.name === name)?.id ?? null;
+  const costCategory = await expenseCategory('Catering costs');
+  const staff = (...pairs) =>
+    pairs
+      .map(([name, role]) => ({ employee_id: employee(name), role }))
+      .filter((member) => member.employee_id);
+  const price = (amount) => Math.round(amount * MINOR);
+  const days = new Set();
+  let ref = 55100;
+  let created = 0;
+  // Today's writes run last: a backdated write moves anything created just before it.
+  const todayWrites = [];
+  const onDay = (day, hour, write) =>
+    day === today ? todayWrites.push(write) : at(day, hour, write);
+
+  const book = async (spec) => {
+    if (titles.has(spec.title)) return null;
+    created += 1;
+    const { event } = await at(spec.bookedOn, 12, () =>
+      call('POST', '/events', {
+        title: spec.title,
+        occasion: spec.occasion,
+        event_date: spec.date,
+        start_time: spec.time,
+        venue: spec.venue,
+        guest_count: spec.guests,
+        customer_id: spec.customer ? customer(spec.customer) : null,
+        contact_name: spec.contact[0],
+        contact_phone: spec.contact[1],
+        discount_minor: price(spec.discount ?? 0),
+        notes: spec.notes ?? null,
+        kitchen_notes: spec.kitchen ?? null,
+        lines: spec.lines.map(([kind, name, quantity, unit, amount]) => ({
+          kind,
+          name,
+          quantity,
+          unit,
+          unit_price_minor: price(amount),
+        })),
+        staff: spec.staff ?? [],
+      }),
+    );
+    return event;
+  };
+  const pay = async (event, day, amount, method = 'card', note = null) => {
+    days.add(day);
+    const body = {
+      amount_minor: price(amount),
+      method,
+      ...(method === 'card' ? { transaction_id: `IBFT-${(ref += 7)}` } : {}),
+      ...(note ? { note } : {}),
+    };
+    const write = () => call('POST', `/events/${event.id}/payments`, body, true);
+    if (day === today) return todayWrites.push(write);
+    const { event: paid } = await at(day, 15, write);
+    // Tender lines carry their own time and shift; move them with the sale.
+    const bill = db
+      .prepare('SELECT id, paid_at, payment_details FROM bills WHERE id = ?')
+      .get(paid.payments[paid.payments.length - 1].bill_id);
+    const shift = db
+      .prepare(
+        'SELECT id FROM cash_sessions WHERE opened_at <= ? AND (closed_at IS NULL OR closed_at >= ?) ORDER BY id DESC LIMIT 1',
+      )
+      .get(bill.paid_at, bill.paid_at);
+    const lines = JSON.parse(bill.payment_details || '[]').map((line) => ({
+      ...line,
+      timestamp: bill.paid_at,
+      cash_session_id: shift?.id ?? 0,
+    }));
+    db.prepare('UPDATE bills SET payment_details = ? WHERE id = ?').run(
+      JSON.stringify(lines),
+      bill.id,
+    );
+    return paid;
+  };
+  const cost = (event, day, description, amount, payee, paid) =>
+    onDay(day, 11, async () => {
+      const { expense } = await call(
+        'POST',
+        '/expenses',
+        {
+          category_id: costCategory,
+          description,
+          amount_minor: price(amount),
+          incurred_on: today,
+          vendor_id: vendor(payee),
+          ...(vendor(payee) ? {} : { payee }),
+          event_id: event.id,
+        },
+        true,
+      );
+      if (paid) {
+        await call(
+          'POST',
+          `/expenses/${expense.id}/payments`,
+          { amount_minor: price(amount), method: 'bank_transfer' },
+          true,
+        );
+      }
+    });
+
+  const barat = await book({
+    title: 'Ahmed & Sana Barat',
+    occasion: 'Barat',
+    bookedOn: addDays(today, -12),
+    date: addDays(today, 16),
+    time: '19:30',
+    venue: 'Royal Palm Marquee, Canal Bank Road, Lahore',
+    guests: 350,
+    customer: 'Ahmed Raza',
+    contact: ['Ahmed Raza', '03001234567'],
+    discount: 10000,
+    notes: "Bride's family arrives at 7pm. Separate seating for ladies.",
+    kitchen:
+      'Biryani in 8 degs. Karahi less spicy for the family table. Naan from the live tandoor after 8pm.',
+    lines: [
+      [
+        'package',
+        'Barat menu: chicken biryani, mutton karahi, seekh kebab, raita, naan',
+        350,
+        'head',
+        1850,
+      ],
+      ['item', 'Gajar ka halwa', 3, 'deg', 9000],
+      ['item', 'Kashmiri chai', 4, 'deg', 6500],
+      ['charge', 'Serving staff (12 waiters)', 1, null, 24000],
+      ['charge', 'Transport and live tandoor setup', 1, null, 15000],
+    ],
+    staff: staff(
+      ['Asif Mehmood', 'Head chef'],
+      ['Rashid Hussain', 'Live tandoor'],
+      ['Imran Shah', 'Head waiter'],
+      ['Kamran Akhtar', 'Service'],
+    ),
+  });
+  if (barat) {
+    await pay(barat, addDays(today, -12), 250000, 'card', 'Bayana');
+    await pay(barat, today, 100000, 'cash', 'Second installment');
+    await cost(
+      barat,
+      today,
+      'Extra mutton 60 kg for the karahi',
+      96000,
+      'Butt Poultry & Meat',
+      false,
+    );
+  }
+
+  await book({
+    title: 'Sana Mehndi',
+    occasion: 'Mehndi',
+    bookedOn: addDays(today, -2),
+    date: addDays(today, 14),
+    time: '20:00',
+    venue: 'Family lawn, DHA Phase 5, Lahore',
+    guests: 150,
+    customer: 'Fatima Khan',
+    contact: ['Fatima Khan', '03211234568'],
+    kitchen: 'Gol gappay counter near the stage.',
+    lines: [
+      ['package', 'Mehndi menu: chicken handi, chana chaat, dahi bhallay, naan', 150, 'head', 1200],
+      ['charge', 'Live BBQ counter', 1, null, 18000],
+    ],
+  });
+
+  const walima = await book({
+    title: 'Khan family Walima',
+    occasion: 'Walima',
+    bookedOn: addDays(today, -6),
+    date: addDays(today, 17),
+    time: '13:00',
+    venue: 'Royal Palm Marquee, Canal Bank Road, Lahore',
+    guests: 400,
+    contact: ['Imran Khan', '03215550123'],
+    lines: [
+      [
+        'package',
+        'Walima menu: mutton pulao, chicken qorma, shami kebab, kheer, naan',
+        400,
+        'head',
+        2100,
+      ],
+      ['item', 'Zarda', 2, 'deg', 8500],
+      ['charge', 'Serving staff (15 waiters)', 1, null, 30000],
+    ],
+    staff: staff(['Asif Mehmood', 'Head chef'], ['Bilal Ahmed', 'Second cook']),
+  });
+  if (walima) await pay(walima, addDays(today, -6), 300000, 'card', 'Bayana');
+
+  const dinner = await book({
+    title: 'Lahore Textiles annual dinner',
+    occasion: 'Corporate dinner',
+    bookedOn: addDays(today, -4),
+    date: addDays(today, 6),
+    time: '19:00',
+    venue: 'Lahore Textiles head office, Gulberg',
+    guests: 80,
+    contact: ['Saad Butt', '03334445566'],
+    lines: [
+      [
+        'package',
+        'BBQ dinner: chicken tikka, malai boti, seekh kebab, naan, salad',
+        80,
+        'head',
+        1650,
+      ],
+      ['charge', 'Delivery and setup', 1, null, 8000],
+    ],
+    staff: staff(['Rashid Hussain', 'BBQ'], ['Usman Ghani', 'Delivery']),
+  });
+  if (dinner) await pay(dinner, addDays(today, -3), 70000, 'card', 'Half in advance');
+
+  const birthday = await book({
+    title: "Hamza's 5th birthday",
+    occasion: 'Birthday',
+    bookedOn: addDays(today, -14),
+    date: addDays(today, -4),
+    time: '16:00',
+    venue: 'Hamza Ali residence, Johar Town, Lahore',
+    guests: 60,
+    customer: 'Hamza Ali',
+    contact: ['Hamza Ali', '03121234571'],
+    lines: [
+      ['package', 'Kids party: zinger burgers, fries, pizza slices, soft drinks', 60, 'head', 950],
+      ['item', 'Chocolate cake', 4, 'lb', 1800],
+      ['charge', 'Delivery', 1, null, 3000],
+    ],
+    staff: staff(['Bilal Ahmed', 'Fast food'], ['Usman Ghani', 'Delivery']),
+  });
+  if (birthday) {
+    await pay(birthday, addDays(today, -14), 20000, 'card', 'Advance');
+    const { event } = await call('GET', `/events/${birthday.id}`);
+    await pay(birthday, addDays(today, -4), event.balance_minor / MINOR, 'card', 'Final payment');
+    await cost(birthday, addDays(today, -5), 'Balloons and decoration', 4500, 'Imtiaz Store', true);
+    await call('POST', `/events/${birthday.id}/status`, { status: 'completed' });
+  }
+
+  const engagement = await book({
+    title: 'Malik family engagement',
+    occasion: 'Engagement',
+    bookedOn: addDays(today, -9),
+    date: addDays(today, 10),
+    time: '18:00',
+    venue: 'Pearl Continental, Lahore',
+    guests: 120,
+    contact: ['Tariq Malik', '03008889900'],
+    lines: [
+      [
+        'package',
+        'Engagement hi-tea: samosa, chicken sandwiches, pastries, chai',
+        120,
+        'head',
+        1400,
+      ],
+    ],
+  });
+  if (engagement) {
+    await call('POST', `/events/${engagement.id}/status`, {
+      status: 'cancelled',
+      reason: 'The family moved the function to the hotel kitchen',
+    });
+  }
+
+  for (const write of todayWrites) await write();
+  for (const day of days) if (day !== today) renumberDay(day);
+  console.log(`  ${created} events added`);
+}
+
 async function payroll(action, employee, body, day, hour = 18) {
   const start = Date.now();
   const data =
@@ -1047,6 +1343,18 @@ async function main() {
     { expiresIn: '6h' },
   );
   await new Promise((resolve) => setTimeout(resolve, 1100));
+
+  if (process.env.SEED_ONLY === 'events') {
+    await startServer();
+    try {
+      console.log('Seeding catering events...');
+      await seedEvents(localDate(Date.now()));
+    } finally {
+      await stopServer?.();
+      dbModule.closeDatabase();
+    }
+    return;
+  }
 
   if (process.env.SEED_ONLY === 'vendors') {
     await startServer();
@@ -1352,6 +1660,8 @@ async function main() {
     }
     console.log('Seeding vendors...');
     await seedVendors(addDays(firstDay, -20));
+    console.log('Seeding catering events...');
+    await seedEvents(today);
     db.prepare(
       "INSERT INTO settings (key, value, updated_at) VALUES ('sequence_repair_pending', '1', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
     ).run(sqlUtc(Date.now()));
