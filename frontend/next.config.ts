@@ -22,6 +22,13 @@ function readRootAppVersion(): string {
 
 const appVersion = process.env.NEXT_PUBLIC_APP_VERSION?.trim() || readRootAppVersion();
 
+// `next dev` only: forward /api to a running backend so the hot-reloading UI can reach it.
+const isDevServer = !isDesktop && process.env.NODE_ENV === 'development';
+const devApiOrigin = (process.env.FLO_DEV_API_ORIGIN?.trim() || 'http://localhost:3001').replace(
+  /\/+$/,
+  '',
+);
+
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: appVersion,
@@ -44,6 +51,14 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: isDesktop,
   },
+
+  ...(isDevServer
+    ? {
+        async rewrites() {
+          return [{ source: '/api/:path*', destination: `${devApiOrigin}/api/:path*` }];
+        },
+      }
+    : {}),
 
   // Silence the "multiple lockfiles / inferred workspace root" warning.
   // Allow imports from /main (countries derivation shared with backend) via alias;
