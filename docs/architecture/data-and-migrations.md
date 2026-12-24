@@ -259,6 +259,12 @@ component product, optional variant and `price_delta`), and adds `parent_order_i
 parent. A product used as a deal option cannot be permanently deleted (removal blocker
 `deal_item`); archiving it leaves the option shown as unavailable.
 
+## Payroll tables
+
+The `add_payroll` migration (version 155) adds `payroll_employees` and `payroll_entries`. A payout
+entry links to the expense it created through `expense_id`; entries are voided, never deleted.
+Both tables are part of backups and JSON exports.
+
 ## Archived and anonymized records
 
 | Record                                               | Archived when                      |

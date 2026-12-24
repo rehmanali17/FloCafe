@@ -400,6 +400,7 @@ export function migrationsFrom150(getDb: () => Database.Database): Entry[] {
     ...migration150To152(getDb),
     { version: 153, name: 'add_expense_attachments', up: () => expenseAttachments(getDb()) },
     { version: 154, name: 'add_deals', up: () => deals(getDb()) },
+    { version: 155, name: 'add_payroll', up: () => payroll(getDb()) },
   ];
 }
 
@@ -448,5 +449,53 @@ export function deals(db: Database.Database): void {
     );
     CREATE INDEX IF NOT EXISTS idx_deal_slot_options_slot ON deal_slot_options(slot_id, sort_order);
     CREATE INDEX IF NOT EXISTS idx_deal_slot_options_product ON deal_slot_options(product_id);
+  `);
+}
+
+/**
+ * Migration 155: payroll. Employees are people on the payroll (not POS logins, though one may be
+ * linked); entries record what they earned (salary, wages, bonus, deduction) and what they were
+ * paid (advance, payment). Money paid out is also an expense, linked through `expense_id`.
+ */
+export function payroll(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS payroll_employees (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT,
+      job_title TEXT,
+      pay_type TEXT NOT NULL CHECK (pay_type IN ('monthly', 'daily')),
+      rate_minor INTEGER NOT NULL CHECK (rate_minor >= 0),
+      currency_code TEXT NOT NULL CHECK (length(currency_code) = 3),
+      start_date TEXT,
+      user_id TEXT REFERENCES users(id),
+      notes TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS payroll_entries (
+      id TEXT PRIMARY KEY,
+      employee_id TEXT NOT NULL REFERENCES payroll_employees(id),
+      period TEXT NOT NULL CHECK (period GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]'),
+      kind TEXT NOT NULL
+        CHECK (kind IN ('salary', 'wages', 'bonus', 'deduction', 'advance', 'payment')),
+      amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+      days REAL,
+      rate_minor INTEGER,
+      note TEXT,
+      method TEXT CHECK (method IS NULL OR method IN ('cash', 'card', 'bank_transfer', 'other')),
+      expense_id TEXT REFERENCES expenses(id),
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      voided_at TEXT,
+      voided_by TEXT REFERENCES users(id),
+      void_reason TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_payroll_entries_employee
+      ON payroll_entries(employee_id, period, created_at);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_payroll_entries_one_salary
+      ON payroll_entries(employee_id, period) WHERE kind = 'salary' AND voided_at IS NULL;
   `);
 }

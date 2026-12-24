@@ -913,6 +913,14 @@ const PAGES: readonly PageSpec[] = [
     permission: 'expenses.view',
   },
   {
+    route: '/payroll',
+    nav: 'payroll',
+    title: 'Payroll',
+    when: 'What your staff earned and what they have been paid.',
+    what: 'Add employees, record salaries, days worked, bonuses and advances, and print payslips. Payouts are added to expenses.',
+    permission: 'expenses.view',
+  },
+  {
     route: '/tables',
     nav: 'tables',
     title: 'Tables and floors',
@@ -974,24 +982,10 @@ export const TOUR_EXEMPTIONS: readonly TourExemption[] = [
 
 export const FULL_TOUR_ID = 'full';
 
-const FULL_ORDER = [
-  'pos',
-  'orders',
-  'channel-orders',
-  'products',
-  'addon-groups',
-  'tables',
-  'customers',
-  'inventory',
-  'expenses',
-  'dashboard',
-  'staff',
-  'kds',
-  'whatsapp',
-  'audit',
-  'support',
-  'settings',
-];
+const FULL_ORDER =
+  'pos orders channel-orders products addon-groups tables customers inventory expenses payroll dashboard staff kds whatsapp audit support settings'.split(
+    ' ',
+  );
 
 function fullTour(): Tour {
   const byId = new Map(PAGE_TOURS.map((tour) => [tour.id, tour]));

@@ -202,6 +202,10 @@ export const AUDIT_ACTIONS = {
   'expense.payment_reversed': action('expenses', 'critical'),
   'expense_bill.created': action('expenses', 'notable'),
   'expense_bill.deleted': action('expenses', 'critical'),
+  'payroll_employee.created': action('expenses', 'notable'),
+  'payroll_employee.updated': action('expenses', 'notable'),
+  'payroll_entry.created': action('expenses', 'notable'),
+  'payroll_entry.voided': action('expenses', 'critical'),
 
   // Settings, printing, tax
   'settings.updated': action('settings', 'notable'),

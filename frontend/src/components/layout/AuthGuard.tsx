@@ -92,6 +92,7 @@ export const PAGE_PERMISSIONS = [
   ['/addon-groups', 'catalog.manage'],
   ['/inventory', 'inventory.view'],
   ['/expenses', 'expenses.view'],
+  ['/payroll', 'expenses.view'],
   ['/tables', 'tables.view'],
   ['/customers', 'customers.view'],
   ['/whatsapp', 'whatsapp.use'],

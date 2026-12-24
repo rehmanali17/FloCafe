@@ -586,6 +586,34 @@ method, and cash is always corrected by that reversal: `POST /api/cash-closures/
 refuses a drawer movement that backs an expense payment or reversal, so the original Pay Out is
 never voided out from under the ledger.
 
+### Payroll
+
+Router: `main/routes/payroll.ts`. Full path: `/api/payroll`. Payroll is part of the expense area and
+uses its permissions: reads need `expenses.view`; changes need `expenses.manage` and
+`expenses.view`; advances and payments also need `expenses.pay` (plus `cash.movements.manage` for
+cash), and voiding one needs `expenses.reverse`. Amounts are integer minor units in the store
+currency; a period is a month (`YYYY-MM`).
+
+An employee (`payroll_employees`) is paid a `monthly` salary or a `daily` wage (`rate_minor`) and may
+be linked to a POS user. Entries (`payroll_entries`) are `salary` (one live entry per month),
+`wages` (`days` in half days times the daily rate), `bonus`, `deduction`, `advance` and `payment`.
+Earned is salary plus wages plus bonuses minus deductions; paid is advances plus payments; the
+balance is what is still owed, per month and running across months. An advance or payment creates
+a paid expense in the `Payroll` expense category in the same transaction (cash needs an open shift
+and writes a drawer pay-out); voiding it reverses that payment and voids the expense.
+
+| Method  | Path                                   | Response                                                                                         |
+| ------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET`   | `/summary?period&include_inactive`     | `{ period, current_period, rows }`; each row has the employee, month and running totals.        |
+| `GET`   | `/employees?include_inactive`          | `{ employees }`.                                                                                 |
+| `POST`  | `/employees`                           | `201 { employee }`; body: `name`, `pay_type`, `rate_minor`, optional `phone`, `job_title`, `start_date`, `user_id`, `notes`. |
+| `PATCH` | `/employees/:id`                       | `{ employee }`; the same fields plus `is_active`. A rate change applies to later entries only.  |
+| `GET`   | `/employees/:id/entries?period`        | `{ employee, entries }`, plus month and running totals when `period` is given.                  |
+| `POST`  | `/employees/:id/entries`               | `201 { entry, expense_id }`; body: `kind`, `period`, `amount_minor` or `days`, `note`, and `method` for payouts. |
+| `POST`  | `/employees/:id/entries/:entryId/void` | `{ entry }`; body: `reason`.                                                                     |
+| `POST`  | `/run`                                 | `201 { entries }`; adds the month's salary for every active monthly employee without one.       |
+| `GET`   | `/employees/:id/payslip?period`        | `{ business_name, employee, month, entries, totals }` for the printable payslip.                 |
+
 ### Payment methods
 
 Router: `main/routes/payment-methods.ts`. Full path: `/api/payment-methods`.
