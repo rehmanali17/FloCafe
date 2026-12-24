@@ -566,7 +566,31 @@
     "permissionDenied": "Huna ruhusa ya kutazama gharama.",
     "description": "Maelezo",
     "paymentRecorded": "Malipo yamerekodiwa.",
-    "reversalRecorded": "Malipo yametenguliwa."
+    "reversalRecorded": "Malipo yametenguliwa.",
+    "bills": "Risiti",
+    "billMissing": "Hakuna risiti",
+    "attachBill": "Ambatisha risiti",
+    "attachingBill": "Inaambatisha…",
+    "billsEmpty": "Bado hakuna risiti iliyoambatishwa.",
+    "billsHint": "Picha au PDF, kila moja hadi MB 5, zisizozidi {max} kwa kila gharama.",
+    "billRemove": "Ondoa risiti",
+    "billRemoveConfirm": "Uondoe risiti hii? Uondoaji utabaki kwenye kumbukumbu ya ukaguzi.",
+    "billRemoveFailed": "Imeshindwa kuondoa risiti.",
+    "billDownload": "Pakua",
+    "billView": "Tazama risiti",
+    "billsLoadFailed": "Imeshindwa kupakia risiti.",
+    "billUploadFailed": "Imeshindwa kuambatisha risiti.",
+    "billTooLarge": "Faili hili ni kubwa kuliko MB 5.",
+    "billUnsupported": "Tumia faili la JPG, PNG, WebP au PDF.",
+    "billLimitReached": "Gharama moja inaweza kuwa na risiti zisizozidi {max}.",
+    "billsReadOnly": "Risiti za gharama iliyobatilishwa au kubadilishwa haziwezi kubadilishwa.",
+    "billFilterAny": "Zote",
+    "billFilterWith": "Zenye risiti",
+    "billFilterWithout": "Risiti haipo",
+    "shiftBillsTitle": "Gharama za pesa taslimu za zamu hii",
+    "shiftBillsEmpty": "Hakuna gharama ya pesa taslimu iliyolipwa kutoka droo hii.",
+    "shiftBillsMissing": "Bila risiti: {count}",
+    "shiftBillReversal": "Imerejeshwa"
   },
   "inventory": {
     "tabSupplies": "Malighafi",
@@ -4055,7 +4079,8 @@
       "connect": "Ripoti za moja kwa moja za FloConnect",
       "ai_mcp": "Seva ya MCP ya ndani",
       "partner": "Mshirika wa uwasilishaji",
-      "delivery_job": "Kazi ya uwasilishaji"
+      "delivery_job": "Kazi ya uwasilishaji",
+      "expense_bill": "Risiti ya gharama"
     },
     "verb": {
       "created": "Imeundwa",

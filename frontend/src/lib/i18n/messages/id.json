@@ -566,7 +566,31 @@
     "permissionDenied": "Anda tidak memiliki izin untuk melihat pengeluaran.",
     "description": "Deskripsi",
     "paymentRecorded": "Pembayaran dicatat.",
-    "reversalRecorded": "Pembayaran dibalikkan."
+    "reversalRecorded": "Pembayaran dibalikkan.",
+    "bills": "Nota",
+    "billMissing": "Tanpa nota",
+    "attachBill": "Lampirkan nota",
+    "attachingBill": "Melampirkan…",
+    "billsEmpty": "Belum ada nota terlampir.",
+    "billsHint": "Foto atau PDF, masing-masing hingga 5 MB, paling banyak {max} per pengeluaran.",
+    "billRemove": "Hapus nota",
+    "billRemoveConfirm": "Hapus nota ini? Penghapusan tetap tercatat di log audit.",
+    "billRemoveFailed": "Nota tidak dapat dihapus.",
+    "billDownload": "Unduh",
+    "billView": "Lihat nota",
+    "billsLoadFailed": "Nota tidak dapat dimuat.",
+    "billUploadFailed": "Nota tidak dapat dilampirkan.",
+    "billTooLarge": "File ini lebih besar dari 5 MB.",
+    "billUnsupported": "Gunakan file JPG, PNG, WebP, atau PDF.",
+    "billLimitReached": "Satu pengeluaran paling banyak memiliki {max} nota.",
+    "billsReadOnly": "Nota pada pengeluaran yang dibatalkan atau diganti tidak dapat diubah.",
+    "billFilterAny": "Semua",
+    "billFilterWith": "Dengan nota",
+    "billFilterWithout": "Nota belum ada",
+    "shiftBillsTitle": "Pengeluaran tunai shift ini",
+    "shiftBillsEmpty": "Tidak ada pengeluaran tunai yang dibayar dari laci ini.",
+    "shiftBillsMissing": "Tanpa nota: {count}",
+    "shiftBillReversal": "Dibalik"
   },
   "inventory": {
     "tabSupplies": "Persediaan",
@@ -4055,7 +4079,8 @@
       "connect": "Laporan langsung FloConnect",
       "ai_mcp": "Server MCP lokal",
       "partner": "Mitra pengiriman",
-      "delivery_job": "Tugas pengiriman"
+      "delivery_job": "Tugas pengiriman",
+      "expense_bill": "Nota pengeluaran"
     },
     "verb": {
       "created": "Dibuat",

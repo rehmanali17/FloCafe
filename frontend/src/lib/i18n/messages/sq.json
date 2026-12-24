@@ -566,7 +566,31 @@
     "permissionDenied": "Nuk keni leje të shihni shpenzimet.",
     "description": "Përshkrimi",
     "paymentRecorded": "Pagesa u regjistrua.",
-    "reversalRecorded": "Pagesa u kthye."
+    "reversalRecorded": "Pagesa u kthye.",
+    "bills": "Faturat",
+    "billMissing": "Pa faturë",
+    "attachBill": "Bashkëngjit faturë",
+    "attachingBill": "Po bashkëngjitet…",
+    "billsEmpty": "Ende nuk ka faturë të bashkëngjitur.",
+    "billsHint": "Foto ose PDF, deri në 5 MB secila, jo më shumë se {max} për shpenzim.",
+    "billRemove": "Hiq faturën",
+    "billRemoveConfirm": "Ta heqësh këtë faturë? Heqja mbetet në regjistrin e auditimit.",
+    "billRemoveFailed": "Fatura nuk u hoq dot.",
+    "billDownload": "Shkarko",
+    "billView": "Shiko faturën",
+    "billsLoadFailed": "Faturat nuk u ngarkuan dot.",
+    "billUploadFailed": "Fatura nuk u bashkëngjit dot.",
+    "billTooLarge": "Ky skedar është më i madh se 5 MB.",
+    "billUnsupported": "Përdor një skedar JPG, PNG, WebP ose PDF.",
+    "billLimitReached": "Një shpenzim mund të ketë jo më shumë se {max} fatura.",
+    "billsReadOnly": "Faturat e një shpenzimi të anuluar ose të zëvendësuar nuk mund të ndryshohen.",
+    "billFilterAny": "Të gjitha",
+    "billFilterWith": "Me faturë",
+    "billFilterWithout": "Mungon fatura",
+    "shiftBillsTitle": "Shpenzimet në para në dorë të këtij turni",
+    "shiftBillsEmpty": "Nga ky sirtar nuk u pagua asnjë shpenzim në para në dorë.",
+    "shiftBillsMissing": "Pa faturë: {count}",
+    "shiftBillReversal": "Kthyer"
   },
   "inventory": {
     "tabSupplies": "Materialet",
@@ -4055,7 +4079,8 @@
       "connect": "Raportet live të FloConnect",
       "ai_mcp": "Serveri lokal MCP",
       "partner": "Partner dërgese",
-      "delivery_job": "Detyrë dërgese"
+      "delivery_job": "Detyrë dërgese",
+      "expense_bill": "Faturë shpenzimi"
     },
     "verb": {
       "created": "Krijuar",

@@ -566,7 +566,31 @@
     "permissionDenied": "ఖర్చులను చూడటానికి మీకు అనుమతి లేదు.",
     "description": "వివరణ",
     "paymentRecorded": "చెల్లింపు నమోదు చేయబడింది.",
-    "reversalRecorded": "చెల్లింపు రివర్స్ చేయబడింది."
+    "reversalRecorded": "చెల్లింపు రివర్స్ చేయబడింది.",
+    "bills": "బిల్లులు",
+    "billMissing": "బిల్లు లేదు",
+    "attachBill": "బిల్లు జోడించండి",
+    "attachingBill": "జోడిస్తోంది…",
+    "billsEmpty": "ఇంకా బిల్లు ఏదీ జోడించలేదు.",
+    "billsHint": "ఫోటో లేదా PDF, ఒక్కొక్కటి 5 MB వరకు, ఒక్కో ఖర్చుకు గరిష్ఠంగా {max}.",
+    "billRemove": "బిల్లు తీసివేయండి",
+    "billRemoveConfirm": "ఈ బిల్లు తీసివేయాలా? తీసివేసిన రికార్డు ఆడిట్ లాగ్ లో ఉంటుంది.",
+    "billRemoveFailed": "బిల్లు తీసివేయడం సాధ్యం కాలేదు.",
+    "billDownload": "డౌన్లోడ్ చేయండి",
+    "billView": "బిల్లు చూడండి",
+    "billsLoadFailed": "బిల్లులు లోడ్ చేయడం సాధ్యం కాలేదు.",
+    "billUploadFailed": "బిల్లు జోడించడం సాధ్యం కాలేదు.",
+    "billTooLarge": "ఈ ఫైల్ 5 MB కంటే పెద్దది.",
+    "billUnsupported": "JPG, PNG, WebP లేదా PDF ఫైల్ ఉపయోగించండి.",
+    "billLimitReached": "ఒక ఖర్చుకు గరిష్ఠంగా {max} బిల్లులు ఉండవచ్చు.",
+    "billsReadOnly": "రద్దు చేసిన లేదా భర్తీ చేసిన ఖర్చు బిల్లులను మార్చలేరు.",
+    "billFilterAny": "అన్నీ",
+    "billFilterWith": "బిల్లుతో",
+    "billFilterWithout": "బిల్లు లేనివి",
+    "shiftBillsTitle": "ఈ షిఫ్ట్ నగదు ఖర్చులు",
+    "shiftBillsEmpty": "ఈ డ్రాయర్ నుండి నగదు ఖర్చు ఏదీ చెల్లించలేదు.",
+    "shiftBillsMissing": "బిల్లు లేకుండా: {count}",
+    "shiftBillReversal": "తిప్పికొట్టబడింది"
   },
   "inventory": {
     "tabSupplies": "సరఫరాలు",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect ప్రత్యక్ష నివేదికలు",
       "ai_mcp": "స్థానిక MCP సర్వర్",
       "partner": "డెలివరీ భాగస్వామి",
-      "delivery_job": "డెలివరీ పని"
+      "delivery_job": "డెలివరీ పని",
+      "expense_bill": "ఖర్చు బిల్లు"
     },
     "verb": {
       "created": "సృష్టించబడింది",

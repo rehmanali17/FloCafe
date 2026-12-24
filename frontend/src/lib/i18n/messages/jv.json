@@ -566,7 +566,31 @@
     "permissionDenied": "Panjenengan ora duwe idin kanggo ndeleng pangeluaran.",
     "description": "Katrangan",
     "paymentRecorded": "Pambayaran dicathet.",
-    "reversalRecorded": "Pambayaran diwalikake."
+    "reversalRecorded": "Pambayaran diwalikake.",
+    "bills": "Nota",
+    "billMissing": "Ora ana nota",
+    "attachBill": "Lampirake nota",
+    "attachingBill": "Lagi nglampirake…",
+    "billsEmpty": "Durung ana nota sing dilampirake.",
+    "billsHint": "Foto utawa PDF, saben siji nganti 5 MB, paling akeh {max} saben pengeluaran.",
+    "billRemove": "Busak nota",
+    "billRemoveConfirm": "Busak nota iki? Pambusakan tetep kacathet ing log audit.",
+    "billRemoveFailed": "Nota ora bisa dibusak.",
+    "billDownload": "Undhuh",
+    "billView": "Deleng nota",
+    "billsLoadFailed": "Nota ora bisa dimuat.",
+    "billUploadFailed": "Nota ora bisa dilampirake.",
+    "billTooLarge": "Berkas iki luwih gedhe saka 5 MB.",
+    "billUnsupported": "Gunakake berkas JPG, PNG, WebP, utawa PDF.",
+    "billLimitReached": "Siji pengeluaran paling akeh duwe {max} nota.",
+    "billsReadOnly": "Nota ing pengeluaran sing dibatalake utawa diganti ora bisa diowahi.",
+    "billFilterAny": "Kabeh",
+    "billFilterWith": "Nganggo nota",
+    "billFilterWithout": "Nota durung ana",
+    "shiftBillsTitle": "Pengeluaran awis shift iki",
+    "shiftBillsEmpty": "Ora ana pengeluaran awis sing dibayar saka laci iki.",
+    "shiftBillsMissing": "Tanpa nota: {count}",
+    "shiftBillReversal": "Dibalik"
   },
   "inventory": {
     "tabSupplies": "Pasokan",
@@ -4055,7 +4079,8 @@
       "connect": "Laporan langsung FloConnect",
       "ai_mcp": "Server MCP lokal",
       "partner": "Mitra pangiriman",
-      "delivery_job": "Tugas pangiriman"
+      "delivery_job": "Tugas pangiriman",
+      "expense_bill": "Nota pengeluaran"
     },
     "verb": {
       "created": "Digawe",

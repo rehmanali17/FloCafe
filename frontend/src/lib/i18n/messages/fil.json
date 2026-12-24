@@ -566,7 +566,31 @@
     "permissionDenied": "Wala kang pahintulot na tingnan ang mga gastos.",
     "description": "Paglalarawan",
     "paymentRecorded": "Naitala ang bayad.",
-    "reversalRecorded": "Naibalik ang bayad."
+    "reversalRecorded": "Naibalik ang bayad.",
+    "bills": "Mga resibo",
+    "billMissing": "Walang resibo",
+    "attachBill": "Ilakip ang resibo",
+    "attachingBill": "Inilalakip…",
+    "billsEmpty": "Wala pang nakalakip na resibo.",
+    "billsHint": "Larawan o PDF, hanggang 5 MB bawat isa, hanggang {max} bawat gastos.",
+    "billRemove": "Alisin ang resibo",
+    "billRemoveConfirm": "Alisin ang resibong ito? Mananatili sa audit log ang pag-alis.",
+    "billRemoveFailed": "Hindi maalis ang resibo.",
+    "billDownload": "I-download",
+    "billView": "Tingnan ang resibo",
+    "billsLoadFailed": "Hindi ma-load ang mga resibo.",
+    "billUploadFailed": "Hindi mailakip ang resibo.",
+    "billTooLarge": "Mas malaki sa 5 MB ang file na ito.",
+    "billUnsupported": "Gumamit ng JPG, PNG, WebP o PDF na file.",
+    "billLimitReached": "Hanggang {max} resibo lang ang puwede sa isang gastos.",
+    "billsReadOnly": "Hindi mababago ang mga resibo ng gastos na na-void o napalitan.",
+    "billFilterAny": "Lahat",
+    "billFilterWith": "May resibo",
+    "billFilterWithout": "Kulang ang resibo",
+    "shiftBillsTitle": "Mga cash na gastos ngayong shift",
+    "shiftBillsEmpty": "Walang cash na gastos na binayaran mula sa drawer na ito.",
+    "shiftBillsMissing": "Walang resibo: {count}",
+    "shiftBillReversal": "Binaliktad"
   },
   "inventory": {
     "tabSupplies": "Mga Supply",
@@ -4055,7 +4079,8 @@
       "connect": "Mga live na ulat ng FloConnect",
       "ai_mcp": "Lokal na MCP server",
       "partner": "Kasosyo sa paghahatid",
-      "delivery_job": "Trabaho sa paghahatid"
+      "delivery_job": "Trabaho sa paghahatid",
+      "expense_bill": "Resibo ng gastos"
     },
     "verb": {
       "created": "Nagawa",

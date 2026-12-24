@@ -20,6 +20,7 @@ import {
 import { resolveRegionalSnapshot } from '../countries';
 import { getOpenSession, type CashSessionRow } from './shift-session-gate';
 import { MAX_MOVEMENT_REASON_LENGTH, insertCashDrawerMovement } from './cash-drawer-movements';
+import { decodeCursor, encodeCursor } from '../lib/cursor';
 
 type ExpenseDb = ReturnType<typeof getDatabase>;
 
@@ -141,6 +142,8 @@ export interface ExpenseListFilters {
   categoryId?: string | null;
   status?: ExpenseStatusFilter;
   currencyCode?: string | null;
+  /** `with` or `without` a live bill attached. */
+  bills?: 'with' | 'without' | null;
   limit?: unknown;
   cursor?: string | null;
 }
@@ -318,20 +321,9 @@ function requireSafeTotal(value: bigint | number, label: string): number {
   return Number(total);
 }
 
-// ── Cursors ──────────────────────────────────────────────────────────────────
-
-function encodeCursor(parts: string[]): string {
-  return Buffer.from(parts.join('|'), 'utf8').toString('base64url');
-}
-
-function decodeCursor(cursor: string, expectedParts: number): string[] {
-  const decoded = Buffer.from(String(cursor), 'base64url').toString('utf8');
-  const parts = decoded.split('|');
-  if (parts.length !== expectedParts || parts.some((part) => part.length === 0)) {
-    throw badRequest('cursor is invalid');
-  }
-  return parts;
-}
+const invalidCursor = () => badRequest('cursor is invalid');
+const HAS_LIVE_BILL_SQL =
+  'EXISTS (SELECT 1 FROM expense_attachments a WHERE a.expense_id = e.id AND a.removed_at IS NULL)';
 
 // ── Categories ───────────────────────────────────────────────────────────────
 
@@ -592,6 +584,8 @@ function buildExpenseFilterSql(filters: ExpenseListFilters): ExpenseFilterSql {
       'e.voided_at IS NOT NULL AND EXISTS (SELECT 1 FROM expenses r WHERE r.replaces_expense_id = e.id)',
     );
   }
+  if (filters.bills === 'with') conditions.push(HAS_LIVE_BILL_SQL);
+  if (filters.bills === 'without') conditions.push(`NOT ${HAS_LIVE_BILL_SQL}`);
   return {
     whereSql: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '',
     params,
@@ -616,7 +610,7 @@ export function listExpenses(
 ): { expenses: ExpenseRecord[]; nextCursor: string | null; limit: number } {
   const { whereSql, params } = buildExpenseFilterSql(filters);
   const limit = normalizeExpenseLimit(filters.limit);
-  const cursor = filters.cursor ? decodeCursor(String(filters.cursor), 2) : null;
+  const cursor = filters.cursor ? decodeCursor(String(filters.cursor), 2, invalidCursor) : null;
   if (cursor && !isValidBusinessDate(cursor[0])) throw badRequest('cursor is invalid');
   const cursorSql = cursor ? `${whereSql ? 'AND' : 'WHERE'} (e.incurred_on, e.id) < (?, ?)` : '';
   const rows = runAggregateQuery(
@@ -664,7 +658,7 @@ export function listExpensePayments(
   options: { limit?: unknown; cursor?: string | null } = {},
 ): { payments: ExpensePaymentRecord[]; nextCursor: string | null } {
   const limit = normalizeExpenseLimit(options.limit);
-  const cursor = options.cursor ? decodeCursor(String(options.cursor), 2) : null;
+  const cursor = options.cursor ? decodeCursor(String(options.cursor), 2, invalidCursor) : null;
   if (cursor && !DB_TIMESTAMP_PATTERN.test(cursor[0])) throw badRequest('cursor is invalid');
   const rows = db
     .prepare(`

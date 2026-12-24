@@ -566,7 +566,31 @@
     "permissionDenied": "Sie haben keine Berechtigung, Ausgaben zu sehen.",
     "description": "Beschreibung",
     "paymentRecorded": "Zahlung erfasst.",
-    "reversalRecorded": "Zahlung rückgebucht."
+    "reversalRecorded": "Zahlung rückgebucht.",
+    "bills": "Belege",
+    "billMissing": "Kein Beleg",
+    "attachBill": "Beleg anhängen",
+    "attachingBill": "Wird angehängt…",
+    "billsEmpty": "Noch kein Beleg angehängt.",
+    "billsHint": "Foto oder PDF, je bis 5 MB, höchstens {max} pro Ausgabe.",
+    "billRemove": "Beleg entfernen",
+    "billRemoveConfirm": "Diesen Beleg entfernen? Die Entfernung bleibt im Prüfprotokoll.",
+    "billRemoveFailed": "Der Beleg konnte nicht entfernt werden.",
+    "billDownload": "Herunterladen",
+    "billView": "Beleg ansehen",
+    "billsLoadFailed": "Die Belege konnten nicht geladen werden.",
+    "billUploadFailed": "Der Beleg konnte nicht angehängt werden.",
+    "billTooLarge": "Diese Datei ist größer als 5 MB.",
+    "billUnsupported": "Verwende eine JPG-, PNG-, WebP- oder PDF-Datei.",
+    "billLimitReached": "Eine Ausgabe kann höchstens {max} Belege haben.",
+    "billsReadOnly": "Belege einer stornierten oder ersetzten Ausgabe können nicht geändert werden.",
+    "billFilterAny": "Alle",
+    "billFilterWith": "Mit Beleg",
+    "billFilterWithout": "Beleg fehlt",
+    "shiftBillsTitle": "Barausgaben dieser Schicht",
+    "shiftBillsEmpty": "Aus dieser Kasse wurden keine Barausgaben bezahlt.",
+    "shiftBillsMissing": "Ohne Beleg: {count}",
+    "shiftBillReversal": "Storniert"
   },
   "inventory": {
     "tabSupplies": "Vorräte",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect-Liveberichte",
       "ai_mcp": "Lokaler MCP-Server",
       "partner": "Lieferpartner",
-      "delivery_job": "Lieferauftrag"
+      "delivery_job": "Lieferauftrag",
+      "expense_bill": "Ausgabenbeleg"
     },
     "verb": {
       "created": "Erstellt",

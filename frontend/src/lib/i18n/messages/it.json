@@ -566,7 +566,31 @@
     "permissionDenied": "Non hai il permesso di vedere le spese.",
     "description": "Descrizione",
     "paymentRecorded": "Pagamento registrato.",
-    "reversalRecorded": "Pagamento stornato."
+    "reversalRecorded": "Pagamento stornato.",
+    "bills": "Ricevute",
+    "billMissing": "Nessuna ricevuta",
+    "attachBill": "Allega ricevuta",
+    "attachingBill": "Caricamento…",
+    "billsEmpty": "Nessuna ricevuta allegata.",
+    "billsHint": "Foto o PDF, fino a 5 MB ciascuno, al massimo {max} per spesa.",
+    "billRemove": "Rimuovi ricevuta",
+    "billRemoveConfirm": "Rimuovere questa ricevuta? La rimozione resta nel registro di controllo.",
+    "billRemoveFailed": "Impossibile rimuovere la ricevuta.",
+    "billDownload": "Scarica",
+    "billView": "Visualizza ricevuta",
+    "billsLoadFailed": "Impossibile caricare le ricevute.",
+    "billUploadFailed": "Impossibile allegare la ricevuta.",
+    "billTooLarge": "Questo file supera i 5 MB.",
+    "billUnsupported": "Usa un file JPG, PNG, WebP o PDF.",
+    "billLimitReached": "Una spesa può avere al massimo {max} ricevute.",
+    "billsReadOnly": "Le ricevute di una spesa annullata o sostituita non possono essere modificate.",
+    "billFilterAny": "Tutte",
+    "billFilterWith": "Con ricevuta",
+    "billFilterWithout": "Ricevuta mancante",
+    "shiftBillsTitle": "Spese in contanti di questo turno",
+    "shiftBillsEmpty": "Nessuna spesa in contanti è stata pagata da questo cassetto.",
+    "shiftBillsMissing": "Senza ricevuta: {count}",
+    "shiftBillReversal": "Stornato"
   },
   "inventory": {
     "tabSupplies": "Scorte",
@@ -4055,7 +4079,8 @@
       "connect": "Report in tempo reale FloConnect",
       "ai_mcp": "Server MCP locale",
       "partner": "Partner di consegna",
-      "delivery_job": "Consegna"
+      "delivery_job": "Consegna",
+      "expense_bill": "Ricevuta di spesa"
     },
     "verb": {
       "created": "Creato",

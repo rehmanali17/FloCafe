@@ -566,7 +566,31 @@
     "permissionDenied": "경비를 볼 권한이 없습니다.",
     "description": "설명",
     "paymentRecorded": "결제를 기록했습니다.",
-    "reversalRecorded": "결제를 되돌렸습니다."
+    "reversalRecorded": "결제를 되돌렸습니다.",
+    "bills": "영수증",
+    "billMissing": "영수증 없음",
+    "attachBill": "영수증 첨부",
+    "attachingBill": "첨부 중…",
+    "billsEmpty": "아직 첨부된 영수증이 없습니다.",
+    "billsHint": "사진 또는 PDF, 파일당 최대 5 MB, 지출당 최대 {max}개.",
+    "billRemove": "영수증 삭제",
+    "billRemoveConfirm": "이 영수증을 삭제할까요? 삭제 기록은 감사 로그에 남습니다.",
+    "billRemoveFailed": "영수증을 삭제하지 못했습니다.",
+    "billDownload": "다운로드",
+    "billView": "영수증 보기",
+    "billsLoadFailed": "영수증을 불러오지 못했습니다.",
+    "billUploadFailed": "영수증을 첨부하지 못했습니다.",
+    "billTooLarge": "이 파일은 5 MB보다 큽니다.",
+    "billUnsupported": "JPG, PNG, WebP 또는 PDF 파일을 사용하세요.",
+    "billLimitReached": "지출 하나에 영수증은 최대 {max}개까지 첨부할 수 있습니다.",
+    "billsReadOnly": "취소되었거나 대체된 지출의 영수증은 변경할 수 없습니다.",
+    "billFilterAny": "전체",
+    "billFilterWith": "영수증 있음",
+    "billFilterWithout": "영수증 누락",
+    "shiftBillsTitle": "이번 교대 현금 지출",
+    "shiftBillsEmpty": "이 금전함에서 지급된 현금 지출이 없습니다.",
+    "shiftBillsMissing": "영수증 없음: {count}",
+    "shiftBillReversal": "취소됨"
   },
   "inventory": {
     "tabSupplies": "재고",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect 실시간 보고서",
       "ai_mcp": "로컬 MCP 서버",
       "partner": "배달 파트너",
-      "delivery_job": "배달 작업"
+      "delivery_job": "배달 작업",
+      "expense_bill": "지출 영수증"
     },
     "verb": {
       "created": "생성됨",

@@ -566,7 +566,31 @@
     "permissionDenied": "U hebt geen toestemming om onkosten te bekijken.",
     "description": "Omschrijving",
     "paymentRecorded": "Betaling vastgelegd.",
-    "reversalRecorded": "Betaling teruggedraaid."
+    "reversalRecorded": "Betaling teruggedraaid.",
+    "bills": "Bonnen",
+    "billMissing": "Geen bon",
+    "attachBill": "Bon toevoegen",
+    "attachingBill": "Bezig met toevoegen…",
+    "billsEmpty": "Nog geen bon toegevoegd.",
+    "billsHint": "Foto of PDF, maximaal 5 MB per stuk, hoogstens {max} per uitgave.",
+    "billRemove": "Bon verwijderen",
+    "billRemoveConfirm": "Deze bon verwijderen? De verwijdering blijft in het auditlogboek.",
+    "billRemoveFailed": "De bon kon niet worden verwijderd.",
+    "billDownload": "Downloaden",
+    "billView": "Bon bekijken",
+    "billsLoadFailed": "De bonnen konden niet worden geladen.",
+    "billUploadFailed": "De bon kon niet worden toegevoegd.",
+    "billTooLarge": "Dit bestand is groter dan 5 MB.",
+    "billUnsupported": "Gebruik een JPG-, PNG-, WebP- of PDF-bestand.",
+    "billLimitReached": "Een uitgave kan hoogstens {max} bonnen hebben.",
+    "billsReadOnly": "Bonnen van een geannuleerde of vervangen uitgave kunnen niet worden gewijzigd.",
+    "billFilterAny": "Alle",
+    "billFilterWith": "Met bon",
+    "billFilterWithout": "Bon ontbreekt",
+    "shiftBillsTitle": "Contante uitgaven deze dienst",
+    "shiftBillsEmpty": "Er zijn geen contante uitgaven uit deze kassa betaald.",
+    "shiftBillsMissing": "Zonder bon: {count}",
+    "shiftBillReversal": "Teruggedraaid"
   },
   "inventory": {
     "tabSupplies": "Voorraadartikelen",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect live rapporten",
       "ai_mcp": "Lokale MCP-server",
       "partner": "Bezorgpartner",
-      "delivery_job": "Bezorgopdracht"
+      "delivery_job": "Bezorgopdracht",
+      "expense_bill": "Uitgavenbon"
     },
     "verb": {
       "created": "Gemaakt",

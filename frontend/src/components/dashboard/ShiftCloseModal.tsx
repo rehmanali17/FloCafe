@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader2, Lock, Printer, AlertTriangle } from 'lucide-react';
 import type { CashSessionModel } from '@/hooks/useCashSession';
+import { ShiftExpenseBills } from './ShiftExpenseBills';
 
 /** Shift-close ("Cerrar turno") modal. Pure view over useCashSession:
  *  count form with live expected + variance preview, then the immutable
@@ -193,6 +194,7 @@ export function ShiftCloseModal({ model }: { model: CashSessionModel }) {
                   </span>
                 </div>
               )}
+              <ShiftExpenseBills sessionId={targetSession.id} />
             </>
           )}
           {closedResult && (

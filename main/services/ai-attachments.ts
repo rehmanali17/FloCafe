@@ -226,7 +226,7 @@ function stripWebpMetadata(input: Buffer): Buffer {
   return Buffer.concat([header, ...chunks]);
 }
 
-function sanitizeAttachmentName(raw: unknown, fallback: string): string {
+export function sanitizeAttachmentName(raw: unknown, fallback: string): string {
   const value = typeof raw === 'string' ? raw : fallback;
   const cleaned = value
     .replace(/[\x00-\x1f\x7f<>'"]/g, '')
@@ -281,4 +281,20 @@ export function sanitizeAttachments(raw: unknown): SanitizedAttachment[] {
       data: sanitized,
     };
   });
+}
+
+export type BillFileType = 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
+
+/** A bill file recognised by its signature, with image metadata stripped; null when unsupported. */
+export function sanitizeBillFile(data: Buffer): { mimeType: BillFileType; data: Buffer } | null {
+  try {
+    const mimeType = sniff(data);
+    if (mimeType === 'image/jpeg') return { mimeType, data: stripJpegMetadata(data) };
+    if (mimeType === 'image/png') return { mimeType, data: stripPngMetadata(data) };
+    if (mimeType === 'image/webp') return { mimeType, data: stripWebpMetadata(data) };
+    if (mimeType === 'application/pdf') return { mimeType, data };
+  } catch {
+    // A malformed image is refused rather than stored half-parsed.
+  }
+  return null;
 }

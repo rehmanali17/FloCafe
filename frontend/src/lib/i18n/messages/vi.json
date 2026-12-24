@@ -566,7 +566,31 @@
     "permissionDenied": "Bạn không có quyền xem chi phí.",
     "description": "Mô tả",
     "paymentRecorded": "Đã ghi nhận thanh toán.",
-    "reversalRecorded": "Đã hoàn ngược thanh toán."
+    "reversalRecorded": "Đã hoàn ngược thanh toán.",
+    "bills": "Hóa đơn",
+    "billMissing": "Không có hóa đơn",
+    "attachBill": "Đính kèm hóa đơn",
+    "attachingBill": "Đang đính kèm…",
+    "billsEmpty": "Chưa có hóa đơn nào được đính kèm.",
+    "billsHint": "Ảnh hoặc PDF, mỗi tệp tối đa 5 MB, tối đa {max} cho mỗi khoản chi.",
+    "billRemove": "Gỡ hóa đơn",
+    "billRemoveConfirm": "Gỡ hóa đơn này? Việc gỡ vẫn được lưu trong nhật ký kiểm toán.",
+    "billRemoveFailed": "Không thể gỡ hóa đơn.",
+    "billDownload": "Tải xuống",
+    "billView": "Xem hóa đơn",
+    "billsLoadFailed": "Không thể tải các hóa đơn.",
+    "billUploadFailed": "Không thể đính kèm hóa đơn.",
+    "billTooLarge": "Tệp này lớn hơn 5 MB.",
+    "billUnsupported": "Hãy dùng tệp JPG, PNG, WebP hoặc PDF.",
+    "billLimitReached": "Mỗi khoản chi có tối đa {max} hóa đơn.",
+    "billsReadOnly": "Không thể thay đổi hóa đơn của khoản chi đã hủy hoặc đã thay thế.",
+    "billFilterAny": "Tất cả",
+    "billFilterWith": "Có hóa đơn",
+    "billFilterWithout": "Thiếu hóa đơn",
+    "shiftBillsTitle": "Chi tiền mặt trong ca này",
+    "shiftBillsEmpty": "Không có khoản chi tiền mặt nào được trả từ ngăn kéo này.",
+    "shiftBillsMissing": "Không có hóa đơn: {count}",
+    "shiftBillReversal": "Đã đảo"
   },
   "inventory": {
     "tabSupplies": "Vật tư",
@@ -4055,7 +4079,8 @@
       "connect": "Báo cáo trực tiếp FloConnect",
       "ai_mcp": "Máy chủ MCP cục bộ",
       "partner": "Đối tác giao hàng",
-      "delivery_job": "Công việc giao hàng"
+      "delivery_job": "Công việc giao hàng",
+      "expense_bill": "Hóa đơn chi phí"
     },
     "verb": {
       "created": "Đã tạo",

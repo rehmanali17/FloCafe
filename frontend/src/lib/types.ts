@@ -409,6 +409,8 @@ export interface ExpenseRecord {
   status: ExpenseStatus;
   paid_minor: number;
   due_minor: number | null;
+  /** Live bills attached; present on list rows. */
+  bill_count?: number;
 }
 
 export interface ExpensePaymentRecord {

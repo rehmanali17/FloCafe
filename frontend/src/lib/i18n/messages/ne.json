@@ -566,7 +566,31 @@
     "permissionDenied": "खर्च हेर्ने अनुमति तपाईंसँग छैन।",
     "description": "विवरण",
     "paymentRecorded": "भुक्तानी अभिलेख भयो।",
-    "reversalRecorded": "भुक्तानी फिर्ता गरियो।"
+    "reversalRecorded": "भुक्तानी फिर्ता गरियो।",
+    "bills": "बिलहरू",
+    "billMissing": "बिल छैन",
+    "attachBill": "बिल संलग्न गर्नुहोस्",
+    "attachingBill": "संलग्न गर्दै…",
+    "billsEmpty": "अहिलेसम्म कुनै बिल संलग्न छैन।",
+    "billsHint": "फोटो वा PDF, प्रत्येक 5 MB सम्म, प्रति खर्च बढीमा {max}।",
+    "billRemove": "बिल हटाउनुहोस्",
+    "billRemoveConfirm": "यो बिल हटाउने? हटाएको रेकर्ड अडिट लगमा रहन्छ।",
+    "billRemoveFailed": "बिल हटाउन सकिएन।",
+    "billDownload": "डाउनलोड",
+    "billView": "बिल हेर्नुहोस्",
+    "billsLoadFailed": "बिलहरू लोड गर्न सकिएन।",
+    "billUploadFailed": "बिल संलग्न गर्न सकिएन।",
+    "billTooLarge": "यो फाइल 5 MB भन्दा ठूलो छ।",
+    "billUnsupported": "JPG, PNG, WebP वा PDF फाइल प्रयोग गर्नुहोस्।",
+    "billLimitReached": "एउटा खर्चमा बढीमा {max} बिल हुन सक्छन्।",
+    "billsReadOnly": "रद्द वा प्रतिस्थापित खर्चका बिल परिवर्तन गर्न सकिँदैन।",
+    "billFilterAny": "सबै",
+    "billFilterWith": "बिलसहित",
+    "billFilterWithout": "बिल नभएको",
+    "shiftBillsTitle": "यो सिफ्टका नगद खर्च",
+    "shiftBillsEmpty": "यो दराजबाट कुनै नगद खर्च तिरिएको छैन।",
+    "shiftBillsMissing": "बिलबिना: {count}",
+    "shiftBillReversal": "उल्टाइएको"
   },
   "inventory": {
     "tabSupplies": "आपूर्तिहरू",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect प्रत्यक्ष रिपोर्टहरू",
       "ai_mcp": "स्थानीय MCP सर्भर",
       "partner": "डेलिभरी साझेदार",
-      "delivery_job": "डेलिभरी कार्य"
+      "delivery_job": "डेलिभरी कार्य",
+      "expense_bill": "खर्च बिल"
     },
     "verb": {
       "created": "सिर्जना गरियो",

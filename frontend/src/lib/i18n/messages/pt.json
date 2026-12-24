@@ -566,7 +566,31 @@
     "permissionDenied": "Não tem permissão para ver despesas.",
     "description": "Descrição",
     "paymentRecorded": "Pagamento registado.",
-    "reversalRecorded": "Pagamento revertido."
+    "reversalRecorded": "Pagamento revertido.",
+    "bills": "Notas",
+    "billMissing": "Sem nota",
+    "attachBill": "Anexar nota",
+    "attachingBill": "Anexando…",
+    "billsEmpty": "Nenhuma nota anexada ainda.",
+    "billsHint": "Foto ou PDF, até 5 MB cada, no máximo {max} por despesa.",
+    "billRemove": "Remover nota",
+    "billRemoveConfirm": "Remover esta nota? A remoção fica no registro de auditoria.",
+    "billRemoveFailed": "Não foi possível remover a nota.",
+    "billDownload": "Baixar",
+    "billView": "Ver nota",
+    "billsLoadFailed": "Não foi possível carregar as notas.",
+    "billUploadFailed": "Não foi possível anexar a nota.",
+    "billTooLarge": "Este arquivo tem mais de 5 MB.",
+    "billUnsupported": "Use um arquivo JPG, PNG, WebP ou PDF.",
+    "billLimitReached": "Uma despesa pode ter no máximo {max} notas.",
+    "billsReadOnly": "As notas de uma despesa anulada ou substituída não podem ser alteradas.",
+    "billFilterAny": "Todas",
+    "billFilterWith": "Com nota",
+    "billFilterWithout": "Sem nota anexada",
+    "shiftBillsTitle": "Despesas em dinheiro deste turno",
+    "shiftBillsEmpty": "Nenhuma despesa em dinheiro foi paga deste caixa.",
+    "shiftBillsMissing": "Sem nota: {count}",
+    "shiftBillReversal": "Estornado"
   },
   "inventory": {
     "tabSupplies": "Insumos",
@@ -4055,7 +4079,8 @@
       "connect": "Relatórios ao vivo do FloConnect",
       "ai_mcp": "Servidor MCP local",
       "partner": "Parceiro de entrega",
-      "delivery_job": "Tarefa de entrega"
+      "delivery_job": "Tarefa de entrega",
+      "expense_bill": "Nota de despesa"
     },
     "verb": {
       "created": "Criado",

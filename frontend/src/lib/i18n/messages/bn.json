@@ -566,7 +566,31 @@
     "permissionDenied": "খরচ দেখার অনুমতি আপনার নেই।",
     "description": "বিবরণ",
     "paymentRecorded": "পেমেন্ট রেকর্ড হয়েছে।",
-    "reversalRecorded": "পেমেন্ট ফেরানো হয়েছে।"
+    "reversalRecorded": "পেমেন্ট ফেরানো হয়েছে।",
+    "bills": "বিল",
+    "billMissing": "কোনো বিল নেই",
+    "attachBill": "বিল সংযুক্ত করুন",
+    "attachingBill": "সংযুক্ত হচ্ছে…",
+    "billsEmpty": "এখনও কোনো বিল সংযুক্ত হয়নি।",
+    "billsHint": "ছবি বা PDF, প্রতিটি 5 MB পর্যন্ত, প্রতি খরচে সর্বোচ্চ {max}টি।",
+    "billRemove": "বিল সরান",
+    "billRemoveConfirm": "এই বিল সরাবেন? সরানোর রেকর্ড অডিট লগে থাকবে।",
+    "billRemoveFailed": "বিল সরানো যায়নি।",
+    "billDownload": "ডাউনলোড",
+    "billView": "বিল দেখুন",
+    "billsLoadFailed": "বিলগুলো লোড করা যায়নি।",
+    "billUploadFailed": "বিল সংযুক্ত করা যায়নি।",
+    "billTooLarge": "এই ফাইলটি 5 MB-এর বেশি।",
+    "billUnsupported": "JPG, PNG, WebP বা PDF ফাইল ব্যবহার করুন।",
+    "billLimitReached": "একটি খরচে সর্বোচ্চ {max}টি বিল থাকতে পারে।",
+    "billsReadOnly": "বাতিল বা প্রতিস্থাপিত খরচের বিল পরিবর্তন করা যায় না।",
+    "billFilterAny": "সব",
+    "billFilterWith": "বিলসহ",
+    "billFilterWithout": "বিল নেই এমন",
+    "shiftBillsTitle": "এই শিফটের নগদ খরচ",
+    "shiftBillsEmpty": "এই ড্রয়ার থেকে কোনো নগদ খরচ পরিশোধ করা হয়নি।",
+    "shiftBillsMissing": "বিল ছাড়া: {count}",
+    "shiftBillReversal": "উল্টানো হয়েছে"
   },
   "inventory": {
     "tabSupplies": "সরবরাহ",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect লাইভ রিপোর্ট",
       "ai_mcp": "স্থানীয় MCP সার্ভার",
       "partner": "ডেলিভারি পার্টনার",
-      "delivery_job": "ডেলিভারি কাজ"
+      "delivery_job": "ডেলিভারি কাজ",
+      "expense_bill": "খরচের বিল"
     },
     "verb": {
       "created": "তৈরি হয়েছে",

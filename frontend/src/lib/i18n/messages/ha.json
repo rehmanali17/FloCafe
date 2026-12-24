@@ -566,7 +566,31 @@
     "permissionDenied": "Ba ka da izinin duba kashe kuɗi.",
     "description": "Bayani",
     "paymentRecorded": "An rubuta biya.",
-    "reversalRecorded": "An janye biya."
+    "reversalRecorded": "An janye biya.",
+    "bills": "Rasit",
+    "billMissing": "Babu rasit",
+    "attachBill": "Haɗa rasit",
+    "attachingBill": "Ana haɗawa…",
+    "billsEmpty": "Ba a haɗa wani rasit ba tukuna.",
+    "billsHint": "Hoto ko PDF, kowanne har zuwa MB 5, aƙalla {max} ga kowane kashe kuɗi.",
+    "billRemove": "Cire rasit",
+    "billRemoveConfirm": "A cire wannan rasit? Cirewar za ta kasance a rajistar bincike.",
+    "billRemoveFailed": "An kasa cire rasit.",
+    "billDownload": "Sauke",
+    "billView": "Duba rasit",
+    "billsLoadFailed": "An kasa loda rasit.",
+    "billUploadFailed": "An kasa haɗa rasit.",
+    "billTooLarge": "Wannan fayil ya fi MB 5 girma.",
+    "billUnsupported": "Yi amfani da fayil na JPG, PNG, WebP ko PDF.",
+    "billLimitReached": "Kashe kuɗi ɗaya zai iya samun rasit aƙalla {max}.",
+    "billsReadOnly": "Ba za a iya canza rasit na kashe kuɗin da aka soke ko aka maye gurbinsa ba.",
+    "billFilterAny": "Duka",
+    "billFilterWith": "Da rasit",
+    "billFilterWithout": "Rasit ya ɓace",
+    "shiftBillsTitle": "Kashe kuɗin tsabar kuɗi na wannan aiki",
+    "shiftBillsEmpty": "Ba a biya wani kashe kuɗin tsabar kuɗi daga wannan aljihu ba.",
+    "shiftBillsMissing": "Babu rasit: {count}",
+    "shiftBillReversal": "An juya"
   },
   "inventory": {
     "tabSupplies": "Kayan Aiki da Sinadarai",
@@ -4055,7 +4079,8 @@
       "connect": "Rahotannin FloConnect kai tsaye",
       "ai_mcp": "Sabar MCP ta gida",
       "partner": "Abokin isar da kaya",
-      "delivery_job": "Aikin isar da kaya"
+      "delivery_job": "Aikin isar da kaya",
+      "expense_bill": "Rasit na kashe kuɗi"
     },
     "verb": {
       "created": "An ƙirƙira",

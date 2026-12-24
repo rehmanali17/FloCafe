@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { pruneOrphanedExpenseBills } from '../services/expense-attachments';
 import Database from 'better-sqlite3';
 import {
   GOOGLE_DRIVE_PRIVATE_SETTING_KEYS,
@@ -118,8 +119,11 @@ const USER_REDACT_COLS = new Set(['password', 'pin', 'pin_hash']);
 
 // Tables excluded entirely — cloud_sync_outbox may contain cloud auth payloads.
 // local_diagnostics is device-local operator-facing state, not customer data, so
-// a backup taken on one till must not carry another till's failure log.
+// a backup taken on one till must not carry another till's failure log. Expense bill files are
+// binary, so they travel in database backups only.
 const EXPORT_EXCLUDE_TABLES = new Set([
+  'expense_attachment_files',
+  'expense_attachments',
   'cloud_sync_outbox',
   'support_ticket_outbox',
   'store_diagnostics_outbox',
@@ -714,6 +718,7 @@ router.post(
                   `Import would violate the inventory ledger: ${inventoryValidationError}`,
                 );
               }
+              pruneOrphanedExpenseBills(db);
               const newForeignKeyViolations = [...getForeignKeyViolationKeys(db)].filter(
                 (key) => !baselineForeignKeyViolations.has(key),
               );

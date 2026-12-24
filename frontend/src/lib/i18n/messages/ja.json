@@ -566,7 +566,31 @@
     "permissionDenied": "経費を表示する権限がありません。",
     "description": "説明",
     "paymentRecorded": "支払を記録しました。",
-    "reversalRecorded": "支払を戻しました。"
+    "reversalRecorded": "支払を戻しました。",
+    "bills": "領収書",
+    "billMissing": "領収書なし",
+    "attachBill": "領収書を添付",
+    "attachingBill": "添付中…",
+    "billsEmpty": "まだ領収書が添付されていません。",
+    "billsHint": "写真またはPDF、1ファイル5 MBまで、経費1件につき最大{max}件。",
+    "billRemove": "領収書を削除",
+    "billRemoveConfirm": "この領収書を削除しますか？削除の記録は監査ログに残ります。",
+    "billRemoveFailed": "領収書を削除できませんでした。",
+    "billDownload": "ダウンロード",
+    "billView": "領収書を表示",
+    "billsLoadFailed": "領収書を読み込めませんでした。",
+    "billUploadFailed": "領収書を添付できませんでした。",
+    "billTooLarge": "このファイルは5 MBを超えています。",
+    "billUnsupported": "JPG、PNG、WebP、PDFのいずれかのファイルを使用してください。",
+    "billLimitReached": "経費1件に添付できる領収書は最大{max}件です。",
+    "billsReadOnly": "取消または差し替え済みの経費の領収書は変更できません。",
+    "billFilterAny": "すべて",
+    "billFilterWith": "領収書あり",
+    "billFilterWithout": "領収書なし（未添付）",
+    "shiftBillsTitle": "このシフトの現金経費",
+    "shiftBillsEmpty": "このドロワーから支払われた現金経費はありません。",
+    "shiftBillsMissing": "領収書なし: {count}",
+    "shiftBillReversal": "取消済み"
   },
   "inventory": {
     "tabSupplies": "食材",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect ライブレポート",
       "ai_mcp": "ローカルMCPサーバー",
       "partner": "配達パートナー",
-      "delivery_job": "配達ジョブ"
+      "delivery_job": "配達ジョブ",
+      "expense_bill": "経費の領収書"
     },
     "verb": {
       "created": "作成済み",

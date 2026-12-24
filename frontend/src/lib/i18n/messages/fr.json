@@ -566,7 +566,31 @@
     "permissionDenied": "Vous n'avez pas la permission de consulter les dépenses.",
     "description": "Libellé",
     "paymentRecorded": "Paiement enregistré.",
-    "reversalRecorded": "Paiement contre-passé."
+    "reversalRecorded": "Paiement contre-passé.",
+    "bills": "Justificatifs",
+    "billMissing": "Aucun justificatif",
+    "attachBill": "Joindre un justificatif",
+    "attachingBill": "Envoi…",
+    "billsEmpty": "Aucun justificatif joint pour le moment.",
+    "billsHint": "Photo ou PDF, 5 Mo maximum chacun, {max} au plus par dépense.",
+    "billRemove": "Retirer le justificatif",
+    "billRemoveConfirm": "Retirer ce justificatif ? Le retrait reste dans le journal d'audit.",
+    "billRemoveFailed": "Impossible de retirer le justificatif.",
+    "billDownload": "Télécharger",
+    "billView": "Voir le justificatif",
+    "billsLoadFailed": "Impossible de charger les justificatifs.",
+    "billUploadFailed": "Impossible de joindre le justificatif.",
+    "billTooLarge": "Ce fichier dépasse 5 Mo.",
+    "billUnsupported": "Utilisez un fichier JPG, PNG, WebP ou PDF.",
+    "billLimitReached": "Une dépense peut avoir au plus {max} justificatifs.",
+    "billsReadOnly": "Les justificatifs d'une dépense annulée ou remplacée ne peuvent pas être modifiés.",
+    "billFilterAny": "Toutes",
+    "billFilterWith": "Avec justificatif",
+    "billFilterWithout": "Sans justificatif",
+    "shiftBillsTitle": "Dépenses en espèces de ce service",
+    "shiftBillsEmpty": "Aucune dépense en espèces n'a été payée depuis ce tiroir.",
+    "shiftBillsMissing": "Sans justificatif : {count}",
+    "shiftBillReversal": "Annulé"
   },
   "inventory": {
     "tabSupplies": "Approvisionnements",
@@ -4055,7 +4079,8 @@
       "connect": "Rapports en direct FloConnect",
       "ai_mcp": "Serveur MCP local",
       "partner": "Partenaire de livraison",
-      "delivery_job": "Course de livraison"
+      "delivery_job": "Course de livraison",
+      "expense_bill": "Justificatif de dépense"
     },
     "verb": {
       "created": "Créé",

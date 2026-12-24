@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'use-intl';
 import { X } from 'lucide-react';
+import { ExpenseBillsPanel } from '@/components/expenses/ExpenseBillsPanel';
 import { Button } from '@/components/ui/button';
 import { DatePickerInput } from '@/components/ui/date-picker-input';
 import CurrencyAmountInput from '@/components/ui/CurrencyAmountInput';
@@ -69,6 +70,7 @@ interface ExpenseWorkflowProps {
   onCategoryCreated: (category: ExpenseCategory) => void;
   /** A created or replaced expense becomes the record the operator continues with. */
   onSaved: (expense: ExpenseRecord) => void;
+  onBillsChanged?: () => void;
 }
 
 interface FieldErrors {
@@ -91,6 +93,7 @@ export default function ExpenseWorkflow({
   onChanged,
   onCategoryCreated,
   onSaved,
+  onBillsChanged,
 }: ExpenseWorkflowProps) {
   const t = useTranslations('expenses');
   const tCommon = useTranslations('common');
@@ -107,6 +110,14 @@ export default function ExpenseWorkflow({
   const canPay = tenantCan(currentTenant, 'expenses.pay');
   const canReverse = tenantCan(currentTenant, 'expenses.reverse');
   const canMoveDrawer = tenantCan(currentTenant, 'cash.movements.manage');
+  const methodLabel = (method: string) =>
+    method === 'cash'
+      ? tPos('methodCash')
+      : method === 'card'
+        ? tPos('methodCard')
+        : method === 'bank_transfer'
+          ? t('methodBankTransfer')
+          : t('methodOther');
 
   const initialViewResolved: 'main' | 'payment' | 'replace' =
     mode === 'detail' &&
@@ -887,13 +898,7 @@ export default function ExpenseWorkflow({
                           {payment.reversal_of ? '−' : '+'}
                           {fmtMinor(payment.amount_minor)}{' '}
                           <span className="text-muted-foreground">
-                            {payment.method === 'cash'
-                              ? tPos('methodCash')
-                              : payment.method === 'card'
-                                ? tPos('methodCard')
-                                : payment.method === 'bank_transfer'
-                                  ? t('methodBankTransfer')
-                                  : t('methodOther')}
+                            {methodLabel(payment.method)}
                           </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -932,6 +937,12 @@ export default function ExpenseWorkflow({
                   </Button>
                 )}
               </div>
+              <ExpenseBillsPanel
+                expenseId={record.id}
+                canEdit={canManage}
+                readOnly={record.status !== 'active'}
+                onChanged={onBillsChanged}
+              />
             </div>
           )}
 
@@ -979,13 +990,7 @@ export default function ExpenseWorkflow({
                       value={method}
                       disabled={method === 'cash' && !canMoveDrawer}
                     >
-                      {method === 'cash'
-                        ? tPos('methodCash')
-                        : method === 'card'
-                          ? tPos('methodCard')
-                          : method === 'bank_transfer'
-                            ? t('methodBankTransfer')
-                            : t('methodOther')}
+                      {methodLabel(method)}
                     </option>
                   ))}
                 </select>
@@ -1037,14 +1042,7 @@ export default function ExpenseWorkflow({
                   >
                     {t('reviewPayment', {
                       amount: fmtMinor(paymentMinor),
-                      method:
-                        paymentMethod === 'cash'
-                          ? tPos('methodCash')
-                          : paymentMethod === 'card'
-                            ? tPos('methodCard')
-                            : paymentMethod === 'bank_transfer'
-                              ? t('methodBankTransfer')
-                              : t('methodOther'),
+                      method: methodLabel(paymentMethod),
                     })}
                     {paymentMinor > 0 && paymentMinor < (record.due_minor ?? 0)
                       ? ` (${t('due')}: ${fmtMinor((record.due_minor ?? 0) - paymentMinor)})`
@@ -1068,14 +1066,7 @@ export default function ExpenseWorkflow({
               <p className="text-sm" data-testid="expense-reversal-confirm">
                 {t('reversalConfirm', {
                   amount: fmtMinor(reversalTarget.amount_minor),
-                  method:
-                    reversalTarget.method === 'cash'
-                      ? tPos('methodCash')
-                      : reversalTarget.method === 'card'
-                        ? tPos('methodCard')
-                        : reversalTarget.method === 'bank_transfer'
-                          ? t('methodBankTransfer')
-                          : t('methodOther'),
+                  method: methodLabel(reversalTarget.method),
                 })}
               </p>
               {reversalTarget.method === 'cash' && (

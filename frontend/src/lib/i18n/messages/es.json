@@ -566,7 +566,31 @@
     "permissionDenied": "No tienes permiso para ver gastos.",
     "description": "Descripción",
     "paymentRecorded": "Pago registrado.",
-    "reversalRecorded": "Pago revertido."
+    "reversalRecorded": "Pago revertido.",
+    "bills": "Facturas",
+    "billMissing": "Sin factura",
+    "attachBill": "Adjuntar factura",
+    "attachingBill": "Adjuntando…",
+    "billsEmpty": "Aún no hay facturas adjuntas.",
+    "billsHint": "Foto o PDF, hasta 5 MB cada uno, máximo {max} por gasto.",
+    "billRemove": "Quitar factura",
+    "billRemoveConfirm": "¿Quitar esta factura? La eliminación queda en el registro de auditoría.",
+    "billRemoveFailed": "No se pudo quitar la factura.",
+    "billDownload": "Descargar",
+    "billView": "Ver factura",
+    "billsLoadFailed": "No se pudieron cargar las facturas.",
+    "billUploadFailed": "No se pudo adjuntar la factura.",
+    "billTooLarge": "Este archivo supera los 5 MB.",
+    "billUnsupported": "Usa un archivo JPG, PNG, WebP o PDF.",
+    "billLimitReached": "Un gasto puede tener como máximo {max} facturas.",
+    "billsReadOnly": "No se pueden cambiar las facturas de un gasto anulado o reemplazado.",
+    "billFilterAny": "Todos",
+    "billFilterWith": "Con factura",
+    "billFilterWithout": "Falta factura",
+    "shiftBillsTitle": "Gastos en efectivo de este turno",
+    "shiftBillsEmpty": "No se pagaron gastos en efectivo desde esta caja.",
+    "shiftBillsMissing": "Sin factura: {count}",
+    "shiftBillReversal": "Revertido"
   },
   "inventory": {
     "tabSupplies": "Insumos",
@@ -4055,7 +4079,8 @@
       "connect": "Informes en vivo de FloConnect",
       "ai_mcp": "Servidor MCP local",
       "partner": "Socio de reparto",
-      "delivery_job": "Trabajo de entrega"
+      "delivery_job": "Trabajo de entrega",
+      "expense_bill": "Factura de gasto"
     },
     "verb": {
       "created": "Creada",

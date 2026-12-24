@@ -566,7 +566,31 @@
     "permissionDenied": "ليس لديك صلاحية لعرض المصروفات.",
     "description": "الوصف",
     "paymentRecorded": "تم تسجيل الدفعة.",
-    "reversalRecorded": "تم عكس الدفعة."
+    "reversalRecorded": "تم عكس الدفعة.",
+    "bills": "الفواتير",
+    "billMissing": "لا توجد فاتورة",
+    "attachBill": "إرفاق فاتورة",
+    "attachingBill": "جارٍ الإرفاق…",
+    "billsEmpty": "لم تُرفق أي فاتورة بعد.",
+    "billsHint": "صورة أو PDF، حتى 5 ميغابايت لكل ملف، و{max} كحد أقصى لكل مصروف.",
+    "billRemove": "إزالة الفاتورة",
+    "billRemoveConfirm": "هل تريد إزالة هذه الفاتورة؟ تبقى الإزالة مسجلة في سجل التدقيق.",
+    "billRemoveFailed": "تعذرت إزالة الفاتورة.",
+    "billDownload": "تنزيل",
+    "billView": "عرض الفاتورة",
+    "billsLoadFailed": "تعذر تحميل الفواتير.",
+    "billUploadFailed": "تعذر إرفاق الفاتورة.",
+    "billTooLarge": "هذا الملف أكبر من 5 ميغابايت.",
+    "billUnsupported": "استخدم ملف JPG أو PNG أو WebP أو PDF.",
+    "billLimitReached": "يمكن أن يحتوي المصروف على {max} فواتير كحد أقصى.",
+    "billsReadOnly": "لا يمكن تغيير فواتير مصروف ملغى أو مستبدل.",
+    "billFilterAny": "الكل",
+    "billFilterWith": "مع فاتورة",
+    "billFilterWithout": "فاتورة مفقودة",
+    "shiftBillsTitle": "المصروفات النقدية في هذه الوردية",
+    "shiftBillsEmpty": "لم تُدفع أي مصروفات نقدية من هذا الدرج.",
+    "shiftBillsMissing": "بدون فاتورة: {count}",
+    "shiftBillReversal": "معكوس"
   },
   "inventory": {
     "tabSupplies": "المستلزمات",
@@ -4055,7 +4079,8 @@
       "connect": "تقارير FloConnect المباشرة",
       "ai_mcp": "خادم MCP المحلي",
       "partner": "شريك التوصيل",
-      "delivery_job": "مهمة توصيل"
+      "delivery_job": "مهمة توصيل",
+      "expense_bill": "فاتورة مصروف"
     },
     "verb": {
       "created": "تم إنشاؤه",

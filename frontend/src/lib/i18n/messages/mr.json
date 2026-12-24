@@ -566,7 +566,31 @@
     "permissionDenied": "तुम्हाला खर्च पाहण्याची परवानगी नाही.",
     "description": "तपशील",
     "paymentRecorded": "पेमेंट नोंदवले गेले.",
-    "reversalRecorded": "पेमेंट परत फिरवले गेले."
+    "reversalRecorded": "पेमेंट परत फिरवले गेले.",
+    "bills": "बिले",
+    "billMissing": "बिल नाही",
+    "attachBill": "बिल जोडा",
+    "attachingBill": "जोडत आहे…",
+    "billsEmpty": "अजून कोणतेही बिल जोडलेले नाही.",
+    "billsHint": "फोटो किंवा PDF, प्रत्येकी 5 MB पर्यंत, प्रति खर्च जास्तीत जास्त {max}.",
+    "billRemove": "बिल काढा",
+    "billRemoveConfirm": "हे बिल काढायचे? काढल्याची नोंद ऑडिट लॉगमध्ये राहील.",
+    "billRemoveFailed": "बिल काढता आले नाही.",
+    "billDownload": "डाउनलोड करा",
+    "billView": "बिल पहा",
+    "billsLoadFailed": "बिले लोड करता आली नाहीत.",
+    "billUploadFailed": "बिल जोडता आले नाही.",
+    "billTooLarge": "ही फाइल 5 MB पेक्षा मोठी आहे.",
+    "billUnsupported": "JPG, PNG, WebP किंवा PDF फाइल वापरा.",
+    "billLimitReached": "एका खर्चाला जास्तीत जास्त {max} बिले असू शकतात.",
+    "billsReadOnly": "रद्द किंवा बदललेल्या खर्चाची बिले बदलता येत नाहीत.",
+    "billFilterAny": "सर्व",
+    "billFilterWith": "बिलासह",
+    "billFilterWithout": "बिल नाही जोडले",
+    "shiftBillsTitle": "या शिफ्टचे रोख खर्च",
+    "shiftBillsEmpty": "या ड्रॉवरमधून कोणताही रोख खर्च दिला गेला नाही.",
+    "shiftBillsMissing": "बिलाशिवाय: {count}",
+    "shiftBillReversal": "उलटवले"
   },
   "inventory": {
     "tabSupplies": "पुरवठा साहित्य",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect थेट अहवाल",
       "ai_mcp": "स्थानिक MCP सर्व्हर",
       "partner": "डिलिव्हरी भागीदार",
-      "delivery_job": "डिलिव्हरी काम"
+      "delivery_job": "डिलिव्हरी काम",
+      "expense_bill": "खर्चाचे बिल"
     },
     "verb": {
       "created": "तयार केलेले",

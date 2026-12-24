@@ -29,17 +29,19 @@ import {
   updateExpenseCategory,
   voidExpense,
 } from '../services/expenses';
+import { carryBillsToReplacement, withBillCounts } from '../services/expense-attachments';
+import { EXPENSE_BILL_FILTERS, type ExpenseBillFilter } from '../../shared/expense-bills';
 import { recordAudit } from '../services/audit-log';
 import { fromMinorUnits } from '../services/audit-amount';
 import type { AuditActionId } from '../../shared/audit';
 
 const router = Router();
 
-interface AuthedRequest extends Request {
+export interface AuthedRequest extends Request {
   user?: { userId?: string; role?: string };
 }
 
-function sendError(res: Response, error: unknown): void {
+export function sendError(res: Response, error: unknown): void {
   const details = error as { statusCode?: unknown; message?: unknown; code?: unknown };
   const statusCode = Number.isInteger(details.statusCode) ? (details.statusCode as number) : 500;
   if (statusCode >= 500) console.error('[API] Internal error:', error);
@@ -50,14 +52,14 @@ function sendError(res: Response, error: unknown): void {
   res.status(statusCode).json(body);
 }
 
-function actorId(req: AuthedRequest): string {
+export function actorId(req: AuthedRequest): string {
   const id = String(req.user?.userId || '');
   if (!id) throw new ExpenseServiceError(401, 'Authentication required', 'authentication_required');
   return id;
 }
 
 /** Writes need both manage and view; manage alone cannot inspect the result. */
-function requireExpenseWrite(req: Request, res: Response, next: NextFunction): void {
+export function requireExpenseWrite(req: Request, res: Response, next: NextFunction): void {
   const id = String((req as AuthedRequest).user?.userId || '');
   if (!id) {
     res.status(401).json({ error: 'Authentication required', code: 'authentication_required' });
@@ -111,7 +113,12 @@ function listFiltersFromQuery(query: Request['query']): ExpenseListFilters {
       `status must be one of: ${EXPENSE_STATUS_FILTERS.join(', ')}`,
     );
   }
+  const bills = queryString(query.bills, 'bills');
+  if (bills !== undefined && !(EXPENSE_BILL_FILTERS as readonly string[]).includes(bills)) {
+    throw new ExpenseServiceError(400, `bills must be one of: ${EXPENSE_BILL_FILTERS.join(', ')}`);
+  }
   return {
+    bills: (bills as ExpenseBillFilter | undefined) ?? null,
     from: queryString(query.from, 'from') ?? null,
     to: queryString(query.to, 'to') ?? null,
     categoryId: queryString(query.category_id, 'category_id') ?? null,
@@ -249,9 +256,10 @@ router.get('/summary', requirePermission('expenses.view'), (req: Request, res: R
 router.get('/', requirePermission('expenses.view'), (req: Request, res: Response) => {
   try {
     const filters = listFiltersFromQuery(req.query);
-    const page = listExpenses(getDatabase(), filters);
+    const db = getDatabase();
+    const page = listExpenses(db, filters);
     res.json({
-      expenses: page.expenses,
+      expenses: withBillCounts(db, page.expenses),
       limit: page.limit,
       maxLimit: EXPENSE_LIST_MAX_LIMIT,
       ...(page.nextCursor !== null && { nextCursor: page.nextCursor }),
@@ -323,12 +331,18 @@ router.post('/:id/replace', requireExpenseWrite, (req: Request, res: Response) =
   try {
     const outcome = audited(
       'expense.replaced',
-      () =>
-        replaceExpense(getDatabase(), String(req.params.id), {
+      () => {
+        const db = getDatabase();
+        const outcome = replaceExpense(db, String(req.params.id), {
           ...(req.body || {}),
           actorUserId: actorId(req as AuthedRequest),
           idempotencyKey: requireIdempotencyKey(req),
-        }),
+        });
+        if (!outcome.replayed && outcome.status < 300) {
+          carryBillsToReplacement(db, String(req.params.id), outcome.body.expense.id);
+        }
+        return outcome;
+      },
       () => ({ entityId: String(req.params.id), details: { reason: (req.body || {}).reason } }),
     );
     if (outcome.replayed) res.set('Idempotent-Replay', 'true');

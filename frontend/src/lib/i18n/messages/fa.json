@@ -566,7 +566,31 @@
     "permissionDenied": "شما مجوز مشاهده هزینه‌ها را ندارید.",
     "description": "توضیح",
     "paymentRecorded": "پرداخت ثبت شد.",
-    "reversalRecorded": "پرداخت برگشت داده شد."
+    "reversalRecorded": "پرداخت برگشت داده شد.",
+    "bills": "رسیدها",
+    "billMissing": "بدون رسید",
+    "attachBill": "پیوست رسید",
+    "attachingBill": "در حال پیوست…",
+    "billsEmpty": "هنوز رسیدی پیوست نشده است.",
+    "billsHint": "عکس یا PDF، هر کدام حداکثر ۵ مگابایت، حداکثر {max} برای هر هزینه.",
+    "billRemove": "حذف رسید",
+    "billRemoveConfirm": "این رسید حذف شود؟ حذف در گزارش ممیزی می‌ماند.",
+    "billRemoveFailed": "حذف رسید ممکن نشد.",
+    "billDownload": "دانلود",
+    "billView": "مشاهده رسید",
+    "billsLoadFailed": "بارگیری رسیدها ممکن نشد.",
+    "billUploadFailed": "پیوست رسید ممکن نشد.",
+    "billTooLarge": "این فایل بزرگ‌تر از ۵ مگابایت است.",
+    "billUnsupported": "از فایل JPG، PNG، WebP یا PDF استفاده کنید.",
+    "billLimitReached": "هر هزینه حداکثر {max} رسید می‌تواند داشته باشد.",
+    "billsReadOnly": "رسیدهای هزینهٔ باطل‌شده یا جایگزین‌شده قابل تغییر نیستند.",
+    "billFilterAny": "همه",
+    "billFilterWith": "با رسید",
+    "billFilterWithout": "بدون رسید پیوست",
+    "shiftBillsTitle": "هزینه‌های نقدی این شیفت",
+    "shiftBillsEmpty": "از این صندوق هزینهٔ نقدی پرداخت نشده است.",
+    "shiftBillsMissing": "بدون رسید: {count}",
+    "shiftBillReversal": "برگشت‌خورده"
   },
   "inventory": {
     "tabSupplies": "مواد اولیه",
@@ -4055,7 +4079,8 @@
       "connect": "گزارش‌های زندهٔ FloConnect",
       "ai_mcp": "سرور MCP محلی",
       "partner": "شریک تحویل",
-      "delivery_job": "کار تحویل"
+      "delivery_job": "کار تحویل",
+      "expense_bill": "رسید هزینه"
     },
     "verb": {
       "created": "ساخته‌شده",

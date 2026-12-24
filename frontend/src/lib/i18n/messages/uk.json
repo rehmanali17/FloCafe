@@ -566,7 +566,31 @@
     "permissionDenied": "У вас немає дозволу на перегляд витрат.",
     "description": "Опис",
     "paymentRecorded": "Платіж записано.",
-    "reversalRecorded": "Платіж скасовано."
+    "reversalRecorded": "Платіж скасовано.",
+    "bills": "Чеки",
+    "billMissing": "Немає чека",
+    "attachBill": "Додати чек",
+    "attachingBill": "Додавання…",
+    "billsEmpty": "Чеки ще не додано.",
+    "billsHint": "Фото або PDF, до 5 МБ кожен, не більше {max} на витрату.",
+    "billRemove": "Видалити чек",
+    "billRemoveConfirm": "Видалити цей чек? Видалення залишиться в журналі аудиту.",
+    "billRemoveFailed": "Не вдалося видалити чек.",
+    "billDownload": "Завантажити",
+    "billView": "Переглянути чек",
+    "billsLoadFailed": "Не вдалося завантажити чеки.",
+    "billUploadFailed": "Не вдалося додати чек.",
+    "billTooLarge": "Файл більший за 5 МБ.",
+    "billUnsupported": "Використовуйте файл JPG, PNG, WebP або PDF.",
+    "billLimitReached": "Витрата може мати не більше {max} чеків.",
+    "billsReadOnly": "Чеки анульованої або заміненої витрати змінити не можна.",
+    "billFilterAny": "Усі",
+    "billFilterWith": "З чеком",
+    "billFilterWithout": "Без чека",
+    "shiftBillsTitle": "Готівкові витрати цієї зміни",
+    "shiftBillsEmpty": "З цієї каси не сплачувалися готівкові витрати.",
+    "shiftBillsMissing": "Без чека: {count}",
+    "shiftBillReversal": "Сторновано"
   },
   "inventory": {
     "tabSupplies": "Запаси",
@@ -4055,7 +4079,8 @@
       "connect": "Онлайн-звіти FloConnect",
       "ai_mcp": "Локальний MCP-сервер",
       "partner": "Партнер із доставки",
-      "delivery_job": "Завдання доставки"
+      "delivery_job": "Завдання доставки",
+      "expense_bill": "Чек витрати"
     },
     "verb": {
       "created": "Створено",

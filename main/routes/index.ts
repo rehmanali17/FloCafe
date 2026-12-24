@@ -14,6 +14,7 @@ import { cashSessionRoutes } from './cash-sessions';
 import { inventoryRoutes } from './inventory';
 import { supplyRoutes } from './supplies';
 import { expenseRoutes } from './expenses';
+import { expenseAttachmentRoutes } from './expense-attachments';
 import { recipeRoutes } from './recipes';
 import { tableRoutes } from './tables';
 import { kitchenStationRoutes } from './kitchen-stations';
@@ -130,6 +131,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/cash-sessions', cashSessionRoutes);
   app.use('/api/inventory', inventoryRoutes);
   app.use('/api/supplies', supplyRoutes);
+  app.use('/api/expenses', expenseAttachmentRoutes);
   app.use('/api/expenses', expenseRoutes);
   app.use('/api/recipes', recipeRoutes);
   app.use('/api/tables', tableRoutes);

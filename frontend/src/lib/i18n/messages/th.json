@@ -566,7 +566,31 @@
     "permissionDenied": "คุณไม่มีสิทธิ์ดูค่าใช้จ่าย",
     "description": "คำอธิบาย",
     "paymentRecorded": "บันทึกการชำระเงินแล้ว",
-    "reversalRecorded": "ย้อนกลับการชำระเงินแล้ว"
+    "reversalRecorded": "ย้อนกลับการชำระเงินแล้ว",
+    "bills": "ใบเสร็จ",
+    "billMissing": "ไม่มีใบเสร็จ",
+    "attachBill": "แนบใบเสร็จ",
+    "attachingBill": "กำลังแนบ…",
+    "billsEmpty": "ยังไม่มีใบเสร็จที่แนบไว้",
+    "billsHint": "รูปภาพหรือ PDF ไฟล์ละไม่เกิน 5 MB สูงสุด {max} ไฟล์ต่อรายจ่าย",
+    "billRemove": "นำใบเสร็จออก",
+    "billRemoveConfirm": "นำใบเสร็จนี้ออกหรือไม่ การนำออกจะยังอยู่ในบันทึกการตรวจสอบ",
+    "billRemoveFailed": "นำใบเสร็จออกไม่ได้",
+    "billDownload": "ดาวน์โหลด",
+    "billView": "ดูใบเสร็จ",
+    "billsLoadFailed": "โหลดใบเสร็จไม่ได้",
+    "billUploadFailed": "แนบใบเสร็จไม่ได้",
+    "billTooLarge": "ไฟล์นี้ใหญ่กว่า 5 MB",
+    "billUnsupported": "ใช้ไฟล์ JPG, PNG, WebP หรือ PDF",
+    "billLimitReached": "รายจ่ายหนึ่งรายการมีใบเสร็จได้สูงสุด {max} ใบ",
+    "billsReadOnly": "ไม่สามารถเปลี่ยนใบเสร็จของรายจ่ายที่ยกเลิกหรือถูกแทนที่แล้ว",
+    "billFilterAny": "ทั้งหมด",
+    "billFilterWith": "มีใบเสร็จ",
+    "billFilterWithout": "ขาดใบเสร็จ",
+    "shiftBillsTitle": "รายจ่ายเงินสดในกะนี้",
+    "shiftBillsEmpty": "ไม่มีรายจ่ายเงินสดที่จ่ายจากลิ้นชักนี้",
+    "shiftBillsMissing": "ไม่มีใบเสร็จ: {count}",
+    "shiftBillReversal": "กลับรายการแล้ว"
   },
   "inventory": {
     "tabSupplies": "วัสดุ",
@@ -4055,7 +4079,8 @@
       "connect": "รายงานสดของ FloConnect",
       "ai_mcp": "เซิร์ฟเวอร์ MCP ในเครื่อง",
       "partner": "พาร์ทเนอร์จัดส่ง",
-      "delivery_job": "งานจัดส่ง"
+      "delivery_job": "งานจัดส่ง",
+      "expense_bill": "ใบเสร็จรายจ่าย"
     },
     "verb": {
       "created": "สร้างแล้ว",

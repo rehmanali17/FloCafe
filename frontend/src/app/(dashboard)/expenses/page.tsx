@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import api from '@/lib/api';
 import { useTranslations } from 'use-intl';
-import { Plus, SearchX } from 'lucide-react';
+import { Paperclip, Plus, SearchX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DatePickerInput } from '@/components/ui/date-picker-input';
 import ExpenseWorkflow from '@/components/expenses/ExpenseWorkflow';
@@ -28,6 +28,7 @@ interface Filters {
   categoryId: string;
   status: ExpenseStatusFilter;
   currency: string;
+  bills: '' | 'with' | 'without';
 }
 
 /** Business month up to the store's own business date, never the host clock. */
@@ -117,7 +118,8 @@ export default function ExpensesPage() {
         setCategories(categoriesResponse.data.categories ?? []);
         const range = defaultRange(nextContext.business_date);
         setFilters(
-          (current) => current ?? { ...range, categoryId: '', status: 'active', currency: '' },
+          (current) =>
+            current ?? { ...range, categoryId: '', status: 'active', currency: '', bills: '' },
         );
       })
       .catch((error) => {
@@ -129,7 +131,14 @@ export default function ExpensesPage() {
         setLoadError(t('loadFailed'));
         setFilters(
           (current) =>
-            current ?? { from: '', to: '', categoryId: '', status: 'active', currency: '' },
+            current ?? {
+              from: '',
+              to: '',
+              categoryId: '',
+              status: 'active',
+              currency: '',
+              bills: '',
+            },
         );
       })
       .finally(() => {
@@ -160,6 +169,7 @@ export default function ExpensesPage() {
       ...(filters.categoryId ? { category_id: filters.categoryId } : {}),
       ...(filters.currency ? { currency: filters.currency } : {}),
       ...(filters.status !== 'all' ? { status: filters.status } : {}),
+      ...(filters.bills ? { bills: filters.bills } : {}),
     };
 
     const summaryParams = {
@@ -220,6 +230,7 @@ export default function ExpensesPage() {
           ...(filters.categoryId ? { category_id: filters.categoryId } : {}),
           ...(filters.currency ? { currency: filters.currency } : {}),
           ...(filters.status !== 'all' ? { status: filters.status } : {}),
+          ...(filters.bills ? { bills: filters.bills } : {}),
           limit: LIST_PAGE_SIZE,
           cursor: nextCursor,
         },
@@ -378,6 +389,25 @@ export default function ExpensesPage() {
             <option value="all">{tOrders('allStatuses')}</option>
           </select>
         </div>
+        <div>
+          <label
+            className="mb-1 block text-xs font-medium text-muted-foreground"
+            htmlFor="expense-filter-bills"
+          >
+            {t('bills')}
+          </label>
+          <select
+            id="expense-filter-bills"
+            data-testid="expense-filter-bills"
+            value={filters?.bills ?? ''}
+            onChange={(event) => updateFilter({ bills: event.target.value as Filters['bills'] })}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand"
+          >
+            <option value="">{t('billFilterAny')}</option>
+            <option value="with">{t('billFilterWith')}</option>
+            <option value="without">{t('billFilterWithout')}</option>
+          </select>
+        </div>
         {currencyOptions.length > 1 && (
           <div>
             <label
@@ -484,6 +514,9 @@ export default function ExpensesPage() {
               <th className="p-3 text-start text-xs font-medium uppercase text-muted-foreground">
                 {t('status')}
               </th>
+              <th className="p-3 text-start text-xs font-medium uppercase text-muted-foreground">
+                {t('bills')}
+              </th>
               <th className="p-3 text-end text-xs font-medium uppercase text-muted-foreground">
                 {tInventory('actions')}
               </th>
@@ -534,6 +567,17 @@ export default function ExpensesPage() {
                   ) : (
                     <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                       {expense.status === 'voided' ? t('statusVoided') : t('statusReplaced')}
+                    </span>
+                  )}
+                </td>
+                <td className="whitespace-nowrap p-3 text-sm" data-testid="expense-row-bills">
+                  {(expense.bill_count ?? 0) > 0 ? (
+                    <span className="inline-flex items-center gap-1 text-foreground">
+                      <Paperclip size={14} /> {expense.bill_count}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-amber-700 dark:text-amber-400">
+                      {t('billMissing')}
                     </span>
                   )}
                 </td>
@@ -632,6 +676,7 @@ export default function ExpensesPage() {
           onClose={() => setWorkflow(null)}
           onChanged={refresh}
           onCategoryCreated={(category) => setCategories((previous) => [...previous, category])}
+          onBillsChanged={refresh}
           onSaved={(saved) => {
             refresh();
             setWorkflow({ mode: 'detail', expense: saved, initialView: 'main' });

@@ -566,7 +566,31 @@
     "permissionDenied": "您沒有檢視支出的權限。",
     "description": "說明",
     "paymentRecorded": "已記錄付款。",
-    "reversalRecorded": "已沖正付款。"
+    "reversalRecorded": "已沖正付款。",
+    "bills": "單據",
+    "billMissing": "無單據",
+    "attachBill": "附加單據",
+    "attachingBill": "正在附加…",
+    "billsEmpty": "尚未附加單據。",
+    "billsHint": "相片或 PDF，每個不超過 5 MB，每筆支出最多 {max} 個。",
+    "billRemove": "移除單據",
+    "billRemoveConfirm": "要移除此單據嗎？移除紀錄會保留在稽核日誌中。",
+    "billRemoveFailed": "無法移除單據。",
+    "billDownload": "下載",
+    "billView": "檢視單據",
+    "billsLoadFailed": "無法載入單據。",
+    "billUploadFailed": "無法附加單據。",
+    "billTooLarge": "此檔案超過 5 MB。",
+    "billUnsupported": "請使用 JPG、PNG、WebP 或 PDF 檔案。",
+    "billLimitReached": "每筆支出最多可有 {max} 張單據。",
+    "billsReadOnly": "已作廢或已取代的支出無法變更單據。",
+    "billFilterAny": "全部",
+    "billFilterWith": "有單據",
+    "billFilterWithout": "缺少單據",
+    "shiftBillsTitle": "本班現金支出",
+    "shiftBillsEmpty": "此錢箱沒有支付現金支出。",
+    "shiftBillsMissing": "無單據：{count}",
+    "shiftBillReversal": "已沖銷"
   },
   "inventory": {
     "tabSupplies": "庫存",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect 即時報表",
       "ai_mcp": "本機 MCP 伺服器",
       "partner": "外送合作夥伴",
-      "delivery_job": "外送任務"
+      "delivery_job": "外送任務",
+      "expense_bill": "支出單據"
     },
     "verb": {
       "created": "已建立",

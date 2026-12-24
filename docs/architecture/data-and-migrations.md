@@ -237,6 +237,19 @@ created the first time codes are listed or sent, for every active table. Both ta
 backups and JSON exports, and a restore or import leaves them alone: the printed codes are physical.
 Deleting a table removes its code; archiving it replaces the token and switches the code off.
 
+## Expense bill tables
+
+The `add_expense_attachments` migration (version 153) adds `expense_attachment_files`, which holds
+each bill's bytes as a `BLOB` keyed by SHA-256, and `expense_attachments`, which links a file to an
+expense with its name, who attached it, and `removed_at` and `removed_by` once removed. A replacement
+expense gets new link rows to the same files, so the bytes are stored once. Links are never deleted
+by the app; a removed bill keeps its row for the audit trail.
+
+Because the bytes are in `flo.db`, database backups, cloud backups and restore carry bills with the
+rest of the store. A JSON export leaves out both tables, since it cannot carry binary data, and a
+JSON import never writes them. After an import replaces expenses, links to expenses that no longer
+exist and files no link points at are deleted, so the import adds no foreign-key violations.
+
 ## Archived and anonymized records
 
 | Record                                               | Archived when                      |

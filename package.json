@@ -419,7 +419,7 @@
     "test:pos-home-view": "tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/pos-home-view.test.ts",
     "test:db-timing": "tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/db-timing.test.ts",
     "test:supplies-service": "node tests/run-electron-node-test.cjs tests/supplies-service.test.ts",
-    "test:expenses": "tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/expense-attempt.test.ts && node tests/run-electron-node-test.cjs tests/expense-records.test.ts && node tests/run-electron-node-test.cjs tests/expense-api.test.ts && node tests/run-electron-node-test.cjs tests/expense-payments.test.ts",
+    "test:expenses": "tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/expense-attempt.test.ts && node tests/run-electron-node-test.cjs tests/expense-records.test.ts && node tests/run-electron-node-test.cjs tests/expense-api.test.ts && node tests/run-electron-node-test.cjs tests/expense-payments.test.ts && node tests/run-electron-node-test.cjs tests/expense-bills.test.ts",
     "test:recipe-order-lifecycle": "node tests/run-electron-node-test.cjs tests/recipe-order-lifecycle.test.ts",
     "test:ingredient-cost": "node tests/run-electron-node-test.cjs tests/ingredient-cost-lifecycle.test.ts",
     "test:receipt-column-oracle": "tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/receipt-column-oracle.test.ts",

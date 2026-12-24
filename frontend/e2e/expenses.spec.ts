@@ -154,6 +154,44 @@ test('creating an expense records only the obligation and opens its detail unpai
   expect(row.due_minor).toBe(EXPENSE_MINOR);
 });
 
+test('a bill attached in the detail view is previewed, counted on the row, and filterable', async ({
+  page,
+}) => {
+  await ownerAuth(page);
+  await signIn(page, 'owner@flo.local');
+  await page.goto(`${BASE}/expenses`);
+  const row = page.locator(`[data-testid="expense-row"][data-expense-id="${expenseId}"]`);
+  await expect(row).toBeVisible({ timeout: 20000 });
+  await expect(row.getByTestId('expense-row-bills')).toContainText('No bill');
+  await row.getByTestId('expense-open-detail').click();
+  await expect(page.getByTestId('expense-bills-empty')).toBeVisible({ timeout: 15000 });
+
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page
+    .getByTestId('expense-bill-input')
+    .setInputFiles({ name: 'grocery-receipt.png', mimeType: 'image/png', buffer: png });
+  const billRow = page.getByTestId('expense-bill-row');
+  await expect(billRow).toHaveCount(1, { timeout: 15000 });
+  await expect(billRow).toContainText('grocery-receipt.jpg');
+  await billRow.getByTestId('expense-bill-thumbnail').click();
+  await expect(page.getByTestId('expense-bill-viewer').locator('img')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  const bills = await page.request.get(`${BASE}/api/expenses/${expenseId}/bills`, {
+    headers: { Authorization: `Bearer ${ownerToken}` },
+  });
+  expect((await bills.json()).bills).toHaveLength(1);
+  const missing = await page.request.get(`${BASE}/api/expenses?bills=without&limit=100`, {
+    headers: { Authorization: `Bearer ${ownerToken}` },
+  });
+  expect(
+    (await missing.json()).expenses.some((expense: { id: string }) => expense.id === expenseId),
+  ).toBe(false);
+});
+
 test('recording a card payment settles the balance through the ledger', async ({ page }) => {
   await ownerAuth(page);
   await signIn(page, 'owner@flo.local');

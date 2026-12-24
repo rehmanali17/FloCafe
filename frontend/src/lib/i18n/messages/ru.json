@@ -566,7 +566,31 @@
     "permissionDenied": "У вас нет прав на просмотр расходов.",
     "description": "Описание",
     "paymentRecorded": "Платёж записан.",
-    "reversalRecorded": "Платёж отменён."
+    "reversalRecorded": "Платёж отменён.",
+    "bills": "Чеки",
+    "billMissing": "Нет чека",
+    "attachBill": "Прикрепить чек",
+    "attachingBill": "Прикрепление…",
+    "billsEmpty": "Чеки ещё не прикреплены.",
+    "billsHint": "Фото или PDF, до 5 МБ каждый, не более {max} на расход.",
+    "billRemove": "Удалить чек",
+    "billRemoveConfirm": "Удалить этот чек? Удаление сохранится в журнале аудита.",
+    "billRemoveFailed": "Не удалось удалить чек.",
+    "billDownload": "Скачать",
+    "billView": "Открыть чек",
+    "billsLoadFailed": "Не удалось загрузить чеки.",
+    "billUploadFailed": "Не удалось прикрепить чек.",
+    "billTooLarge": "Файл больше 5 МБ.",
+    "billUnsupported": "Используйте файл JPG, PNG, WebP или PDF.",
+    "billLimitReached": "У расхода может быть не более {max} чеков.",
+    "billsReadOnly": "Чеки аннулированного или заменённого расхода изменить нельзя.",
+    "billFilterAny": "Все",
+    "billFilterWith": "С чеком",
+    "billFilterWithout": "Без чека",
+    "shiftBillsTitle": "Наличные расходы за смену",
+    "shiftBillsEmpty": "Из этой кассы не оплачивались наличные расходы.",
+    "shiftBillsMissing": "Без чека: {count}",
+    "shiftBillReversal": "Сторнировано"
   },
   "inventory": {
     "tabSupplies": "Расходные материалы",
@@ -4055,7 +4079,8 @@
       "connect": "Онлайн-отчёты FloConnect",
       "ai_mcp": "Локальный MCP-сервер",
       "partner": "Партнёр по доставке",
-      "delivery_job": "Заказ на доставку"
+      "delivery_job": "Заказ на доставку",
+      "expense_bill": "Чек расхода"
     },
     "verb": {
       "created": "Создано",

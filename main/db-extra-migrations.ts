@@ -362,3 +362,42 @@ export function migration150To152(getDb: () => Database.Database): Entry[] {
     { version: 152, name: 'add_ai_rich_answers', up: () => aiRichAnswers(getDb()) },
   ];
 }
+
+/**
+ * Migration 153: bills attached to expenses. File bytes are stored once per content hash so
+ * a replacement expense can share its predecessor's bills; links are soft-removed, never deleted.
+ */
+export function expenseAttachments(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS expense_attachment_files (
+      sha256 TEXT PRIMARY KEY CHECK (length(sha256) = 64),
+      mime_type TEXT NOT NULL
+        CHECK (mime_type IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')),
+      size_bytes INTEGER NOT NULL CHECK (size_bytes > 0),
+      data BLOB NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS expense_attachments (
+      id TEXT PRIMARY KEY,
+      expense_id TEXT NOT NULL REFERENCES expenses(id),
+      file_sha256 TEXT NOT NULL REFERENCES expense_attachment_files(sha256),
+      file_name TEXT NOT NULL,
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      removed_at TEXT,
+      removed_by TEXT REFERENCES users(id),
+      CHECK ((removed_at IS NULL) = (removed_by IS NULL))
+    );
+    CREATE INDEX IF NOT EXISTS idx_expense_attachments_expense
+      ON expense_attachments(expense_id, created_at, id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_expense_attachments_live_file
+      ON expense_attachments(expense_id, file_sha256) WHERE removed_at IS NULL;
+  `);
+}
+
+export function migrationsFrom150(getDb: () => Database.Database): Entry[] {
+  return [
+    ...migration150To152(getDb),
+    { version: 153, name: 'add_expense_attachments', up: () => expenseAttachments(getDb()) },
+  ];
+}

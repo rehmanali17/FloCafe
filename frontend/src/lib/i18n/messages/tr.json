@@ -566,7 +566,31 @@
     "permissionDenied": "Giderleri görme izniniz yok.",
     "description": "Açıklama",
     "paymentRecorded": "Ödeme kaydedildi.",
-    "reversalRecorded": "Ödeme geri alındı."
+    "reversalRecorded": "Ödeme geri alındı.",
+    "bills": "Fişler",
+    "billMissing": "Fiş yok",
+    "attachBill": "Fiş ekle",
+    "attachingBill": "Ekleniyor…",
+    "billsEmpty": "Henüz fiş eklenmedi.",
+    "billsHint": "Fotoğraf veya PDF, her biri en fazla 5 MB, gider başına en çok {max} adet.",
+    "billRemove": "Fişi kaldır",
+    "billRemoveConfirm": "Bu fiş kaldırılsın mı? Kaldırma işlemi denetim kaydında kalır.",
+    "billRemoveFailed": "Fiş kaldırılamadı.",
+    "billDownload": "İndir",
+    "billView": "Fişi görüntüle",
+    "billsLoadFailed": "Fişler yüklenemedi.",
+    "billUploadFailed": "Fiş eklenemedi.",
+    "billTooLarge": "Bu dosya 5 MB'tan büyük.",
+    "billUnsupported": "JPG, PNG, WebP veya PDF dosyası kullanın.",
+    "billLimitReached": "Bir giderin en fazla {max} fişi olabilir.",
+    "billsReadOnly": "İptal edilmiş veya değiştirilmiş bir giderin fişleri değiştirilemez.",
+    "billFilterAny": "Tümü",
+    "billFilterWith": "Fişli",
+    "billFilterWithout": "Fiş eksik",
+    "shiftBillsTitle": "Bu vardiyanın nakit giderleri",
+    "shiftBillsEmpty": "Bu kasadan nakit gider ödenmedi.",
+    "shiftBillsMissing": "Fişsiz: {count}",
+    "shiftBillReversal": "Ters kaydedildi"
   },
   "inventory": {
     "tabSupplies": "Sarf malzemeleri",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect canlı raporlar",
       "ai_mcp": "Yerel MCP sunucusu",
       "partner": "Teslimat ortağı",
-      "delivery_job": "Teslimat işi"
+      "delivery_job": "Teslimat işi",
+      "expense_bill": "Gider fişi"
     },
     "verb": {
       "created": "Oluşturuldu",

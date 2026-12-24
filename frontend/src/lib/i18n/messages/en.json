@@ -566,7 +566,31 @@
     "permissionDenied": "You do not have permission to view expenses.",
     "description": "Description",
     "paymentRecorded": "Payment recorded.",
-    "reversalRecorded": "Payment reversed."
+    "reversalRecorded": "Payment reversed.",
+    "bills": "Bills",
+    "billMissing": "No bill",
+    "attachBill": "Attach bill",
+    "attachingBill": "Attaching…",
+    "billsEmpty": "No bill attached yet.",
+    "billsHint": "Photo or PDF, up to 5 MB each, at most {max} per expense.",
+    "billRemove": "Remove bill",
+    "billRemoveConfirm": "Remove this bill? The removal stays in the audit log.",
+    "billRemoveFailed": "Couldn't remove the bill.",
+    "billDownload": "Download",
+    "billView": "View bill",
+    "billsLoadFailed": "Couldn't load the bills.",
+    "billUploadFailed": "Couldn't attach the bill.",
+    "billTooLarge": "This file is larger than 5 MB.",
+    "billUnsupported": "Use a JPG, PNG, WebP or PDF file.",
+    "billLimitReached": "An expense can have at most {max} bills.",
+    "billsReadOnly": "Bills can't be changed on a voided or replaced expense.",
+    "billFilterAny": "All",
+    "billFilterWith": "With bill",
+    "billFilterWithout": "Missing bill",
+    "shiftBillsTitle": "Cash expenses this shift",
+    "shiftBillsEmpty": "No cash expenses were paid from this drawer.",
+    "shiftBillsMissing": "Without a bill: {count}",
+    "shiftBillReversal": "Reversed"
   },
   "inventory": {
     "tabSupplies": "Supplies",
@@ -4125,7 +4149,8 @@
       "connect": "FloConnect live reports",
       "ai_mcp": "Local MCP server",
       "partner": "Delivery partner",
-      "delivery_job": "Delivery job"
+      "delivery_job": "Delivery job",
+      "expense_bill": "Expense bill"
     },
     "verb": {
       "created": "Created",

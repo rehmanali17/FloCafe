@@ -566,7 +566,31 @@
     "permissionDenied": "செலவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
     "description": "விவரம்",
     "paymentRecorded": "கட்டணம் பதிவுசெய்யப்பட்டது.",
-    "reversalRecorded": "கட்டணம் திரும்பப்பெறப்பட்டது."
+    "reversalRecorded": "கட்டணம் திரும்பப்பெறப்பட்டது.",
+    "bills": "பில்கள்",
+    "billMissing": "பில் இல்லை",
+    "attachBill": "பில்லை இணை",
+    "attachingBill": "இணைக்கிறது…",
+    "billsEmpty": "இன்னும் பில் எதுவும் இணைக்கப்படவில்லை.",
+    "billsHint": "புகைப்படம் அல்லது PDF, ஒவ்வொன்றும் 5 MB வரை, ஒரு செலவுக்கு அதிகபட்சம் {max}.",
+    "billRemove": "பில்லை நீக்கு",
+    "billRemoveConfirm": "இந்த பில்லை நீக்கவா? நீக்கியது தணிக்கைப் பதிவில் இருக்கும்.",
+    "billRemoveFailed": "பில்லை நீக்க முடியவில்லை.",
+    "billDownload": "பதிவிறக்கு",
+    "billView": "பில்லைப் பார்",
+    "billsLoadFailed": "பில்களை ஏற்ற முடியவில்லை.",
+    "billUploadFailed": "பில்லை இணைக்க முடியவில்லை.",
+    "billTooLarge": "இந்தக் கோப்பு 5 MB-ஐ விடப் பெரியது.",
+    "billUnsupported": "JPG, PNG, WebP அல்லது PDF கோப்பைப் பயன்படுத்தவும்.",
+    "billLimitReached": "ஒரு செலவுக்கு அதிகபட்சம் {max} பில்கள் இருக்கலாம்.",
+    "billsReadOnly": "ரத்துசெய்த அல்லது மாற்றப்பட்ட செலவின் பில்களை மாற்ற முடியாது.",
+    "billFilterAny": "அனைத்தும்",
+    "billFilterWith": "பில்லுடன்",
+    "billFilterWithout": "பில் இல்லாதவை",
+    "shiftBillsTitle": "இந்த ஷிஃப்ட்டின் ரொக்கச் செலவுகள்",
+    "shiftBillsEmpty": "இந்த டிராயரிலிருந்து ரொக்கச் செலவு எதுவும் செலுத்தப்படவில்லை.",
+    "shiftBillsMissing": "பில் இல்லாதவை: {count}",
+    "shiftBillReversal": "திருப்பப்பட்டது"
   },
   "inventory": {
     "tabSupplies": "பொருட்கள்",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect நேரலை அறிக்கைகள்",
       "ai_mcp": "உள்ளூர் MCP சேவையகம்",
       "partner": "விநியோக கூட்டாளர்",
-      "delivery_job": "விநியோகப் பணி"
+      "delivery_job": "விநியோகப் பணி",
+      "expense_bill": "செலவு பில்"
     },
     "verb": {
       "created": "உருவாக்கப்பட்டது",

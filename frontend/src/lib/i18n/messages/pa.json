@@ -566,7 +566,31 @@
     "permissionDenied": "ਤੁਹਾਨੂੰ ਖਰਚੇ ਦੇਖਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ।",
     "description": "ਵੇਰਵਾ",
     "paymentRecorded": "ਭੁਗਤਾਨ ਦਰਜ ਕੀਤਾ ਗਿਆ।",
-    "reversalRecorded": "ਭੁਗਤਾਨ ਵਾਪਸ ਕੀਤਾ ਗਿਆ।"
+    "reversalRecorded": "ਭੁਗਤਾਨ ਵਾਪਸ ਕੀਤਾ ਗਿਆ।",
+    "bills": "ਬਿੱਲ",
+    "billMissing": "ਕੋਈ ਬਿੱਲ ਨਹੀਂ",
+    "attachBill": "ਬਿੱਲ ਨੱਥੀ ਕਰੋ",
+    "attachingBill": "ਨੱਥੀ ਹੋ ਰਿਹਾ ਹੈ…",
+    "billsEmpty": "ਅਜੇ ਕੋਈ ਬਿੱਲ ਨੱਥੀ ਨਹੀਂ।",
+    "billsHint": "ਫ਼ੋਟੋ ਜਾਂ PDF, ਹਰੇਕ 5 MB ਤੱਕ, ਪ੍ਰਤੀ ਖ਼ਰਚ ਵੱਧ ਤੋਂ ਵੱਧ {max}।",
+    "billRemove": "ਬਿੱਲ ਹਟਾਓ",
+    "billRemoveConfirm": "ਇਹ ਬਿੱਲ ਹਟਾਉਣਾ ਹੈ? ਹਟਾਉਣ ਦਾ ਰਿਕਾਰਡ ਆਡਿਟ ਲੌਗ ਵਿੱਚ ਰਹੇਗਾ।",
+    "billRemoveFailed": "ਬਿੱਲ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।",
+    "billDownload": "ਡਾਊਨਲੋਡ ਕਰੋ",
+    "billView": "ਬਿੱਲ ਵੇਖੋ",
+    "billsLoadFailed": "ਬਿੱਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।",
+    "billUploadFailed": "ਬਿੱਲ ਨੱਥੀ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+    "billTooLarge": "ਇਹ ਫ਼ਾਈਲ 5 MB ਤੋਂ ਵੱਡੀ ਹੈ।",
+    "billUnsupported": "JPG, PNG, WebP ਜਾਂ PDF ਫ਼ਾਈਲ ਵਰਤੋ।",
+    "billLimitReached": "ਇੱਕ ਖ਼ਰਚ ਦੇ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਬਿੱਲ ਹੋ ਸਕਦੇ ਹਨ।",
+    "billsReadOnly": "ਰੱਦ ਜਾਂ ਬਦਲੇ ਗਏ ਖ਼ਰਚ ਦੇ ਬਿੱਲ ਬਦਲੇ ਨਹੀਂ ਜਾ ਸਕਦੇ।",
+    "billFilterAny": "ਸਾਰੇ",
+    "billFilterWith": "ਬਿੱਲ ਸਮੇਤ",
+    "billFilterWithout": "ਬਿੱਲ ਗੁੰਮ",
+    "shiftBillsTitle": "ਇਸ ਸ਼ਿਫ਼ਟ ਦੇ ਨਕਦ ਖ਼ਰਚ",
+    "shiftBillsEmpty": "ਇਸ ਦਰਾਜ਼ ਤੋਂ ਕੋਈ ਨਕਦ ਖ਼ਰਚ ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ।",
+    "shiftBillsMissing": "ਬਿਨਾਂ ਬਿੱਲ: {count}",
+    "shiftBillReversal": "ਉਲਟਾਇਆ ਗਿਆ"
   },
   "inventory": {
     "tabSupplies": "ਸਪਲਾਈ",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect ਲਾਈਵ ਰਿਪੋਰਟਾਂ",
       "ai_mcp": "ਸਥਾਨਕ MCP ਸਰਵਰ",
       "partner": "ਡਿਲੀਵਰੀ ਭਾਈਵਾਲ",
-      "delivery_job": "ਡਿਲੀਵਰੀ ਕੰਮ"
+      "delivery_job": "ਡਿਲੀਵਰੀ ਕੰਮ",
+      "expense_bill": "ਖ਼ਰਚ ਦਾ ਬਿੱਲ"
     },
     "verb": {
       "created": "ਬਣਾਇਆ ਗਿਆ",

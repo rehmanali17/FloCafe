@@ -197,6 +197,8 @@ export const STAFF_ACTIVITY_COLUMNS: readonly (readonly [table: string, column: 
   ['expense_categories', 'created_by'],
   ['expense_categories', 'updated_by'],
   ['expense_mutations', 'actor_user_id'],
+  ['expense_attachments', 'created_by'],
+  ['expense_attachments', 'removed_by'],
   ['inventory_movements', 'actor_user_id'],
   ['inventory_movements', 'imported_by_user_id'],
   ['inventory_movements', 'source_actor_user_id'],

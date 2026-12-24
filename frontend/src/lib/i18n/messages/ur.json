@@ -566,7 +566,31 @@
     "permissionDenied": "آپ کو اخراجات دیکھنے کی اجازت نہیں۔",
     "description": "تفصیل",
     "paymentRecorded": "ادائیگی درج ہو گئی۔",
-    "reversalRecorded": "ادائیگی واپس کر دی گئی۔"
+    "reversalRecorded": "ادائیگی واپس کر دی گئی۔",
+    "bills": "رسیدیں",
+    "billMissing": "کوئی رسید نہیں",
+    "attachBill": "رسید منسلک کریں",
+    "attachingBill": "منسلک کی جا رہی ہے…",
+    "billsEmpty": "ابھی تک کوئی رسید منسلک نہیں۔",
+    "billsHint": "تصویر یا PDF، ہر ایک 5 MB تک، فی خرچ زیادہ سے زیادہ {max}۔",
+    "billRemove": "رسید ہٹائیں",
+    "billRemoveConfirm": "یہ رسید ہٹائیں؟ ہٹانے کا ریکارڈ آڈٹ لاگ میں رہے گا۔",
+    "billRemoveFailed": "رسید ہٹائی نہیں جا سکی۔",
+    "billDownload": "ڈاؤن لوڈ",
+    "billView": "رسید دیکھیں",
+    "billsLoadFailed": "رسیدیں لوڈ نہیں ہو سکیں۔",
+    "billUploadFailed": "رسید منسلک نہیں ہو سکی۔",
+    "billTooLarge": "یہ فائل 5 MB سے بڑی ہے۔",
+    "billUnsupported": "JPG، PNG، WebP یا PDF فائل استعمال کریں۔",
+    "billLimitReached": "ایک خرچ کی زیادہ سے زیادہ {max} رسیدیں ہو سکتی ہیں۔",
+    "billsReadOnly": "منسوخ یا تبدیل شدہ خرچ کی رسیدیں تبدیل نہیں کی جا سکتیں۔",
+    "billFilterAny": "سب",
+    "billFilterWith": "رسید کے ساتھ",
+    "billFilterWithout": "رسید غائب",
+    "shiftBillsTitle": "اس شفٹ کے نقد اخراجات",
+    "shiftBillsEmpty": "اس دراز سے کوئی نقد خرچ ادا نہیں ہوا۔",
+    "shiftBillsMissing": "بغیر رسید: {count}",
+    "shiftBillReversal": "واپس کیا گیا"
   },
   "inventory": {
     "tabSupplies": "سامان",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect لائیو رپورٹس",
       "ai_mcp": "مقامی MCP سرور",
       "partner": "ڈیلیوری پارٹنر",
-      "delivery_job": "ڈیلیوری کام"
+      "delivery_job": "ڈیلیوری کام",
+      "expense_bill": "خرچ کی رسید"
     },
     "verb": {
       "created": "بنایا گیا",

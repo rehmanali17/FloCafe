@@ -566,7 +566,31 @@
     "permissionDenied": "आपको व्यय देखने की अनुमति नहीं है।",
     "description": "विवरण",
     "paymentRecorded": "भुगतान दर्ज हो गया।",
-    "reversalRecorded": "भुगतान वापस कर दिया गया।"
+    "reversalRecorded": "भुगतान वापस कर दिया गया।",
+    "bills": "बिल",
+    "billMissing": "कोई बिल नहीं",
+    "attachBill": "बिल संलग्न करें",
+    "attachingBill": "संलग्न हो रहा है…",
+    "billsEmpty": "अभी तक कोई बिल संलग्न नहीं है।",
+    "billsHint": "फ़ोटो या PDF, हर एक 5 MB तक, प्रति खर्च अधिकतम {max}।",
+    "billRemove": "बिल हटाएँ",
+    "billRemoveConfirm": "यह बिल हटाएँ? हटाने का रिकॉर्ड ऑडिट लॉग में रहेगा।",
+    "billRemoveFailed": "बिल हटाया नहीं जा सका।",
+    "billDownload": "डाउनलोड करें",
+    "billView": "बिल देखें",
+    "billsLoadFailed": "बिल लोड नहीं हो सके।",
+    "billUploadFailed": "बिल संलग्न नहीं हो सका।",
+    "billTooLarge": "यह फ़ाइल 5 MB से बड़ी है।",
+    "billUnsupported": "JPG, PNG, WebP या PDF फ़ाइल का उपयोग करें।",
+    "billLimitReached": "एक खर्च में अधिकतम {max} बिल हो सकते हैं।",
+    "billsReadOnly": "रद्द या बदले गए खर्च के बिल बदले नहीं जा सकते।",
+    "billFilterAny": "सभी",
+    "billFilterWith": "बिल सहित",
+    "billFilterWithout": "बिल गायब",
+    "shiftBillsTitle": "इस शिफ़्ट के नकद खर्च",
+    "shiftBillsEmpty": "इस दराज़ से कोई नकद खर्च नहीं चुकाया गया।",
+    "shiftBillsMissing": "बिना बिल: {count}",
+    "shiftBillReversal": "उलटा गया"
   },
   "inventory": {
     "tabSupplies": "आपूर्ति",
@@ -4055,7 +4079,8 @@
       "connect": "FloConnect लाइव रिपोर्ट",
       "ai_mcp": "लोकल MCP सर्वर",
       "partner": "डिलीवरी पार्टनर",
-      "delivery_job": "डिलीवरी कार्य"
+      "delivery_job": "डिलीवरी कार्य",
+      "expense_bill": "खर्च बिल"
     },
     "verb": {
       "created": "बनाया गया",
