@@ -46,7 +46,6 @@ const SPEC_WEIGHTS = Object.freeze({
   'e2e/qa-settings-receipts-printers.spec.ts': 103,
   'e2e/layout-integrity.spec.ts': 55,
   'e2e/orders-master-detail.spec.ts': 55,
-  'e2e/equal-share-payments.spec.ts': 49,
   'e2e/guided-tour.spec.ts': 46,
   'e2e/settings-request-budget.spec.ts': 42,
   'e2e/checkout-discounts-disabled.spec.ts': 39,

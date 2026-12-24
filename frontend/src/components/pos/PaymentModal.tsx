@@ -12,8 +12,6 @@ import {
   Send,
   ChevronDown,
   Users,
-  Minus,
-  Plus,
   Printer,
   ShieldAlert,
   Tag,
@@ -26,11 +24,7 @@ import api, {
 } from '@/lib/api';
 import toast from 'react-hot-toast';
 import type { Bill, Order } from '@/lib/types';
-import {
-  SplitCheckModal,
-  MIN_CHECKS as MIN_EQUAL_SHARE_PAYERS,
-  MAX_CHECKS as MAX_EQUAL_SHARE_PAYERS,
-} from '@/components/pos/SplitCheckModal';
+import { SplitCheckModal } from '@/components/pos/SplitCheckModal';
 import { resolveTaxComponents } from '@/lib/printer/tax-components';
 import { useCartStore } from '@/store/cart';
 import { useConfirm } from '@/hooks/use-confirm';
@@ -79,7 +73,6 @@ import {
   type DiscountType,
 } from '@/lib/discount-settings';
 import { createPaymentIdempotencyKey } from '@/lib/payment-idempotency';
-import { allocateEqualShares } from '@/lib/money';
 import { parseAppliedCharges, type AppliedCharge } from '@/lib/charges';
 import { useChargesStore, chargesForOrderType } from '@/store/charges';
 import {
@@ -125,16 +118,6 @@ type AmountTarget =
   | { kind: 'wallet' }
   | { kind: 'discount' }
   | null;
-
-// One equal share written into a tender row, and the balance and payer count it
-// was sized from so a later change can withdraw it.
-type AppliedEqualShare = {
-  index: number;
-  amountMinor: number;
-  amountInput: string;
-  balanceMinor: number;
-  payers: number;
-};
 
 // One payment request frozen at submission. The backend hashes the bill, the
 // payment lines and the customer, so a retry that changes any of them conflicts
@@ -499,21 +482,6 @@ export default function PaymentModal({
   const [splitCheckBill, setSplitCheckBill] = useState<Bill | null>(null);
   const [chargeStateUncertain, setChargeStateUncertain] = useState(false);
   const [splitSectionCollapsed, setSplitSectionCollapsed] = useState(false);
-  const [showEqualShare, setShowEqualShare] = useState(false);
-  // Session-only remaining payer count: reopening the dialog asks again rather
-  // than remembering who has paid.
-  const [equalSharePayers, setEqualSharePayers] = useState(() =>
-    String(
-      Math.min(
-        MAX_EQUAL_SHARE_PAYERS,
-        Math.max(MIN_EQUAL_SHARE_PAYERS, Number(bill.order?.guest_count) || MIN_EQUAL_SHARE_PAYERS),
-      ),
-    ),
-  );
-  const [equalShareNotice, setEqualShareNotice] = useState<'lastPayer' | 'invalidated' | null>(
-    null,
-  );
-  const [appliedEqualShare, setAppliedEqualShare] = useState<AppliedEqualShare | null>(null);
   useEffect(() => {
     void loadCharges();
   }, [loadCharges]);
@@ -769,20 +737,6 @@ export default function PaymentModal({
       setAutoFilledSingleIndex(null);
       setWalletAmount(walletInputFromAttempt(restored));
       setAmountTarget(targetFromAttempt(restored, restoredRows));
-      setAppliedEqualShare(null);
-      setShowEqualShare(false);
-      setEqualShareNotice(null);
-      setEqualSharePayers(
-        String(
-          Math.min(
-            MAX_EQUAL_SHARE_PAYERS,
-            Math.max(
-              MIN_EQUAL_SHARE_PAYERS,
-              Number(bill.order?.guest_count) || MIN_EQUAL_SHARE_PAYERS,
-            ),
-          ),
-        ),
-      );
       setSplitCheckOrder(null);
       setSplitCheckBill(null);
       setSplitOpenReason(null);
@@ -1052,59 +1006,8 @@ export default function PaymentModal({
   const totalPayment = totalPaymentMinor / minorFactor;
   const nonCashExceedsBalance = nonCashTotalMinor > remainingMinor;
 
-  // Equal shares divide the remaining authoritative balance in the tenant's
-  // smallest unit, so no share is created or lost to rounding.
-  const equalShareCount = /^\d+$/.test(equalSharePayers.trim())
-    ? Number(equalSharePayers.trim())
-    : 0;
-  const equalShareCountInRange =
-    equalShareCount >= MIN_EQUAL_SHARE_PAYERS && equalShareCount <= MAX_EQUAL_SHARE_PAYERS;
-  const equalShareShares =
-    equalShareCountInRange && equalShareCount <= remainingMinor
-      ? allocateEqualShares(remainingMinor, equalShareCount)
-      : [];
-  const equalShareError = equalShareCountInRange
-    ? equalShareCount > remainingMinor
-      ? 'tooManyPayers'
-      : null
-    : 'invalidCount';
-  const equalShareSharesDiffer =
-    equalShareShares.length > 1 &&
-    equalShareShares[0] !== equalShareShares[equalShareShares.length - 1];
   const hasSplitChecksPanel =
     splitSettingState === 'error' || (splitSettingState === 'ready' && splitChecksEnabled);
-  const canDecrementEqualShare =
-    !processing &&
-    !attemptLocked &&
-    !justPaid &&
-    !billReadOnly &&
-    !(equalSharePayers.trim() !== '' && Number(equalSharePayers) <= MIN_EQUAL_SHARE_PAYERS);
-  const canIncrementEqualShare =
-    !processing &&
-    !attemptLocked &&
-    !justPaid &&
-    !billReadOnly &&
-    !(equalSharePayers.trim() !== '' && Number(equalSharePayers) >= MAX_EQUAL_SHARE_PAYERS);
-  const stepEqualSharePayers = (delta: -1 | 1) => {
-    if (processing || attemptLocked || justPaid || billReadOnly) return;
-    const trimmed = equalSharePayers.trim();
-    const parsed = Number(trimmed);
-    if (!trimmed || !Number.isFinite(parsed)) {
-      setEqualSharePayers(String(MIN_EQUAL_SHARE_PAYERS));
-      return;
-    }
-    const next =
-      delta < 0
-        ? Math.max(MIN_EQUAL_SHARE_PAYERS, Math.min(MAX_EQUAL_SHARE_PAYERS, Math.ceil(parsed) - 1))
-        : Math.min(
-            MAX_EQUAL_SHARE_PAYERS,
-            Math.max(MIN_EQUAL_SHARE_PAYERS, Math.floor(parsed) + 1),
-          );
-    setEqualSharePayers(String(next));
-  };
-  const minorToStored = (minor: number) => minor / minorFactor;
-  const equalShareConflict =
-    walletAmt > 0 || payments.filter((row) => (parseFloat(row.amount) || 0) > 0).length > 1;
 
   const tenderLabel = (payment: Payment) => {
     const builtIn = PAYMENT_METHODS.find(
@@ -1114,138 +1017,10 @@ export default function PaymentModal({
     return builtIn ? t(BUILT_IN_PAYMENT_KEYS[builtIn.key]) : custom?.name || tCommon('unknown');
   };
 
-  const equalShareStateRef = useRef({
-    billId: bill.id,
-    remainingMinor,
-    equalShareCount,
-    payments,
-    walletAmount,
-    processing,
-    attemptLocked,
-  });
-  useEffect(() => {
-    equalShareStateRef.current = {
-      billId: bill.id,
-      remainingMinor,
-      equalShareCount,
-      payments,
-      walletAmount,
-      processing,
-      attemptLocked,
-    };
-  }, [bill.id, remainingMinor, equalShareCount, payments, walletAmount, processing, attemptLocked]);
-
-  const applyEqualShare = async (index: number) => {
-    const shareMinor = equalShareShares[0];
-    if (processing || attemptLocked || justPaid || billReadOnly || shareMinor === undefined) return;
-    const amountInput = String(toDisplayUnit(minorToStored(shareMinor)));
-    const replacing = payments.filter(
-      (row, rowIndex) =>
-        (parseFloat(row.amount) || 0) > 0 &&
-        (rowIndex !== index || (paymentsTouched && row.amount !== amountInput)),
-    );
-    const needsConfirmation = replacing.length > 0 || walletAmt > 0;
-    if (needsConfirmation) {
-      const entries = replacing.map(
-        (row) => `${tenderLabel(row)}: ${currencyFmt(toStoredUnit(Number(row.amount)))}`,
-      );
-      if (walletAmt > 0) entries.push(`${t('loyaltyWallet')}: ${currencyFmt(walletAmt)}`);
-      const snapshot = equalShareStateRef.current;
-      const accepted = await confirm(`${t('equalShareConflicts')}\n${entries.join('\n')}`, {
-        confirmLabel: tCommon('clear'),
-      });
-      const current = equalShareStateRef.current;
-      if (
-        !accepted ||
-        current.billId !== snapshot.billId ||
-        current.remainingMinor !== snapshot.remainingMinor ||
-        current.equalShareCount !== snapshot.equalShareCount ||
-        current.payments !== snapshot.payments ||
-        current.walletAmount !== snapshot.walletAmount ||
-        current.processing ||
-        current.attemptLocked
-      )
-        return;
-    }
-    setAutoFilledSingleIndex(null);
-    setPaymentsTouched(true);
-    setPayments((rows) =>
-      rows.map((row, rowIndex) => {
-        if (rowIndex === index)
-          return {
-            ...row,
-            amount: amountInput,
-            ...(needsConfirmation ? { transaction_id: '' } : {}),
-          };
-        return needsConfirmation && (parseFloat(row.amount) || 0) > 0
-          ? { ...row, amount: '', transaction_id: '' }
-          : row;
-      }),
-    );
-    if (needsConfirmation) setWalletAmount('');
-    setAmountTarget({ kind: 'payment', index });
-    setAppliedEqualShare({
-      index,
-      amountMinor: shareMinor,
-      amountInput,
-      balanceMinor: remainingMinor,
-      payers: equalShareCount,
-    });
-    setEqualShareNotice(null);
-  };
-
-  // The payer who just paid is done, so the count drops by one. The last payer
-  // collects the balance the ordinary way instead of through the shortcut.
-  const advanceEqualShare = (applied: AppliedEqualShare) => {
-    const payersRemaining = applied.payers - 1;
-    setAppliedEqualShare(null);
-    setPayments((rows) =>
-      rows.map((row, index) =>
-        index === applied.index && row.amount === applied.amountInput
-          ? { ...row, amount: '', transaction_id: '' }
-          : row,
-      ),
-    );
-    if (payersRemaining >= MIN_EQUAL_SHARE_PAYERS) {
-      setEqualSharePayers(String(payersRemaining));
-      setEqualShareNotice(null);
-    } else {
-      setShowEqualShare(false);
-      setEqualShareNotice('lastPayer');
-    }
-  };
-
-  // A share sized for a balance or payer count that has since moved on is
-  // withdrawn so the cashier reviews the new preview; an amount the cashier
-  // typed themselves is left alone. Reconciled during render, like the balance
-  // rescale above, so the stale share never reaches a paint.
-  if (
-    !billIdChanged &&
-    appliedEqualShare &&
-    (appliedEqualShare.balanceMinor !== remainingMinor ||
-      appliedEqualShare.payers !== equalShareCount) &&
-    !(
-      attemptLocked &&
-      pendingAttempt &&
-      attemptTotalMinor(pendingAttempt) === appliedEqualShare.amountMinor
-    )
-  ) {
-    setAppliedEqualShare(null);
-    setEqualShareNotice('invalidated');
-    setPayments((rows) =>
-      rows.map((row, index) =>
-        index === appliedEqualShare.index && row.amount === appliedEqualShare.amountInput
-          ? { ...row, amount: '' }
-          : row,
-      ),
-    );
-  }
-
   const updatePaymentAmount = (idx: number, value: string) => {
     if (attemptLocked || justPaid || billReadOnly) return;
     setPaymentsTouched(true);
     setAutoFilledSingleIndex(null);
-    setAppliedEqualShare((current) => (current?.index === idx ? null : current));
     setPayments((current) =>
       current.map((payment, index) => (index === idx ? { ...payment, amount: value } : payment)),
     );
@@ -1283,7 +1058,6 @@ export default function PaymentModal({
       setAutoFilledSingleIndex(null);
       setPaymentsTouched(true);
     }
-    setAppliedEqualShare(null);
     const dueDisplay = toDisplayUnit(dueMinor / minorFactor);
     setPayments(
       payments.map((payment, index) =>
@@ -1305,7 +1079,6 @@ export default function PaymentModal({
     ) {
       const dueMinor = Math.max(0, remainingMinor);
       const dueDisplay = toDisplayUnit(dueMinor / minorFactor);
-      setAppliedEqualShare(null);
       setAutoFilledSingleIndex(dueMinor > 0 ? idx : null);
       setPaymentsTouched(false);
       setPayments((current) =>
@@ -1765,14 +1538,6 @@ export default function PaymentModal({
           rows.map((row) => (row.transaction_id ? { ...row, transaction_id: '' } : row)),
         );
         if (onBillUpdate) onBillUpdate({ ...bill, ...updatedBill, order: bill.order });
-        // Only a committed equal share retires its payer, and only once.
-        if (
-          updatedBill.payment_status === 'partial' &&
-          appliedEqualShare &&
-          attemptTotalMinor(attempt) === appliedEqualShare.amountMinor
-        ) {
-          advanceEqualShare(appliedEqualShare);
-        }
         if (updatedBill.payment_status === 'partial') {
           toast.success(t('paymentRecorded'));
         } else {
@@ -3299,8 +3064,7 @@ export default function PaymentModal({
                 const label = tenderLabel(payment);
                 const Icon = builtIn?.icon;
                 const isFocused = amountTarget?.kind === 'payment' && amountTarget.index === idx;
-                const isAppliedShare = appliedEqualShare?.index === idx;
-                const isAllocated = (parseFloat(payment.amount) || 0) > 0 || isAppliedShare;
+                const isAllocated = (parseFloat(payment.amount) || 0) > 0;
                 const rowDisabled = controlsDisabled;
                 const rowClasses = getTenderRowClasses({
                   isFocused,
@@ -3342,11 +3106,6 @@ export default function PaymentModal({
                         />
                       </div>
                     </div>
-                    {isAppliedShare && (
-                      <p className="px-1 text-[11px] font-semibold text-brand dark:text-indigo-300">
-                        {t('equalShareBadge')}
-                      </p>
-                    )}
                   </div>
                 );
               })}
@@ -3400,8 +3159,7 @@ export default function PaymentModal({
                     const label = tenderLabel(payment);
                     const isFocused =
                       amountTarget?.kind === 'payment' && amountTarget.index === idx;
-                    const isAppliedShare = appliedEqualShare?.index === idx;
-                    const isAllocated = (parseFloat(payment.amount) || 0) > 0 || isAppliedShare;
+                    const isAllocated = (parseFloat(payment.amount) || 0) > 0;
                     const rowDisabled = controlsDisabled;
                     const rowClasses = getTenderRowClasses({
                       isFocused,
@@ -3442,11 +3200,6 @@ export default function PaymentModal({
                             />
                           </div>
                         </div>
-                        {isAppliedShare && (
-                          <p className="px-1 text-[11px] font-semibold text-brand dark:text-indigo-300">
-                            {t('equalShareBadge')}
-                          </p>
-                        )}
                       </div>
                     );
                   })}
@@ -3537,357 +3290,119 @@ export default function PaymentModal({
                   );
                 })()}
 
-              {/* Unified Split section (contained internally so even 20 Equal Share rows never grow Column 2) */}
-              {!justPaid && (remainingMinor > 0 || hasSplitChecksPanel) && (
+              {/* Split check section */}
+              {!justPaid && hasSplitChecksPanel && (
                 <div
                   className={`flex flex-col rounded-xl border border-border bg-card shadow-2xs max-lg:shrink-0 lg:flex-1 lg:overflow-hidden dark:border-white/10 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
-                    (
-                      hasSplitChecksPanel
-                        ? !splitSectionCollapsed
-                        : showEqualShare || Boolean(equalShareNotice)
-                    )
-                      ? 'lg:min-h-[168px]'
-                      : 'lg:min-h-[52px]'
+                    !splitSectionCollapsed ? 'lg:min-h-[168px]' : 'lg:min-h-[52px]'
                   }`}
                   data-testid="unified-split-card"
                 >
-                  {hasSplitChecksPanel ? (
-                    <button
-                      type="button"
-                      onClick={() => setSplitSectionCollapsed((collapsed) => !collapsed)}
-                      aria-expanded={!splitSectionCollapsed}
-                      className="touch-target w-full shrink-0 justify-between gap-3 bg-muted/45 px-3 text-start transition-colors hover:bg-muted/70 dark:bg-muted/25"
-                    >
-                      <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <Users size={15} className="text-brand dark:text-indigo-300" />
-                        {t('splitPayment')}
-                      </span>
-                      <ChevronDown
-                        size={16}
-                        className={`text-muted-foreground transition-transform ${!splitSectionCollapsed ? 'rotate-180' : ''}`}
-                      />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowEqualShare((open) => !open);
-                        setEqualShareNotice(null);
-                      }}
-                      aria-expanded={showEqualShare}
-                      className="touch-target w-full shrink-0 justify-between gap-3 bg-muted/45 px-3 text-start transition-colors hover:bg-muted/70 dark:bg-muted/25"
-                    >
-                      <span className="text-sm font-semibold text-foreground">
-                        {t('splitPaymentEqually')}
-                      </span>
-                      <ChevronDown
-                        size={16}
-                        className={`text-muted-foreground transition-transform ${showEqualShare ? 'rotate-180' : ''}`}
-                      />
-                    </button>
-                  )}
-
-                  {(!hasSplitChecksPanel || !splitSectionCollapsed) && (
+                  <button
+                    type="button"
+                    onClick={() => setSplitSectionCollapsed((collapsed) => !collapsed)}
+                    aria-expanded={!splitSectionCollapsed}
+                    className="touch-target w-full shrink-0 justify-between gap-3 bg-muted/45 px-3 text-start transition-colors hover:bg-muted/70 dark:bg-muted/25"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Users size={15} className="text-brand dark:text-indigo-300" />
+                      {t('splitPayment')}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`text-muted-foreground transition-transform ${!splitSectionCollapsed ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {!splitSectionCollapsed && (
                     <div className="min-h-0 flex-1 overflow-y-auto">
-                      {hasSplitChecksPanel && remainingMinor > 0 && (
-                        <div className="grid grid-cols-2 gap-1 border-t border-border bg-muted/55 p-1 dark:border-white/10 dark:bg-muted/30">
-                          <button
-                            type="button"
-                            aria-pressed={!showEqualShare}
-                            data-testid="split-mode-items-tab"
-                            onClick={() => setShowEqualShare(false)}
-                            className={`min-h-11 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                              !showEqualShare
-                                ? 'bg-brand text-white shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            {t('splitItemsIntoChecks')}
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={showEqualShare}
-                            data-testid="split-mode-equal-tab"
-                            onClick={() => {
-                              setShowEqualShare(true);
-                              setEqualShareNotice(null);
-                            }}
-                            className={`min-h-11 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                              showEqualShare
-                                ? 'bg-brand text-white shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            {t('splitPaymentEqually')}
-                          </button>
-                        </div>
-                      )}
-
-                      {equalShareNotice && (
-                        <p
-                          role="status"
-                          className="border-t border-border bg-amber-500/8 px-3 py-2 text-[11px] font-medium text-amber-800 dark:border-white/10 dark:text-amber-300"
-                        >
-                          {t(
-                            equalShareNotice === 'lastPayer'
-                              ? 'equalShareLastPayer'
-                              : 'equalShareInvalidated',
-                          )}
-                        </p>
-                      )}
-
-                      {showEqualShare && remainingMinor > 0 ? (
-                        <div className="space-y-2 border-t border-border bg-card p-2.5 dark:border-white/10">
-                          <div className="space-y-1">
-                            <label
-                              htmlFor="equal-share-payers"
-                              className="block text-xs font-semibold text-foreground"
-                            >
-                              {t('equalSharePayers')}
-                            </label>
-                            <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              <div className="flex items-center gap-1">
-                                {[2, 3, 4].map((preset) => {
-                                  const activePreset = equalShareCount === preset;
-                                  return (
-                                    <button
-                                      key={preset}
-                                      type="button"
-                                      aria-pressed={activePreset}
-                                      data-testid={`equal-share-preset-${preset}`}
-                                      disabled={controlsDisabled}
-                                      onClick={() => {
-                                        if (attemptLocked || justPaid || billReadOnly) return;
-                                        setEqualSharePayers(String(preset));
-                                      }}
-                                      className={`min-h-11 min-w-11 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors disabled:opacity-40 ${
-                                        activePreset
-                                          ? 'border-brand bg-brand text-white shadow-xs'
-                                          : 'border-border bg-card text-foreground shadow-2xs hover:border-brand/45 hover:text-brand dark:border-white/10 dark:hover:text-indigo-300'
-                                      }`}
-                                    >
-                                      {preset}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  aria-label={t('decreasePax')}
-                                  data-testid="equal-share-decrement"
-                                  disabled={!canDecrementEqualShare}
-                                  onClick={() => stepEqualSharePayers(-1)}
-                                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-2xs transition-[color,background-color,border-color,box-shadow,transform] hover:border-brand/40 hover:bg-brand-light/25 active:scale-[0.98] disabled:opacity-40 dark:border-white/10"
-                                >
-                                  <Minus size={15} />
-                                </button>
-                                <input
-                                  id="equal-share-payers"
-                                  type="number"
-                                  min={MIN_EQUAL_SHARE_PAYERS}
-                                  max={MAX_EQUAL_SHARE_PAYERS}
-                                  step={1}
-                                  inputMode="numeric"
-                                  value={equalSharePayers}
-                                  disabled={controlsDisabled}
-                                  onChange={(event) => {
-                                    if (attemptLocked || justPaid || billReadOnly) return;
-                                    setEqualSharePayers(event.target.value);
-                                  }}
-                                  className="min-h-11 w-12 rounded-lg border border-border bg-card px-1.5 py-1.5 text-center text-sm font-bold tabular-nums text-foreground outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-white/10"
-                                />
-                                <button
-                                  type="button"
-                                  aria-label={t('increasePax')}
-                                  data-testid="equal-share-increment"
-                                  disabled={!canIncrementEqualShare}
-                                  onClick={() => stepEqualSharePayers(1)}
-                                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-2xs transition-[color,background-color,border-color,box-shadow,transform] hover:border-brand/40 hover:bg-brand-light/25 active:scale-[0.98] disabled:opacity-40 dark:border-white/10"
-                                >
-                                  <Plus size={15} />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                          {equalShareError ? (
-                            <p role="alert" className="text-[11px] font-medium text-destructive">
-                              {t(
-                                equalShareError === 'tooManyPayers'
-                                  ? 'equalShareTooManyPayers'
-                                  : 'equalShareInvalidCount',
-                              )}
+                      <div className="border-t border-border bg-card p-3 dark:border-white/10">
+                        {splitSettingState === 'error' ? (
+                          <div className="w-full space-y-2" data-testid="split-check-section">
+                            <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                              {splitSettingDenied
+                                ? t('splitCheckSettingDenied')
+                                : t('splitCheckAvailabilityFailed')}
                             </p>
-                          ) : (
-                            <>
-                              <ul
-                                data-testid="equal-share-shares"
-                                className="max-h-[76px] space-y-0.5 overflow-y-auto rounded-lg border border-border/75 bg-muted/25 p-1.5 text-xs dark:border-white/10 dark:bg-muted/15"
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={billReadOnly || justPaid}
+                              onClick={loadSplitCheckSetting}
+                              className="w-full"
+                              size="lg"
+                            >
+                              {t('splitCheckCheckAvailability')}
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="w-full space-y-2" data-testid="split-check-section">
+                            {remainingMinor <= 0 && (
+                              <p className="text-xs font-semibold text-foreground">
+                                {t('splitItemsIntoChecks')}
+                              </p>
+                            )}
+                            <p className="text-xs text-muted-foreground">{t('splitCheckHint')}</p>
+                            {'open' in splitEligibility ? (
+                              <Button
+                                variant="outline"
+                                onClick={handleOpenSplitCheck}
+                                disabled={
+                                  billReadOnly ||
+                                  justPaid ||
+                                  openingSplitCheck ||
+                                  processing ||
+                                  attemptLocked ||
+                                  applyingDiscount ||
+                                  Boolean(updatingChargeId) ||
+                                  chargeStateUncertain
+                                }
+                                className="w-full border-brand/35 bg-brand-light/40 font-semibold text-brand hover:border-brand hover:bg-brand-light/75 dark:border-indigo-400/40 dark:bg-[var(--color-brand-light)] dark:text-indigo-300 dark:hover:bg-indigo-500/25"
+                                size="lg"
                               >
-                                {equalShareShares.map((shareMinor, index) => (
-                                  <li
-                                    key={index}
-                                    className={`flex items-center justify-between gap-2 rounded-md px-1.5 py-0.5 ${
-                                      index === 0
-                                        ? 'bg-brand-light/55 font-medium text-brand dark:bg-[var(--color-brand-light)] dark:text-indigo-300'
-                                        : ''
-                                    }`}
-                                  >
-                                    <span
-                                      className={
-                                        index === 0
-                                          ? 'text-brand dark:text-indigo-300'
-                                          : 'text-muted-foreground'
-                                      }
-                                    >
-                                      {index + 1}
-                                      {index === 0 && (
-                                        <span className="ms-2 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                                          {t('equalShareNextShare')}
-                                        </span>
-                                      )}
-                                    </span>
-                                    <span
-                                      data-testid={`equal-share-share-${index}`}
-                                      className="font-semibold tabular-nums text-foreground"
-                                    >
-                                      {currencyFmt(minorToStored(shareMinor))}
-                                    </span>
-                                  </li>
-                                ))}
-                                <li className="flex items-center justify-between gap-2 border-t border-border/80 px-1.5 pt-1 font-semibold text-foreground dark:border-white/10">
-                                  <span>{t('total')}</span>
-                                  <span data-testid="equal-share-total" className="tabular-nums">
-                                    {currencyFmt(remaining)}
-                                  </span>
-                                </li>
-                              </ul>
-                              {equalShareSharesDiffer && (
-                                <p className="text-[11px] text-muted-foreground">
-                                  {t('equalShareRoundingNote')}
-                                </p>
-                              )}
-                              {equalShareConflict && (
-                                <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                                  {t('equalShareConflicts')}
-                                </p>
-                              )}
-                              <div className="flex flex-wrap gap-1.5">
-                                {payments.map((payment, idx) => (
-                                  <Button
-                                    key={
-                                      payment.payment_method_id === undefined
-                                        ? payment.method
-                                        : `custom:${payment.payment_method_id}`
-                                    }
-                                    data-testid={`equal-share-apply-${idx}`}
-                                    variant="outline"
-                                    size="sm"
-                                    className="min-h-10 border-brand/35 bg-brand-light/40 font-semibold text-brand hover:border-brand hover:bg-brand-light/80 dark:border-indigo-400/40 dark:bg-[var(--color-brand-light)] dark:text-indigo-300 dark:hover:bg-indigo-500/25"
-                                    disabled={controlsDisabled}
-                                    onClick={() => void applyEqualShare(idx)}
-                                  >
-                                    {t('equalShareApplyTo', { method: tenderLabel(payment) })}
-                                  </Button>
-                                ))}
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      ) : (
-                        hasSplitChecksPanel && (
-                          <div className="border-t border-border bg-card p-3 dark:border-white/10">
-                            {splitSettingState === 'error' ? (
-                              <div className="w-full space-y-2" data-testid="split-check-section">
-                                <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                                  {splitSettingDenied
-                                    ? t('splitCheckSettingDenied')
-                                    : t('splitCheckAvailabilityFailed')}
-                                </p>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  disabled={billReadOnly || justPaid}
-                                  onClick={loadSplitCheckSetting}
-                                  className="w-full"
-                                  size="lg"
-                                >
-                                  {t('splitCheckCheckAvailability')}
-                                </Button>
-                              </div>
+                                <Users size={16} className="me-2" />
+                                {t('splitCheck')}
+                              </Button>
+                            ) : 'unknown' in splitEligibility ? (
+                              <Button
+                                variant="outline"
+                                onClick={handleOpenSplitCheck}
+                                disabled={
+                                  billReadOnly ||
+                                  justPaid ||
+                                  openingSplitCheck ||
+                                  processing ||
+                                  attemptLocked ||
+                                  applyingDiscount ||
+                                  Boolean(updatingChargeId) ||
+                                  chargeStateUncertain
+                                }
+                                className="w-full"
+                                size="lg"
+                              >
+                                <Users size={16} className="me-2" />
+                                {t('splitCheckCheckAvailability')}
+                              </Button>
                             ) : (
-                              <div className="w-full space-y-2" data-testid="split-check-section">
-                                {remainingMinor <= 0 && (
-                                  <p className="text-xs font-semibold text-foreground">
-                                    {t('splitItemsIntoChecks')}
-                                  </p>
-                                )}
-                                <p className="text-xs text-muted-foreground">
-                                  {t('splitCheckHint')}
+                              <div className="w-full space-y-1">
+                                <Button variant="outline" disabled className="w-full" size="lg">
+                                  <Users size={16} className="me-2" />
+                                  {t('splitCheck')}
+                                </Button>
+                                <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                                  {'cancelled' in splitEligibility
+                                    ? tOrders('noFurtherActions')
+                                    : t(splitEligibility.reason)}
                                 </p>
-                                {'open' in splitEligibility ? (
-                                  <Button
-                                    variant="outline"
-                                    onClick={handleOpenSplitCheck}
-                                    disabled={
-                                      billReadOnly ||
-                                      justPaid ||
-                                      openingSplitCheck ||
-                                      processing ||
-                                      attemptLocked ||
-                                      applyingDiscount ||
-                                      Boolean(updatingChargeId) ||
-                                      chargeStateUncertain
-                                    }
-                                    className="w-full border-brand/35 bg-brand-light/40 font-semibold text-brand hover:border-brand hover:bg-brand-light/75 dark:border-indigo-400/40 dark:bg-[var(--color-brand-light)] dark:text-indigo-300 dark:hover:bg-indigo-500/25"
-                                    size="lg"
-                                  >
-                                    <Users size={16} className="me-2" />
-                                    {t('splitCheck')}
-                                  </Button>
-                                ) : 'unknown' in splitEligibility ? (
-                                  <Button
-                                    variant="outline"
-                                    onClick={handleOpenSplitCheck}
-                                    disabled={
-                                      billReadOnly ||
-                                      justPaid ||
-                                      openingSplitCheck ||
-                                      processing ||
-                                      attemptLocked ||
-                                      applyingDiscount ||
-                                      Boolean(updatingChargeId) ||
-                                      chargeStateUncertain
-                                    }
-                                    className="w-full"
-                                    size="lg"
-                                  >
-                                    <Users size={16} className="me-2" />
-                                    {t('splitCheckCheckAvailability')}
-                                  </Button>
-                                ) : (
-                                  <div className="w-full space-y-1">
-                                    <Button variant="outline" disabled className="w-full" size="lg">
-                                      <Users size={16} className="me-2" />
-                                      {t('splitCheck')}
-                                    </Button>
-                                    <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                                      {'cancelled' in splitEligibility
-                                        ? tOrders('noFurtherActions')
-                                        : t(splitEligibility.reason)}
-                                    </p>
-                                  </div>
-                                )}
-                                {splitOpenReason && (
-                                  <p className="text-xs font-medium text-destructive">
-                                    {t(splitOpenReason)}
-                                  </p>
-                                )}
                               </div>
                             )}
+                            {splitOpenReason && (
+                              <p className="text-xs font-medium text-destructive">
+                                {t(splitOpenReason)}
+                              </p>
+                            )}
                           </div>
-                        )
-                      )}
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

@@ -408,7 +408,7 @@ test('PrepaidCheckoutModal maintains 3-column geometry across viewports and stat
   }
 });
 
-test('PaymentModal holds zero-scroll and <=1px shift with 20 items, 20-payer Equal Share, and recovery popover', async ({
+test('PaymentModal holds zero-scroll and <=1px shift with 20 items and recovery popover', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -453,25 +453,6 @@ test('PaymentModal holds zero-scroll and <=1px shift with 20 items, 20-payer Equ
         await assertColumnAndStationGeometry(modal),
         `${vp.name} PaymentModal Card ref`,
       );
-
-      // 20-payer Equal Share in contained Column 2 scroll list
-      if (await modal.getByTestId('split-mode-equal-tab').count()) {
-        await modal.getByTestId('split-mode-equal-tab').click();
-      } else {
-        await modal.getByTestId('unified-split-card').locator('button').first().click();
-      }
-      await modal.locator('#equal-share-payers').fill('20');
-      await expect(modal.getByTestId('equal-share-shares')).toBeVisible();
-      expectZeroShift(
-        baseline,
-        await assertColumnAndStationGeometry(modal),
-        `${vp.name} PaymentModal 20-payer Equal Share`,
-      );
-      if (await modal.getByTestId('split-mode-items-tab').count()) {
-        await modal.getByTestId('split-mode-items-tab').click();
-      } else {
-        await modal.getByTestId('unified-split-card').locator('button').first().click();
-      }
 
       // Discount panel swap
       if (await modal.getByTestId('col1-tab-discount').count()) {
@@ -627,7 +608,7 @@ test('Checkout modals hold Light/Dark parity, RTL geometry, 3-state tender focus
     await page.setViewportSize({ width: 1440, height: 900 });
     await loginAndOpenPos(page);
 
-    // Create a dine-in multi-unit order so inline Split Check + Equal Share are both active
+    // Create a dine-in multi-unit order so inline Split Check is active
     const prodRes = await page.request.get(`${BASE}/api/products`, {
       headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
     });
@@ -710,16 +691,10 @@ test('Checkout modals hold Light/Dark parity, RTL geometry, 3-state tender focus
     await expect(footerCta).toHaveClass(/\bbg-brand\b/);
     await snap('04-payment-light-1440x900-exact-ready.png');
 
-    // 5. Dark mode 1440x900 exact ready + Equal Share preview
+    // 5. Dark mode 1440x900 exact ready
     await applyColorScheme('dark');
     await assertColumnAndStationGeometry(modal);
     await snap('05-payment-dark-1440x900-exact-ready.png');
-
-    if (await modal.getByTestId('split-mode-equal-tab').count()) {
-      await modal.getByTestId('split-mode-equal-tab').click();
-      await snap('06-payment-dark-1440x900-equal-share.png');
-      await modal.getByTestId('split-mode-items-tab').click();
-    }
 
     // 6. Cash overpayment in Light & Dark -> emerald Change Returned, idle-ready, never Paid
     await applyColorScheme('light');
@@ -873,7 +848,7 @@ test('Checkout modals hold Light/Dark parity, RTL geometry, 3-state tender focus
   }
 });
 
-test('Principal UX E2E: 1280x800 Equal Share unclipped, 1-tap tender switch, stacked Escape, and zero-click keyboard rush', async ({
+test('Principal UX E2E: 1280x800 1-tap tender switch, stacked Escape, and zero-click keyboard rush', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -901,7 +876,7 @@ test('Principal UX E2E: 1280x800 Equal Share unclipped, 1-tap tender switch, sta
     await page.setViewportSize({ width: 1280, height: 800 });
     await loginAndOpenPos(page);
 
-    // Ensure at least one table and product exist for dine-in TableCheckoutModal + Equal Share
+    // Ensure at least one table and product exist for dine-in TableCheckoutModal
     const [prodRes, custRes] = await Promise.all([
       page.request.get(`${BASE}/api/products`, {
         headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
@@ -991,7 +966,7 @@ test('Principal UX E2E: 1280x800 Equal Share unclipped, 1-tap tender switch, sta
     await page.keyboard.press('Escape');
     await expect(tableModalHeading).toBeHidden();
 
-    // 2. PaymentModal at 1280x800: Equal Shares Apply buttons unclipped + 1-tap tender switch + Discount sync & Escape backout
+    // 2. PaymentModal at 1280x800: 1-tap tender switch + Discount sync & Escape backout
     await page.goto(`${BASE}/orders`);
     await page.getByRole('button').filter({ hasText: dineInOrder.order_number }).first().click();
     await page
@@ -1024,36 +999,6 @@ test('Principal UX E2E: 1280x800 Equal Share unclipped, 1-tap tender switch, sta
       await expect(payModal.getByRole('heading', { name: 'Payment' })).toBeVisible();
     }
 
-    // Equal Shares at 1280x800: Apply to Cash & Apply to Card stay unclipped inside Column 2 without scrolling
-    await payModal.getByTestId('split-mode-equal-tab').click();
-    const applyCashBtn = payModal.getByTestId('equal-share-apply-0');
-    const applyCardBtn = payModal.getByTestId('equal-share-apply-1');
-    await expect(applyCashBtn).toBeVisible();
-    await expect(applyCardBtn).toBeVisible();
-    const equalBounds = await payModal.evaluate((el) => {
-      const grid = el.querySelector('.lg\\:grid') as HTMLElement | null;
-      const col2 = grid?.children[1] as HTMLElement | null;
-      const cashBtn = el.querySelector('[data-testid="equal-share-apply-0"]') as HTMLElement | null;
-      const cardBtn = el.querySelector('[data-testid="equal-share-apply-1"]') as HTMLElement | null;
-      const col2Rect = col2?.getBoundingClientRect();
-      const cashRect = cashBtn?.getBoundingClientRect();
-      const cardRect = cardBtn?.getBoundingClientRect();
-      return {
-        col2Bottom: col2Rect?.bottom ?? 0,
-        cashBottom: cashRect?.bottom ?? Infinity,
-        cardBottom: cardRect?.bottom ?? Infinity,
-        col2ScrollTop: col2?.scrollTop ?? 0,
-      };
-    });
-    expect(equalBounds.col2ScrollTop).toBe(0);
-    expect(
-      equalBounds.cashBottom,
-      '1280x800 Apply to Cash must stay unclipped inside Column 2 without scrolling',
-    ).toBeLessThanOrEqual(equalBounds.col2Bottom + 1);
-    expect(
-      equalBounds.cardBottom,
-      '1280x800 Apply to Card must stay unclipped inside Column 2 without scrolling',
-    ).toBeLessThanOrEqual(equalBounds.col2Bottom + 1);
     await payModal.getByRole('button', { name: 'Close' }).first().click();
 
     // 3. Zero-click keyboard rush checkout in PrepaidCheckoutModal + settled Change Returned + Print Receipt + 1-key Enter dismiss

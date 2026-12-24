@@ -11,12 +11,9 @@
  *      every table-grid guest cell, and every leaving-guest row
  *    - Per-row unassigned status badge when decremented below `item.quantity`
  *    - 1-tap `Distribute evenly` in table mode and `Clear` + row highlight in guest mode
- * 3. `PaymentModal` unified Split section:
- *    - Consolidates Equal Share and Split by Items into `unified-split-card` at the
- *      top of the right column and removes duplicate split controls from sticky footer
- *    - Equal Share `−` / `+` steppers (`2..20` bounds) and `2` / `3` / `4` 1-tap presets
- *    - 2-tab mode switcher (`split-mode-items-tab` / `split-mode-equal-tab`) with
- *      `split-check-section` mounted immediately when `split_checks_enabled` is true
+ * 3. `PaymentModal` Split section:
+ *    - `unified-split-card` holds only item-based check splitting, above the sticky footer
+ *    - No equal-amount payment split, and no card when `split_checks_enabled` is false
  */
 
 import assert from 'node:assert/strict';
@@ -540,7 +537,7 @@ async function run() {
     console.log('  ✓ SplitCheckModal table & guest steppers, smart transfer, and reset verified');
 
     // -------------------------------------------------------------------------
-    // 3. PaymentModal unified Split card (Equal Share steppers/presets + By Items tab)
+    // 3. PaymentModal Split card (item-based split checks only)
     // -------------------------------------------------------------------------
     const paymentBill = {
       id: 99,
@@ -566,114 +563,34 @@ async function run() {
       },
     };
 
-    // 3a. splitChecksEnabled = false: shows Equal Share directly without 2-tab clutter
+    // 3a. splitChecksEnabled = false: no split card and no equal-amount split
     splitChecksSettingValue = 'false';
     splitSettingShouldFail = false;
-    const pmEqualOnly = mount(PaymentModal, {
-      bill: paymentBill,
-      currency: 'USD',
-      onClose: () => undefined,
-      onPaid: () => undefined,
-    });
-    let pmRender = pmEqualOnly.render();
-    assert(findByTestId(pmRender.tree, 'unified-split-card'), 'unified-split-card rendered');
+    const pmSplitOff = mount(
+      PaymentModal,
+      {
+        bill: paymentBill,
+        currency: 'USD',
+        onClose: () => undefined,
+        onPaid: () => undefined,
+      },
+      { runEffectsOnce: true },
+    );
+    pmSplitOff.render();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    let pmRender = pmSplitOff.render();
     assert.equal(
-      findByTestId(pmRender.tree, 'split-mode-items-tab'),
+      findByTestId(pmRender.tree, 'unified-split-card'),
       undefined,
-      '2-tab switcher omitted when splitChecksEnabled is false',
-    );
-    const unifiedSplitIdx = pmRender.html.indexOf('data-testid="unified-split-card"');
-    const payCtaIdx = pmRender.html.indexOf('pay $0.00');
-    assert.ok(
-      unifiedSplitIdx > 0 && unifiedSplitIdx < payCtaIdx,
-      'unified-split-card is placed in the main right column before the sticky footer',
-    );
-
-    const equalHeaderBtn = collectElements(
-      pmRender.tree,
-      (el) => el.type === 'button' && el.props?.['aria-expanded'] === false,
-    ).find((el) => ReactDOMServer.renderToStaticMarkup(el).includes('splitPaymentEqually'));
-    assert(
-      equalHeaderBtn,
-      'Split payment equally accordion button rendered with aria-expanded=false',
-    );
-    equalHeaderBtn.props.onClick();
-    pmRender = pmEqualOnly.render();
-
-    const eqInput = findById(pmRender.tree, 'equal-share-payers');
-    const eqDec = findByTestId(pmRender.tree, 'equal-share-decrement');
-    const eqInc = findByTestId(pmRender.tree, 'equal-share-increment');
-    const preset2 = findByTestId(pmRender.tree, 'equal-share-preset-2');
-    const preset3 = findByTestId(pmRender.tree, 'equal-share-preset-3');
-    const preset4 = findByTestId(pmRender.tree, 'equal-share-preset-4');
-    assert(eqInput && eqDec && eqInc, 'Equal Share renders #equal-share-payers flanked by - / +');
-    assert(preset2 && preset3 && preset4, 'Equal Share renders 2, 3, 4 quick-tap preset pills');
-    assert.match(
-      eqDec.props.className,
-      /\bmin-h-11\b.*\bmin-w-11\b/,
-      'Equal Share - is min-h-11 min-w-11',
-    );
-    assert.match(
-      eqInc.props.className,
-      /\bmin-h-11\b.*\bmin-w-11\b/,
-      'Equal Share + is min-h-11 min-w-11',
-    );
-    assert.equal(eqInput.props.value, '2', 'initial payer count matches guest_count=2');
-    assert.equal(eqDec.props.disabled, true, 'Equal Share - disabled at MIN_EQUAL_SHARE_PAYERS=2');
-    assert.equal(eqInc.props.disabled, false, 'Equal Share + enabled at 2');
-
-    // Step + from 2 -> 3
-    eqInc.props.onClick();
-    pmRender = pmEqualOnly.render();
-    assert.equal(
-      findById(pmRender.tree, 'equal-share-payers').props.value,
-      '3',
-      '+ increments to 3',
+      'no split card when splitChecksEnabled is false',
     );
     assert.equal(
-      collectElements(pmRender.tree, (el) =>
-        String(el.props?.['data-testid'] || '').startsWith('equal-share-share-'),
-      ).length,
-      3,
-      '3 share rows previewed',
+      pmRender.html.includes('splitPaymentEqually') || pmRender.html.includes('equal-share'),
+      false,
+      'checkout offers no equal-amount payment split',
     );
 
-    // 1-tap preset 4 sets payers to 4 ($25.00 each)
-    findByTestId(pmRender.tree, 'equal-share-preset-4').props.onClick();
-    pmRender = pmEqualOnly.render();
-    assert.equal(
-      findById(pmRender.tree, 'equal-share-payers').props.value,
-      '4',
-      'preset 4 sets payers to 4 in 1 tap',
-    );
-    assert.equal(
-      findByTestId(pmRender.tree, 'equal-share-preset-4').props['aria-pressed'],
-      true,
-      'preset 4 marked active',
-    );
-    assert.match(
-      ReactDOMServer.renderToStaticMarkup(findByTestId(pmRender.tree, 'equal-share-share-0')),
-      /\$25\.00/,
-      '4-way split of $100 previews $25.00 shares',
-    );
-
-    // Ceiling check at MAX_EQUAL_SHARE_PAYERS (20)
-    findById(pmRender.tree, 'equal-share-payers').props.onChange({ target: { value: '20' } });
-    pmRender = pmEqualOnly.render();
-    assert.equal(
-      findByTestId(pmRender.tree, 'equal-share-increment').props.disabled,
-      true,
-      'Equal Share + disabled at MAX_EQUAL_SHARE_PAYERS=20',
-    );
-    findByTestId(pmRender.tree, 'equal-share-decrement').props.onClick();
-    pmRender = pmEqualOnly.render();
-    assert.equal(
-      findById(pmRender.tree, 'equal-share-payers').props.value,
-      '19',
-      'Equal Share - steps down from 20 to 19',
-    );
-
-    // 3b. splitChecksEnabled = true: mounts 2-tab mode switcher + split-check-section immediately
+    // 3b. splitChecksEnabled = true: split-check-section mounts immediately, without mode tabs
     splitChecksSettingValue = 'true';
     const pmUnified = mount(
       PaymentModal,
@@ -689,14 +606,22 @@ async function run() {
     await new Promise((resolve) => setTimeout(resolve, 20));
     pmRender = pmUnified.render();
 
-    const itemsTab = findByTestId(pmRender.tree, 'split-mode-items-tab');
-    const equalTab = findByTestId(pmRender.tree, 'split-mode-equal-tab');
     const splitSection = findByTestId(pmRender.tree, 'split-check-section');
-    assert(itemsTab && equalTab, '2-tab mode switcher rendered when splitChecksEnabled is true');
+    assert.equal(
+      findByTestId(pmRender.tree, 'split-mode-items-tab') ??
+        findByTestId(pmRender.tree, 'split-mode-equal-tab'),
+      undefined,
+      'no mode tabs: item splitting is the only split',
+    );
     assert(splitSection, 'split-check-section mounted immediately on open without extra clicks');
 
     const unifiedCard = findByTestId(pmRender.tree, 'unified-split-card');
     assert(unifiedCard, 'unified-split-card rendered');
+    const unifiedSplitIdx = pmRender.html.indexOf('data-testid="unified-split-card"');
+    assert.ok(
+      unifiedSplitIdx > 0 && unifiedSplitIdx < pmRender.html.indexOf('pay $0.00'),
+      'unified-split-card is placed in the main right column before the sticky footer',
+    );
     assert(
       findByTestId(unifiedCard, 'split-check-section'),
       'split-check-section is rendered inside unified-split-card',
@@ -719,66 +644,12 @@ async function run() {
       'sticky footer does not duplicate split-check-section above Pay CTA',
     );
 
-    assert.equal(
-      itemsTab.props['aria-pressed'],
-      true,
-      'items tab starts active with aria-pressed=true',
-    );
-    assert.equal(
-      equalTab.props['aria-pressed'],
-      false,
-      'equal share tab starts inactive with aria-pressed=false',
-    );
     assert.match(
       ReactDOMServer.renderToStaticMarkup(splitSection),
       /splitCheck/,
       'Split check trigger button rendered inside split-check-section',
     );
 
-    // Switching to Equal Share tab inside unified card
-    equalTab.props.onClick();
-    pmRender = pmUnified.render();
-    assert.equal(
-      findByTestId(pmRender.tree, 'split-mode-equal-tab').props['aria-pressed'],
-      true,
-      'clicking Equal Share tab sets aria-pressed=true',
-    );
-    assert.equal(
-      findByTestId(pmRender.tree, 'split-mode-items-tab').props['aria-pressed'],
-      false,
-      'clicking Equal Share tab sets items tab aria-pressed=false',
-    );
-    assert(
-      findById(pmRender.tree, 'equal-share-payers'),
-      'Equal Share stepper controls appear inside unified Split card',
-    );
-
-    // Clicking Equal Share tab again while already active maintains selection
-    findByTestId(pmRender.tree, 'split-mode-equal-tab').props.onClick();
-    pmRender = pmUnified.render();
-    assert.equal(
-      findByTestId(pmRender.tree, 'split-mode-equal-tab').props['aria-pressed'],
-      true,
-      'clicking active Equal Share tab keeps aria-pressed=true',
-    );
-
-    // Switching back to By Items tab restores split-check-section
-    findByTestId(pmRender.tree, 'split-mode-items-tab').props.onClick();
-    pmRender = pmUnified.render();
-    assert(
-      findByTestId(pmRender.tree, 'split-check-section'),
-      'clicking Split items tab restores split-check-section',
-    );
-    assert.equal(
-      findByTestId(pmRender.tree, 'split-mode-items-tab').props['aria-pressed'],
-      true,
-      'items tab is restored active with aria-pressed=true',
-    );
-    assert.equal(
-      findByTestId(pmRender.tree, 'split-mode-equal-tab').props['aria-pressed'],
-      false,
-      'equal share tab is restored inactive with aria-pressed=false',
-    );
     // A split bill's customer must not be confused with the parent order or current cart.
     (cart as any).customerId = 2;
     (cart as any).customer = { id: 2, name: 'Other cart customer', phone: '5550002' };
@@ -889,9 +760,7 @@ async function run() {
 
     currentTenant.role = 'manager';
     availableCharges = [];
-    console.log(
-      '  ✓ PaymentModal unified Split card, 2-tab switcher, steppers, and presets verified',
-    );
+    console.log('  ✓ PaymentModal Split card shows item split checks only');
   } finally {
     Module._load = originalLoad;
     Module._resolveFilename = originalResolveFilename;

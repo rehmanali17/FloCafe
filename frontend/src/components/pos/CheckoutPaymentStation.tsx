@@ -233,7 +233,7 @@ export function CheckoutPaymentStation({
           </div>
         ) : null}
 
-        {/* Change Returned slot (constant height across states; label & formatted zero always visible for Equal Share parity) */}
+        {/* Change Returned slot (constant height across states; label & formatted zero always visible) */}
         <div
           data-testid="checkout-change-slot"
           className={cn(

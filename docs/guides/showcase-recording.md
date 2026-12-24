@@ -19,7 +19,7 @@ Captured feature scenes:
 3. `kds-kanban` - Standalone KDS Kanban board and stage transitions.
 4. `floorplan-tables` - Interactive dining room floor plan and table turnover.
 5. `server-app` - Mobile waiter app ordering table-side on LAN port `3003`.
-6. `split-payments` - Multi-tender checkout and equal-share calculation.
+6. `split-payments` - A part payment on one bill, then the balance.
 7. `recipe-inventory` - Supply management, recipe portions, and stock movement.
 8. `thermal-printing` - 58mm/80mm receipt, tax bill, and KOT ticket previews.
 9. `channel-orders` - Online and table QR ordering inbox with table-assist alerts.

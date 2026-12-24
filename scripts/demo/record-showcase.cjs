@@ -402,7 +402,7 @@ async function recordServerApp(browser) {
   );
 }
 
-// ── SCENE 6: Equal Shares Multi-Tender Checkout (split-payments) ─────────────
+// ── SCENE 6: Part Payment Then Balance (split-payments) ─────────────────────
 async function recordSplitPayments(browser) {
   console.log('\n=== Recording Scene 6: split-payments ===');
   const sceneDir = path.join(RAW_VIDEO_DIR, 'split-payments');
@@ -443,24 +443,17 @@ async function recordSplitPayments(browser) {
   await checkoutBtn.waitFor({ state: 'visible', timeout: 5000 });
   await smoothClick(page, checkoutBtn, { moveDuration: 600, postClickWait: 800 });
 
-  // In payment modal, click "Split payment equally"
-  const splitToggle = page.getByRole('button', { name: 'Split payment equally' });
-  await splitToggle.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, splitToggle, { moveDuration: 600, postClickWait: 600 });
-
-  // Change payers to 2
-  const payerInput = page.getByLabel('Remaining payers');
-  await payerInput.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, payerInput, { moveDuration: 400 });
-  await payerInput.fill('2');
+  // Cash first fills the whole balance; the first payer covers half of it
+  const cashTender = page.locator('button[title="Cash"]').first();
+  await cashTender.waitFor({ state: 'visible', timeout: 5000 });
+  await smoothClick(page, cashTender, { moveDuration: 600, postClickWait: 600 });
+  const cashInput = page.getByLabel('Cash amount');
+  const fullBalance = Number(await cashInput.inputValue());
+  await smoothClick(page, cashInput, { moveDuration: 400 });
+  await cashInput.fill(String(Math.floor(fullBalance / 2)));
   await page.waitForTimeout(400);
 
-  // Click "Apply to Cash"
-  const applyCash = page.getByRole('button', { name: 'Apply to Cash' });
-  await applyCash.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, applyCash, { moveDuration: 500, postClickWait: 600 });
-
-  // Click Pay button for share 1
+  // Click Pay for the first part
   const payBtn = page.getByRole('button', { name: /^Pay \$/i });
   await payBtn.waitFor({ state: 'visible', timeout: 5000 });
   await smoothClick(page, payBtn, { moveDuration: 500, postClickWait: 800 });
@@ -474,12 +467,10 @@ async function recordSplitPayments(browser) {
   await page.waitForSelector('text=Payment recorded', { timeout: 5000 });
   await page.waitForTimeout(600);
 
-  // For the final share, allocate remaining balance to Cash tender
-  const cashTenderBtn = page.locator('button[title="Cash"]').first();
-  await cashTenderBtn.waitFor({ state: 'visible', timeout: 5000 });
-  await smoothClick(page, cashTenderBtn, { moveDuration: 500, postClickWait: 600 });
+  // The second payer settles the balance in cash
+  await smoothClick(page, cashTender, { moveDuration: 500, postClickWait: 600 });
 
-  // Click Pay for the final share
+  // Click Pay for the balance
   await smoothClick(page, payBtn, { moveDuration: 500, postClickWait: 800 });
 
   // Now bill is fully paid! Click Done button

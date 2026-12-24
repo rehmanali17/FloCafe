@@ -804,13 +804,11 @@ async function testPaymentModalLockDismissAndBillReset() {
       await flushMicrotasks();
       tree = harness.renderAndSettle(PaymentModal, baseProps);
 
-      const splitBtn = collectElements(
-        tree,
-        (el) => el.type === 'button' && el.props?.['data-testid'] === 'split-mode-items-tab',
-      )[0];
-      assert.ok(splitBtn, 'split-mode-items-tab renders when split_checks_enabled setting is true');
-      splitBtn.props.onClick();
-      tree = harness.renderAndSettle(PaymentModal, baseProps);
+      assert.ok(
+        collectElements(tree, (el) => el.props?.['data-testid'] === 'split-check-section')
+          .length === 1,
+        'split-check-section renders when split_checks_enabled setting is true',
+      );
       const openSplitBtn = collectElements(
         tree,
         (el) =>
@@ -1899,126 +1897,8 @@ async function testPosPageEscapeAndSessionGuards() {
 }
 
 async function testReviewFixRegressions() {
-  console.log(
-    '\n--- 6. CodeRabbit Review Regressions (Equal Share + Header Guard + Terminal Recovery) ---',
-  );
+  console.log('\n--- 6. CodeRabbit Review Regressions (Header Guard + Terminal Recovery) ---');
   await withAliases(async () => {
-    // 6a. Applying an equal share clears autoFilledSingleIndex so recording share 1 does NOT refill Cash with remaining balance.
-    const eqHarness = createStatefulHarness();
-    try {
-      let currentBill: any = makeBill('bill-eq-1', 90);
-      installCheckoutComponentMocks(eqHarness, {
-        confirmFn: async () => true,
-        apiGet: async (url: string) => {
-          if (String(url).includes('/bills/')) return { data: { bill: currentBill } };
-          if (String(url).includes('loyalty/settings')) return { data: { loyalty_enabled: false } };
-          if (String(url).includes('payment-methods')) return { data: { methods: [] } };
-          if (String(url).includes('settings/discount'))
-            return { data: { discount_mode: 'none', discount_requires_approval: false } };
-          if (String(url).includes('settings')) return { data: { setting: { value: 'true' } } };
-          return { data: {} };
-        },
-        apiPost: async () => {
-          currentBill = {
-            ...currentBill,
-            paid_amount: 30,
-            balance: 60,
-            payment_status: 'partial',
-          };
-          return { data: { bill: currentBill, loyaltyPointsEarned: 0 } };
-        },
-      });
-      const pmPath = path.resolve(ROOT, 'frontend/src/components/pos/PaymentModal.tsx');
-      delete require.cache[pmPath];
-      const PaymentModal = require(pmPath).default;
-
-      const makeEqProps = () => ({
-        bill: currentBill,
-        currency: 'USD',
-        onClose: () => {},
-        onPaid: () => {},
-        onBillUpdate: (updated: any) => {
-          currentBill = updated;
-        },
-      });
-
-      let tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-      await flushMicrotasks();
-      tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-
-      // Auto-fill Cash with 90
-      const cashBtn = collectElements(
-        tree,
-        (el) => el.type === 'button' && el.props?.title === 'methodCash',
-      )[0];
-      assert.ok(cashBtn, 'Cash tender button rendered');
-      cashBtn.props.onClick();
-      tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-      const cashInputBefore = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCash amount',
-      )[0];
-      assert.equal(
-        cashInputBefore?.props?.value,
-        '90',
-        'Cash auto-filled to 90 before Equal Share',
-      );
-
-      // Switch to Equal Share -> 3 payers -> Apply to Cash (share = 30)
-      const equalTabBtn = collectElements(
-        tree,
-        (el) => el.type === 'button' && el.props?.['data-testid'] === 'split-mode-equal-tab',
-      )[0];
-      assert.ok(equalTabBtn, 'Equal Share tab rendered');
-      equalTabBtn.props.onClick();
-      tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-
-      const preset3 = collectElements(
-        tree,
-        (el) => el.type === 'button' && el.props?.['data-testid'] === 'equal-share-preset-3',
-      )[0];
-      assert.ok(preset3, 'Equal Share 3-payer preset rendered');
-      preset3.props.onClick();
-      tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-
-      const applyEqualCashBtn = collectElements(
-        tree,
-        (el) =>
-          typeof el.props?.onClick === 'function' &&
-          String(el.props?.children) === 'equalShareApplyTo',
-      )[0];
-      assert.ok(applyEqualCashBtn, 'Equal Share apply button rendered for Cash');
-      await applyEqualCashBtn.props.onClick();
-      tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-
-      const cashAfterApply = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCash amount',
-      )[0];
-      assert.equal(cashAfterApply?.props?.value, '30', 'Cash equals first share of 30');
-
-      // Submit first equal share -> bill balance updates to 60 -> Cash must NOT be refilled to 60!
-      const payCta = collectElements(
-        tree,
-        (el) => typeof el.props?.onClick === 'function' && el.props?.size === 'lg',
-      ).pop();
-      assert.ok(payCta, 'Pay CTA found');
-      await payCta.props.onClick();
-      tree = eqHarness.renderAndSettle(PaymentModal, makeEqProps());
-
-      const cashAfterFirstShare = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCash amount',
-      )[0];
-      assert.equal(
-        cashAfterFirstShare?.props?.value,
-        '',
-        'Recording equal share clears Cash without balance reconciliation refilling remaining 60',
-      );
-    } finally {
-      eqHarness.cleanupAll();
-    }
-
     // 6b. PaymentModal header Close button is guarded while applyingDiscount is active.
     const closeGuardHarness = createStatefulHarness();
     try {
@@ -2306,9 +2186,7 @@ async function testReviewFixRegressions() {
       else (globalThis as any).sessionStorage = prevSessionStorage;
     }
   });
-  console.log(
-    '  ✓ Equal Share auto-fill clear, header dismiss guard, and terminal recovery verified',
-  );
+  console.log('  ✓ Header dismiss guard and terminal recovery verified');
 }
 
 async function testVisualHierarchyAndPrematurePaidGuards() {

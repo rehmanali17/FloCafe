@@ -173,21 +173,17 @@ reachable, whatever its stored status, including `cleaning`.
 
 ### Split-check availability is a state, not a hidden button
 
-The POS payment modal consolidates equal-amount shares and item-based check splitting into a unified
-Split card inside the tender column of the three-column checkout workspace, rather than splitting
-controls across separate panels. It derives
-item-based split-check availability through explicit states rather than a boolean that silently hid the
-control. The feature setting (`split_checks_enabled`) lookup reports loading, ready, and error states:
-while loading the item-split panel stays hidden, on failure it displays an inline error with a retry
-action, and a `settings.view` denial explains the account cannot check availability. When enabled, a
-two-tab mode switcher toggles between item-based check splitting and equal-amount shares. A successfully
-read `false` removes the item-split mode switcher and controls, leaving only the equal-amount share
-calculator when a balance remains.
+The POS payment modal shows item-based check splitting as a Split card inside the tender column of
+the three-column checkout workspace. It derives split-check availability through explicit states
+rather than a boolean that silently hid the control. The feature setting (`split_checks_enabled`)
+lookup reports loading, ready, and error states: while loading the card stays hidden, on failure it
+displays an inline error with a retry action, and a `settings.view` denial explains the account cannot
+check availability. A successfully read `false` removes the card. Checkout has no equal-amount payment
+split; a bill is divided only by its items.
 
-Both equal-amount sharing and [`SplitCheckModal`](../../frontend/src/components/pos/SplitCheckModal.tsx)
-provide `-` / `+` steppers for numeric values. Equal-share payer counts also have quick presets
-(`2`, `3`, `4`). In table mode, check allocators rebalance quantities across checks or reset evenly
-in a single tap without over-allocating.
+[`SplitCheckModal`](../../frontend/src/components/pos/SplitCheckModal.tsx) provides `-` / `+`
+steppers for numeric values. In table mode, check allocators rebalance quantities across checks or
+reset evenly in a single tap without over-allocating.
 
 Eligibility resolves in a fixed order so staff always see the same reason for the same bill:
 billing permissions, an unresolved payment or split in progress, anything other than an untouched

@@ -788,7 +788,7 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
     tabLabelKey: 'paymentMethods',
     titleKey: 'splitChecks',
     hintKey: 'splitChecksHint',
-    extraKeys: ['pos:splitCheck', 'pos:splitPaymentEqually', 'pos:splitCheckHint'],
+    extraKeys: ['pos:splitCheck', 'pos:splitCheckHint'],
     keywords: [
       'split checks',
       'split bill',
@@ -796,7 +796,6 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
       'divide bill',
       'separate bills',
       'separate checks',
-      'equal share',
       'pay by item',
       'leaving guest',
       'partial bill',
