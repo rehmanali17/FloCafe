@@ -38,7 +38,6 @@ Module._load = function (request: string, parent: unknown, isMain: boolean) {
 const {
   isTelemetrySuppressed,
   sendAnonymousDiagnosticReport,
-  TELEMETRY_URL,
 } = require('../main/services/telemetry');
 const { postHogEnvironment } = require('../main/services/posthog-config');
 const { assertOrThrow, assertEqualOrThrow } = require('./helpers/test-setup');

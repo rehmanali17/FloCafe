@@ -144,7 +144,14 @@ with `offline` and serializes them with backup and restore work.
 
 ## Anonymous telemetry
 
-Posts anonymous usage and error events to `https://telemetry.flopos.com/collect`.
+Posts anonymous usage and error events to the collector URL stamped into the build.
+
+**Collector URL.** `getTelemetryUrl()` in
+[`main/services/telemetry.ts`](../../main/services/telemetry.ts) reads `telemetry_url` from
+`dist/main/build-identity.json`, which `scripts/copy-runtime-assets.cjs` writes from the build-time
+`FLO_TELEMETRY_URL` variable. Only an `https` URL without credentials is accepted. With no valid URL
+the collector is off and nothing is sent, whatever the settings say. A development run with
+`FLO_TELEMETRY_DEV=1` can point at another collector with `FLO_TELEMETRY_DEV_URL`.
 
 **Enabled by** the `telemetry_enabled` setting, read as on when the value is `'true'`. It ships
 **on** for a new install, which writes `telemetry_enabled` as `'true'`. An install that already
@@ -155,8 +162,7 @@ that flips the default uses `INSERT OR IGNORE`; an install that already ran the 
 **Offline behaviour.** Events are dropped, not queued. There is no telemetry outbox.
 
 The same `telemetry_enabled` switch also gates PostHog usage events and the installation email,
-described under PostHog below. The collector at `https://telemetry.flopos.com/collect` sends no name
-and no email.
+described under PostHog below. The collector sends no name and no email.
 
 **Run mode and install source.** Every telemetry event and every FloAdmin registration carries two
 provenance fields, so a merchant install is distinguishable from a developer's local run. `run_mode`

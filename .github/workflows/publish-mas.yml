@@ -111,6 +111,7 @@ jobs:
           FLO_OFFICIAL_RELEASE: '1'
           POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN || vars.POSTHOG_PROJECT_TOKEN }}
           POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+          FLO_TELEMETRY_URL: ${{ vars.FLO_TELEMETRY_URL }}
           CSC_LINK: ${{ secrets.MAC_CERTS }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}

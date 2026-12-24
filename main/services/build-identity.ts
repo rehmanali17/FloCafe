@@ -8,6 +8,7 @@ type BuildIdentity = {
   official_release?: boolean;
   posthog_project_token?: string | null;
   posthog_host?: string | null;
+  telemetry_url?: string | null;
 };
 
 export function resolveBuildIdentity(metadata: unknown, packaged: boolean): string {
@@ -51,6 +52,21 @@ export function resolveBuildPostHogSettings(metadata: unknown): BuildPostHogSett
   const text = (field: unknown) =>
     typeof field === 'string' && field.trim() ? field.trim() : undefined;
   return { token: text(value.posthog_project_token), host: text(value.posthog_host) };
+}
+
+/** The anonymous telemetry collector a release workflow stamped into the build, if any. */
+export function resolveBuildTelemetryUrl(metadata: unknown): string | undefined {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return undefined;
+  const field = (metadata as Partial<BuildIdentity>).telemetry_url;
+  return typeof field === 'string' && field.trim() ? field.trim() : undefined;
+}
+
+export function readBuildTelemetryUrl(): string | undefined {
+  try {
+    return resolveBuildTelemetryUrl(readMetadata());
+  } catch {
+    return undefined;
+  }
 }
 
 export function readBuildPostHogSettings(): BuildPostHogSettings {

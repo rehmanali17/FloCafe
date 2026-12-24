@@ -536,7 +536,7 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "FreeOpenSourcePOS",
+      "owner": "rehmanali17",
       "repo": "FloCafe",
       "releaseType": "release",
       "channel": "latest"

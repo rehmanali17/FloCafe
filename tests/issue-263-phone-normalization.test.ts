@@ -492,8 +492,9 @@ describe('Issue #263: Phone Normalization, Validation, and Privacy', () => {
   });
 
   test('Privacy guarantee: telemetry payloads never include phone numbers', async () => {
-    const { sendEvent, TELEMETRY_URL } = require('../main/services/telemetry');
-    assert.equal(TELEMETRY_URL, 'https://telemetry.flopos.com/collect');
+    const { sendEvent } = require('../main/services/telemetry');
+    const TELEMETRY_URL = 'https://telemetry.example.test/collect';
+    process.env.FLO_TELEMETRY_DEV_URL = TELEMETRY_URL;
 
     const db = getDatabase();
     db.prepare(

@@ -57,8 +57,10 @@ const {
   sendEvent,
   sendAnonymousDiagnosticReport,
   telemetry,
-  TELEMETRY_URL,
 } = require('../main/services/telemetry');
+const TELEMETRY_URL = 'https://telemetry.example.test/collect';
+process.env.FLO_TELEMETRY_DEV_URL = TELEMETRY_URL;
+
 const { postHogEnvironment } = require('../main/services/posthog-config');
 const {
   syncPostHogIdentity,

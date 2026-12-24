@@ -21,7 +21,15 @@ Module._load = function (request: string, parent: unknown, isMain: boolean) {
 };
 
 const { initDatabase, getDatabase, closeDatabase, now } = require('../main/db');
-const { telemetry, sendEvent, TELEMETRY_URL } = require('../main/services/telemetry');
+const TELEMETRY_URL = 'https://telemetry.example.test/collect';
+process.env.FLO_TELEMETRY_DEV_URL = TELEMETRY_URL;
+const {
+  telemetry,
+  sendEvent,
+  getTelemetryUrl,
+  parseTelemetryUrl,
+} = require('../main/services/telemetry');
+const { resolveBuildTelemetryUrl } = require('../main/services/build-identity');
 
 async function main() {
   process.env.FLO_TELEMETRY_DEV = '1';
@@ -130,6 +138,28 @@ async function main() {
       true,
       'telemetry cancels the response body on non-2xx responses',
     );
+
+    assert.equal(parseTelemetryUrl('http://collector.example.test/c'), null, 'http is rejected');
+    assert.equal(parseTelemetryUrl('https://u:p@collector.example.test/c'), null);
+    assert.equal(parseTelemetryUrl('not a url'), null);
+    assert.equal(getTelemetryUrl(), TELEMETRY_URL);
+    assert.equal(
+      resolveBuildTelemetryUrl({ schema_version: 1, telemetry_url: ' https://c.example.test/x ' }),
+      'https://c.example.test/x',
+    );
+    assert.equal(resolveBuildTelemetryUrl({ schema_version: 1, telemetry_url: null }), undefined);
+
+    // A build with no stamped collector sends nothing.
+    delete process.env.FLO_TELEMETRY_DEV_URL;
+    assert.equal(getTelemetryUrl(), null, 'no collector is configured by default');
+    let calledWithoutCollector = false;
+    globalThis.fetch = (async () => {
+      calledWithoutCollector = true;
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    assert.equal(await sendEvent('app_launch'), false, 'no collector means no delivery');
+    assert.equal(calledWithoutCollector, false, 'no request leaves without a collector');
+    process.env.FLO_TELEMETRY_DEV_URL = TELEMETRY_URL;
 
     // Verify telemetry.stop() drains and cancels non-2xx in-flight work before settling
     let stopBodyCancelled = false;

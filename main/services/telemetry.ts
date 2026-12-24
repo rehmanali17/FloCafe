@@ -15,11 +15,33 @@ import {
 } from '../db';
 import { normalizeSupportedCurrencyCode } from '../../shared/currencies';
 import { isOperationReference, serializeOperationFailure } from '../lib/operation-failure';
-import { getBuildIdentity } from './build-identity';
+import { getBuildIdentity, readBuildTelemetryUrl } from './build-identity';
 import { getOfflineModeAbortSignal, isOfflineMode, onOfflineModeEnabled } from './offline-mode';
 import { postHogNetworkSuppressed } from './posthog-config';
 
-export const TELEMETRY_URL = 'https://telemetry.flopos.com/collect';
+/** Accepts an https URL without credentials; anything else disables the collector. */
+export function parseTelemetryUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:' || url.username || url.password || !url.hostname) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Collector endpoint: FLO_TELEMETRY_DEV_URL with FLO_TELEMETRY_DEV=1, else the URL the release
+ * workflow stamped into build-identity.json. Null means no collector, so nothing is sent.
+ */
+export function getTelemetryUrl(): string | null {
+  if (process.env.FLO_TELEMETRY_DEV === '1' && process.env.FLO_TELEMETRY_DEV_URL?.trim()) {
+    return parseTelemetryUrl(process.env.FLO_TELEMETRY_DEV_URL);
+  }
+  return parseTelemetryUrl(readBuildTelemetryUrl());
+}
 
 /** How this instance was launched, so a merchant install is distinguishable from a developer's run. */
 export type RunMode = 'packaged' | 'dev';
@@ -179,6 +201,8 @@ async function sendEventImpl(
   payload?: Record<string, unknown>,
 ): Promise<boolean> {
   if (matrixOffline() || !isTelemetryEnabled()) return false;
+  const telemetryUrl = getTelemetryUrl();
+  if (!telemetryUrl) return false;
 
   try {
     const offlineSignal = getOfflineModeAbortSignal();
@@ -187,7 +211,7 @@ async function sendEventImpl(
     const provenance = readCountryProvenance();
     const country = provenance.country ?? undefined;
     const currency = normalizeSupportedCurrencyCode(getSettingValue('currency')) ?? undefined;
-    const response = await fetch(TELEMETRY_URL, {
+    const response = await fetch(telemetryUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -366,6 +390,8 @@ export async function sendAnonymousDiagnosticReport(
     !isDiagnosticsTransmissionEnabled()
   )
     return { disposition: 'network_error' };
+  const telemetryUrl = getTelemetryUrl();
+  if (!telemetryUrl) return { disposition: 'network_error' };
   const safeReport = safeAnonymousDiagnosticProjection(report);
   if (!safeReport) return { disposition: 'invalid_ack' };
 
@@ -373,7 +399,7 @@ export async function sendAnonymousDiagnosticReport(
     const offlineSignal = getOfflineModeAbortSignal();
     const anonId = ensureTelemetryAnonId();
     const build = getBuildIdentity();
-    const response = await fetch(TELEMETRY_URL, {
+    const response = await fetch(telemetryUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -41,6 +41,7 @@ globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
   );
 }) as unknown as typeof fetch;
 
+process.env.FLO_TELEMETRY_DEV_URL = 'https://telemetry.example.test/collect';
 const { sendAnonymousDiagnosticReport } = require('../main/services/telemetry');
 
 async function main() {

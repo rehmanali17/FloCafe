@@ -65,7 +65,7 @@ Object.defineProperty(process, 'type', { value: 'browser', configurable: true })
 
 const { initDatabase, getDatabase, closeDatabase, getSettingValue, now } = require('../main/db');
 const { bumpUsageCounter } = require('../main/services/usage-counters');
-const { telemetry, sendEvent, TELEMETRY_URL } = require('../main/services/telemetry');
+const { telemetry, sendEvent } = require('../main/services/telemetry');
 
 function setSetting(key: string, value: string) {
   getDatabase()
