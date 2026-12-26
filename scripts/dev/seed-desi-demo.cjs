@@ -11,6 +11,7 @@
  * Usage: npm run build && node scripts/dev/seed-desi-demo.cjs
  * SEED_ONLY=vendors adds the demo vendors and links existing expenses by payee, clearing nothing.
  * SEED_ONLY=events adds the demo catering events (with their payments and costs), clearing nothing.
+ * SEED_ONLY=pay_later adds demo Pay later (Udhaar) bills and repayments, clearing nothing.
  * Keep a backup first: the clear step is destructive. Stop the dev server, then restart it after,
  * so it does not keep serving cached data. Try it on a copy with SEED_DB_PATH=/path/copy.db.
  */
@@ -144,6 +145,7 @@ const SHIFT_TABLES = [
   'vendors',
   'events',
   'event_payments',
+  'pay_later_repayments',
   'customers',
   'payment_idempotency',
   'order_idempotency',
@@ -240,6 +242,7 @@ const CLEAR_TABLES = [
   'table_qr_codes',
   'tables',
   'customer_vehicles',
+  'pay_later_repayments',
   'customers',
 ];
 
@@ -735,8 +738,9 @@ function lineFor([name, variant], quantity = 1) {
   const groups = product.addon_groups ?? [];
   for (const group of groups) {
     const list = group.addons ?? [];
-    if (group.is_required && list.length) addons.push({ id: pick(list).id, quantity: 1 });
-    else if (!group.is_required && list.length && rand() < 0.2)
+    const needed = group.is_required || Number(group.min_selection) > 0;
+    if (needed && list.length) addons.push({ id: pick(list).id, quantity: 1 });
+    else if (!needed && list.length && rand() < 0.2)
       addons.push({ id: pick(list).id, quantity: 1 });
   }
   return {
@@ -1306,6 +1310,165 @@ async function seedEvents(today) {
   console.log(`  ${created} events added`);
 }
 
+/**
+ * Demo Pay later (Udhaar): regulars who took food on credit. Ahmed owes on three bills and has paid
+ * part back, Fatima has cleared hers, Usman owes on two bills and had a repayment voided, and Hamza
+ * paid part by card today and left the rest. Paid parts are card, so closed shifts keep their cash.
+ */
+async function seedPayLater(today) {
+  const { products } = await call('GET', '/products?include_inactive_variants=true');
+  for (const product of products) catalog.products.set(product.name, product);
+  const rows = db.prepare('SELECT id, name FROM customers WHERE anonymized_at IS NULL').all();
+  const byName = (name) => rows.find((row) => row.name === name);
+  const people = ['Ahmed Raza', 'Fatima Khan', 'Usman Tariq', 'Hamza Ali'].map(byName);
+  if (people.some((person) => !person)) {
+    console.warn('  skipped: the demo customers are missing (run the full seed first)');
+    return;
+  }
+  if (db.prepare('SELECT 1 FROM pay_later_repayments LIMIT 1').get()) {
+    console.log('  skipped: Pay later demo data already exists');
+    return;
+  }
+  const [ahmed, fatima, usman, hamza] = people;
+  const days = new Set();
+  const todayWrites = [];
+  const onDay = (day, hour, write) => {
+    days.add(day);
+    return day === today ? todayWrites.push(write) : at(day, hour, write);
+  };
+
+  // A takeaway for the customer, settled with the given lines; `later` is the Pay later part
+  // (everything when omitted). Tender lines carry their own time, so they move with the sale.
+  const sale = (day, hour, customer, items, card = 0) =>
+    onDay(day, hour, async () => {
+      const { order } = await call(
+        'POST',
+        '/orders',
+        { type: 'takeaway', customer_id: customer.id, items: items.map((item) => lineFor(item)) },
+        true,
+      );
+      const { bill } = await call('POST', '/bills/generate', { order_id: order.id });
+      const later = Math.round((Number(bill.total) - card) * 100) / 100;
+      await call(
+        'POST',
+        `/bills/${bill.id}/payments`,
+        {
+          payments: [
+            ...(card > 0 ? [{ method: 'card', amount: card }] : []),
+            { method: 'pay_later', amount: later },
+          ],
+        },
+        true,
+      );
+      const status = db.prepare('SELECT status FROM orders WHERE id = ?').get(order.id).status;
+      if (status !== 'completed') {
+        db.prepare(
+          "UPDATE order_items SET status = CASE WHEN status IN ('pending', 'preparing', 'ready') THEN 'served' ELSE status END WHERE order_id = ?",
+        ).run(order.id);
+        db.prepare(
+          "UPDATE orders SET status = 'completed', completed_at = COALESCE(completed_at, ?), updated_at = ? WHERE id = ?",
+        ).run(sqlUtc(Date.now()), sqlUtc(Date.now()), order.id);
+      }
+      return bill.id;
+    });
+  const retime = (billId) => {
+    const bill = db.prepare('SELECT paid_at, payment_details FROM bills WHERE id = ?').get(billId);
+    const lines = JSON.parse(bill.payment_details || '[]').map((line) => ({
+      ...line,
+      timestamp: bill.paid_at,
+      cash_session_id: 0,
+    }));
+    db.prepare('UPDATE bills SET payment_details = ? WHERE id = ?').run(
+      JSON.stringify(lines),
+      billId,
+    );
+  };
+  // `amountOf` picks the repayment from the customer's account as it stands then.
+  const repay = (day, hour, customer, amountOf, note = null) =>
+    onDay(day, hour, async () => {
+      const { account } = await call('GET', `/pay-later/customers/${customer.id}`);
+      const { repayment } = await call('POST', `/pay-later/customers/${customer.id}/repayments`, {
+        amount_minor: amountOf(account),
+        method: 'card',
+        request_key: randomUUID(),
+        ...(note ? { note } : {}),
+      });
+      return repayment;
+    });
+
+  const bills = [
+    await sale(addDays(today, -12), 21, ahmed, [
+      ['Chicken Karahi', 'Full'],
+      ['Roghni Naan'],
+      ['Roghni Naan'],
+      ['Soft Drink', '1.5 L'],
+    ]),
+    await sale(
+      addDays(today, -7),
+      14,
+      ahmed,
+      [['Chicken Biryani', 'Full'], ['Seekh Kabab (4 pcs)']],
+      500,
+    ),
+    await sale(addDays(today, -2), 20, ahmed, [
+      ['Zinger Burger'],
+      ['Zinger Burger'],
+      ['Fries', 'Regular'],
+    ]),
+    await sale(addDays(today, -9), 13, fatima, [
+      ['Beef Nihari'],
+      ['Tandoori Roti'],
+      ['Tandoori Roti'],
+      ['Sweet Lassi'],
+    ]),
+    await sale(addDays(today, -10), 22, usman, [
+      ['Chicken Tikka Pizza', 'Medium'],
+      ['Hot Wings (6 pcs)'],
+    ]),
+    await sale(addDays(today, -4), 15, usman, [
+      ['Mutton Karahi', 'Half'],
+      ['Garlic Naan'],
+      ['Mint Margarita'],
+    ]),
+  ];
+  for (const billId of bills) retime(billId);
+  // Ahmed clears his oldest bill and half of the next; bills are listed newest first.
+  await repay(
+    addDays(today, -5),
+    19,
+    ahmed,
+    ({ bills: owed }) =>
+      owed[owed.length - 1].outstanding_minor +
+      Math.floor(owed[owed.length - 2].outstanding_minor / 2 / MINOR) * MINOR,
+    'Paid at the counter',
+  );
+  await repay(addDays(today, -3), 12, fatima, (a) => a.outstanding_minor, 'Cleared in full');
+  // Usman's card repayment is voided the same evening; both move to that day together.
+  await onDay(addDays(today, -1), 18, async () => {
+    const { account } = await call('GET', `/pay-later/customers/${usman.id}`);
+    const { repayment } = await call('POST', `/pay-later/customers/${usman.id}/repayments`, {
+      amount_minor: Math.min(1000 * MINOR, account.outstanding_minor),
+      method: 'card',
+      request_key: randomUUID(),
+    });
+    await call('POST', `/pay-later/repayments/${repayment.id}/void`, {
+      reason: 'Card was declined after it was recorded',
+    });
+  });
+  await sale(
+    today,
+    13,
+    hamza,
+    [['Mighty Zinger'], ['Loaded Fries'], ['Soft Drink', '345 ml']],
+    600,
+  );
+  for (const write of todayWrites) await write();
+  for (const day of days) if (day !== today) renumberDay(day);
+  const { balances } = await call('GET', '/pay-later/balances');
+  const owed = balances.reduce((sum, row) => sum + row.outstanding_minor, 0) / MINOR;
+  console.log(`  ${bills.length + 1} Pay later bills, ${balances.length} customers owe ${owed}`);
+}
+
 async function payroll(action, employee, body, day, hour = 18) {
   const start = Date.now();
   const data =
@@ -1349,6 +1512,18 @@ async function main() {
     try {
       console.log('Seeding catering events...');
       await seedEvents(localDate(Date.now()));
+    } finally {
+      await stopServer?.();
+      dbModule.closeDatabase();
+    }
+    return;
+  }
+
+  if (process.env.SEED_ONLY === 'pay_later') {
+    await startServer();
+    try {
+      console.log('Seeding Pay later...');
+      await seedPayLater(localDate(Date.now()));
     } finally {
       await stopServer?.();
       dbModule.closeDatabase();
@@ -1662,6 +1837,8 @@ async function main() {
     await seedVendors(addDays(firstDay, -20));
     console.log('Seeding catering events...');
     await seedEvents(today);
+    console.log('Seeding Pay later...');
+    await seedPayLater(today);
     db.prepare(
       "INSERT INTO settings (key, value, updated_at) VALUES ('sequence_repair_pending', '1', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
     ).run(sqlUtc(Date.now()));
