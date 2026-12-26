@@ -375,6 +375,12 @@ async function runModalKeypadIntegrationTests() {
         { key: 'cash', icon: Icon },
         { key: 'card', icon: Icon },
       ],
+      CHECKOUT_TENDERS: [
+        { key: 'cash', icon: Icon },
+        { key: 'card', icon: Icon },
+        { key: 'pay_later', icon: Icon },
+      ],
+      PAY_LATER_METHOD: 'pay_later',
     },
     '@/hooks/useFormatCurrency': { useFormatCurrency: () => (amount: number) => String(amount) },
     '@/hooks/useFormatNumber': { useFormatNumber: () => (amount: number) => String(amount) },

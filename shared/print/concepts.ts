@@ -117,6 +117,7 @@ export const PRINT_CONCEPT_IDS = [
   'pos.methodCash',
   'pos.methodCard',
   'pos.methodWallet',
+  'pos.methodPayLater',
   'pos.changeReturned',
   'dashboard.zReport',
   'dashboard.xReport',
@@ -168,3 +169,12 @@ export const PRINT_CONCEPT_IDS = [
 ] as const;
 
 export type PrintConceptId = (typeof PRINT_CONCEPT_IDS)[number];
+
+/** Print concepts for the built-in payment methods; other methods print as entered. */
+export const PAYMENT_METHOD_PRINT_CONCEPTS: Readonly<Record<string, PrintConceptId>> =
+  Object.freeze({
+    cash: 'pos.methodCash',
+    card: 'pos.methodCard',
+    wallet: 'pos.methodWallet',
+    pay_later: 'pos.methodPayLater',
+  });

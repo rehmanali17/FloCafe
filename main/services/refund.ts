@@ -1,5 +1,6 @@
 /** Bill-level cash-back and item-level refund processing for paid bills. */
 import { loyaltyOn } from './removed-features';
+import { PayLaterError, assertPayLaterRefund } from './pay-later';
 import { DEAL_COMPONENT_LOCKED, settleDealComponents } from './deals';
 import {
   getDatabase,
@@ -561,6 +562,12 @@ export function validateRefundPreconditions(
       400,
       'amount_exceeds_refundable',
     );
+  try {
+    assertPayLaterRefund(db, req.billId, req.method, amountCents, refundableCents);
+  } catch (error) {
+    const refusal = error as PayLaterError;
+    throw httpError(refusal.message, refusal.statusCode, refusal.code);
+  }
 
   return { lateRefund, bill, item, amountCents, currency };
 }

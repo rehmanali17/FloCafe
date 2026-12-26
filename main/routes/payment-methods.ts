@@ -12,7 +12,11 @@ function normalizeName(value: unknown): string {
   const name = value.trim().replace(/\s+/g, ' ');
   if (!name || name.length > 60)
     throw Object.assign(new Error('Name must be between 1 and 60 characters'), { statusCode: 400 });
-  if (['cash', 'card', 'loyalty', 'loyalty wallet', 'wallet'].includes(name.toLowerCase())) {
+  if (
+    ['cash', 'card', 'loyalty', 'loyalty wallet', 'wallet', 'pay later', 'pay_later'].includes(
+      name.toLowerCase(),
+    )
+  ) {
     throw Object.assign(new Error('That name is reserved by a built-in payment method'), {
       statusCode: 409,
     });

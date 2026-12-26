@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'crypto';
 import { loyaltyOn, loyaltyProgramAvailable } from '../services/removed-features';
+import { PAY_LATER_METHOD } from '../services/pay-later';
 import { Router, Request, Response } from 'express';
 import {
   attachEffectiveAddons,
@@ -189,11 +190,6 @@ function structuredBillFailure(
   } catch {
     /* Diagnostics must not affect billing. */
   }
-  const responseDisplayCode =
-    capturePoint === 'fc.backend.payment.create.validation' &&
-    displayCode === 'card_transaction_id_required'
-      ? displayCode
-      : failure.facts.display_code;
   return {
     error,
     reason_code: failure.reason_code,
@@ -202,7 +198,7 @@ function structuredBillFailure(
     classification: failure.classification,
     outcome: failure.outcome,
     correlation_id: failure.correlation_id,
-    ...(responseDisplayCode ? { display_code: responseDisplayCode } : {}),
+    ...(failure.facts.display_code ? { display_code: failure.facts.display_code } : {}),
     ...(failure.facts.failure_class
       ? { facts: { failure_class: failure.facts.failure_class } }
       : {}),
@@ -2515,7 +2511,7 @@ interface PaymentInput {
 
 // A payment request is prepared and fully validated before any ledger or bill
 // writes. Both endpoints use this one atomic path.
-const PAYMENT_METHODS = new Set(['cash', 'card', 'wallet']);
+const PAYMENT_METHODS = new Set(['cash', 'card', 'wallet', PAY_LATER_METHOD]);
 const MAX_PAYMENT_LINES = 100;
 const MAX_PAYMENT_METADATA_BYTES = 8192;
 const MAX_IDEMPOTENCY_KEY_LENGTH = 128;
@@ -2629,12 +2625,6 @@ function validatePaymentFields(payment: PaymentInput, index: number, currency: s
       throw paymentValidationError(`${field} is invalid or too long`, 'payment_input_invalid');
     }
     if (field === 'transaction_id' && value.trim() === '') {
-      if (payment.method === 'card' && getSettingValue('card_transaction_id_required') === 'true') {
-        throw paymentValidationError(
-          `Card transaction_id is required at line ${index + 1}`,
-          'card_transaction_id_required',
-        );
-      }
       throw paymentValidationError(`${field} is invalid or too long`, 'payment_input_invalid');
     }
   }
@@ -2852,20 +2842,6 @@ function preparePaymentBatch(
   if (replay) {
     return { bill, prepared: [], existingPayments, effectiveCustomerId, idempotentReplay: true };
   }
-  if (getSettingValue('card_transaction_id_required') === 'true') {
-    resolvedPayments.forEach((payment, index) => {
-      if (
-        payment.method === 'card' &&
-        payment.payment_method_id === undefined &&
-        (typeof payment.transaction_id !== 'string' || payment.transaction_id.trim() === '')
-      ) {
-        throw paymentValidationError(
-          `Card transaction_id is required at line ${index + 1}`,
-          'card_transaction_id_required',
-        );
-      }
-    });
-  }
   const seenTransactionKeys = new Set<string>();
   for (const key of requestTransactionKeys) {
     if (key && (seenTransactionKeys.has(key) || existingTransactionKeys.has(key))) {
@@ -2970,6 +2946,11 @@ function preparePaymentBatch(
     })
     .filter((line) => line.amountCents > 0);
 
+  if (!effectiveCustomerId && prepared.some((line) => line.payment.method === PAY_LATER_METHOD))
+    throw paymentValidationError(
+      'Pay later needs a customer on the bill',
+      'pay_later_customer_required',
+    );
   if (prepared.some((line) => line.payment.method === 'wallet')) {
     if (!loyaltyProgramAvailable())
       throw paymentValidationError('Loyalty points cannot be redeemed', 'wallet_unavailable');
@@ -5589,7 +5570,7 @@ export function paymentMethodCorrectionEligibility(
         if (reason) break;
       }
     }
-    if (!reason && String(line.method || '').toLowerCase() === 'wallet')
+    if (!reason && ['wallet', PAY_LATER_METHOD].includes(String(line.method || '').toLowerCase()))
       reason = 'wallet_method_immutable';
     return { index, correctable: !reason, reason };
   });
@@ -5918,7 +5899,7 @@ router.patch(
             'Cannot correct payment method: a split sibling check was settled in a closed or different shift',
             409,
           ],
-          wallet_method_immutable: ['Cannot correct payment method on a wallet payment line', 409],
+          wallet_method_immutable: ['Cannot correct a wallet or Pay later payment line', 409],
           cash_session_required: ['Open a cash shift before correcting a payment to cash', 409],
         };
         const rejectCorrection = (reason: string) => {
@@ -5951,9 +5932,9 @@ router.patch(
         if (!rawMethod || rawMethod.length > 60) {
           throw paymentValidationError('Payment method is required', 'payment_input_invalid', 400);
         }
-        if (rawMethod.toLowerCase() === 'wallet') {
+        if (['wallet', PAY_LATER_METHOD].includes(rawMethod.toLowerCase())) {
           throw paymentValidationError(
-            'Cannot change payment method to wallet',
+            'Cannot change payment method to wallet or Pay later',
             'wallet_method_immutable',
             400,
           );
@@ -6065,19 +6046,6 @@ router.patch(
             newTxId = trimmed;
           }
         }
-        if (
-          resolvedMethod === 'card' &&
-          resolvedPaymentMethodId === undefined &&
-          getSettingValue('card_transaction_id_required') === 'true' &&
-          !newTxId
-        ) {
-          throw paymentValidationError(
-            'Card transaction_id is required',
-            'card_transaction_id_required',
-            400,
-          );
-        }
-
         const oldMethod = String(targetLine.method || '');
         const oldPaymentMethodId =
           targetLine.payment_method_id !== undefined && targetLine.payment_method_id !== null

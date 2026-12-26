@@ -82,7 +82,7 @@ test('payment can retry without a manager PIN after kitchen delivery completes',
     await expect(page.getByRole('heading', { name: 'Payment' })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
 
-    const payButton = page.getByRole('button', { name: /^Pay / });
+    const payButton = page.getByRole('button', { name: /^Pay (?!later)/ });
     await expect(payButton).toBeEnabled();
     const isPaymentRequest = (response: { url(): string; request(): { method(): string } }) => {
       const url = new URL(response.url());
@@ -234,7 +234,7 @@ test('zero-balance dine-in checkout can settle from the payment modal after kitc
     await page.getByRole('button', { name: 'Checkout', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Payment' })).toBeVisible();
 
-    const payButton = page.getByRole('button', { name: /^Pay / });
+    const payButton = page.getByRole('button', { name: /^Pay (?!later)/ });
     await expect(payButton).toBeEnabled();
     const isZeroBalancePaymentRequest = (response: {
       url(): string;

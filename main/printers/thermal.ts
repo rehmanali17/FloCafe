@@ -4276,6 +4276,7 @@ const PAYMENT_METHOD_CONCEPTS: Record<string, PrintConceptId> = {
   cash: 'pos.methodCash',
   card: 'pos.methodCard',
   wallet: 'pos.methodWallet',
+  pay_later: 'pos.methodPayLater',
 };
 
 /** Ported from web-print.ts (#440): known methods localize; unknown keep the capitalize fallback. */

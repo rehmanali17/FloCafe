@@ -212,6 +212,8 @@ export const AUDIT_ACTIONS = {
   'event.updated': action('orders', 'notable'),
   'event.status_changed': action('orders', 'notable'),
   'event.paid': action('orders', 'notable'),
+  'pay_later_repayment.created': action('payments', 'notable'),
+  'pay_later_repayment.voided': action('payments', 'critical'),
 
   // Settings, printing, tax
   'settings.updated': action('settings', 'notable'),

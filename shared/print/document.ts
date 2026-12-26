@@ -475,6 +475,7 @@ const PAYMENT_METHOD_CONCEPTS: Readonly<Record<string, LabelConceptId>> = Object
   cash: 'pos.methodCash',
   card: 'pos.methodCard',
   wallet: 'pos.methodWallet',
+  pay_later: 'pos.methodPayLater',
 });
 
 const KOT_ORDER_TYPE_CONCEPTS: Readonly<Record<string, LabelConceptId>> = Object.freeze({
@@ -1106,18 +1107,11 @@ export function deliverySlipPaymentMethodLabel(
   method: string,
   resolveLabel: (conceptId: LabelConceptId) => string,
 ): string {
-  switch (method.toLowerCase()) {
-    case 'cash':
-      return resolveLabel('pos.methodCash');
-    case 'card':
-      return resolveLabel('pos.methodCard');
-    case 'wallet':
-    case 'loyalty':
-    case 'loyalty wallet':
-      return resolveLabel('pos.methodWallet');
-    default:
-      return method;
-  }
+  const key = method.toLowerCase();
+  const concept = ['loyalty', 'loyalty wallet'].includes(key)
+    ? 'pos.methodWallet'
+    : PAYMENT_METHOD_CONCEPTS[key];
+  return concept ? resolveLabel(concept) : method;
 }
 
 /**

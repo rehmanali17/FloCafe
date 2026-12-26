@@ -18,6 +18,7 @@ import { dealRoutes } from './deals';
 import { payrollRoutes } from './payroll';
 import { vendorRoutes } from './vendors';
 import { eventRoutes } from './events';
+import { payLaterRoutes } from './pay-later';
 import { expenseAttachmentRoutes } from './expense-attachments';
 import { recipeRoutes } from './recipes';
 import { tableRoutes } from './tables';
@@ -139,6 +140,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/payroll', payrollRoutes);
   app.use('/api/vendors', vendorRoutes);
   app.use('/api/events', eventRoutes);
+  app.use('/api/pay-later', payLaterRoutes);
   app.use('/api/expenses', expenseAttachmentRoutes);
   app.use('/api/expenses', expenseRoutes);
   app.use('/api/recipes', recipeRoutes);

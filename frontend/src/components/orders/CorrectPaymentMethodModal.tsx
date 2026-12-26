@@ -76,7 +76,6 @@ export default function CorrectPaymentMethodModal({ order, bills, onClose, onCor
   const initialLine = paymentLines[0] ?? null;
 
   const [customMethods, setCustomMethods] = useState<CustomPaymentMethod[]>([]);
-  const [cardTransactionIdRequired, setCardTransactionIdRequired] = useState<boolean>(false);
   const [methodSelection, setMethodSelection] = useState<string>(() => {
     const firstMethod = String(initialLine?.method || '').toLowerCase();
     return firstMethod === 'cash' ? 'card' : 'cash';
@@ -150,16 +149,6 @@ export default function CorrectPaymentMethodModal({ order, bills, onClose, onCor
       .catch(() => {
         if (!cancelled) setCustomMethods([]);
       });
-    api
-      .get('/settings/card_transaction_id_required')
-      .then((res) => {
-        if (!cancelled) {
-          setCardTransactionIdRequired(res.data?.setting?.value === 'true');
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCardTransactionIdRequired(false);
-      });
     return () => {
       cancelled = true;
     };
@@ -178,16 +167,12 @@ export default function CorrectPaymentMethodModal({ order, bills, onClose, onCor
     : null;
   const resolvedMethodName = selectedCustomMethod ? selectedCustomMethod.name : methodSelection;
   const isCashSelected = resolvedMethodName.toLowerCase() === 'cash' && !selectedCustomMethod;
-  const isBuiltInCardSelected = methodSelection === 'card' && !selectedCustomMethod;
-  const missingRequiredCardTxId =
-    isBuiltInCardSelected && cardTransactionIdRequired && !transactionId.trim();
 
   const canSubmit =
     Boolean(effectiveBill) &&
     Boolean(currentLine) &&
     effectiveBill?.payment_method_correction?.lines.find((line) => line.index === selectedIndex)
       ?.correctable === true &&
-    !missingRequiredCardTxId &&
     !submitting &&
     !managerApprovers.loading &&
     !managerApprovers.loadFailed &&

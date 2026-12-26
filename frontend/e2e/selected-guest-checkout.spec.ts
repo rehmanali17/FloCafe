@@ -156,7 +156,7 @@ function amountLabel(value: number): string {
 
 async function settleInCash(page: Page, expectedAmount: string): Promise<void> {
   await page.getByRole('button', { name: 'Cash', exact: true }).click();
-  const payButton = page.getByRole('button', { name: /^Pay / });
+  const payButton = page.getByRole('button', { name: /^Pay (?!later)/ });
   await expect(payButton).toBeEnabled();
   await expect(payButton).toContainText(expectedAmount);
   const paymentResponse = page.waitForResponse((response) => {

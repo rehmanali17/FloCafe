@@ -50,28 +50,15 @@ async function setBusinessSettings(
   patch: {
     billing_type?: 'prepaid' | 'postpaid';
     tables_required?: boolean;
-    card_transaction_id_required?: boolean;
   },
 ): Promise<{
   originalBusiness: Record<string, unknown>;
-  originalCardRequired: string | null;
 }> {
   const bizRes = await page.request.get(`${BASE}/api/settings/business`, {
     headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
   });
   expect(bizRes.ok()).toBeTruthy();
   const originalBusiness = await bizRes.json();
-
-  let originalCardRequired: string | null = null;
-  if (patch.card_transaction_id_required !== undefined) {
-    const cardRes = await page.request.get(`${BASE}/api/settings/card_transaction_id_required`, {
-      headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
-    });
-    if (cardRes.ok()) {
-      const cardData = await cardRes.json();
-      originalCardRequired = String(cardData?.setting?.value ?? 'false');
-    }
-  }
 
   try {
     if (
@@ -91,39 +78,24 @@ async function setBusinessSettings(
       });
       expect(putBiz.ok()).toBeTruthy();
     }
-
-    if (patch.card_transaction_id_required !== undefined) {
-      const putCard = await page.request.put(`${BASE}/api/settings/card_transaction_id_required`, {
-        headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
-        data: { value: patch.card_transaction_id_required ? 'true' : 'false' },
-      });
-      expect(putCard.ok()).toBeTruthy();
-    }
   } catch (error) {
-    await restoreBusinessSettings(page, { originalBusiness, originalCardRequired }).catch(() => {});
+    await restoreBusinessSettings(page, { originalBusiness }).catch(() => {});
     throw error;
   }
 
-  return { originalBusiness, originalCardRequired };
+  return { originalBusiness };
 }
 
 async function restoreBusinessSettings(
   page: Page,
   saved: {
     originalBusiness: Record<string, unknown>;
-    originalCardRequired: string | null;
   },
 ): Promise<void> {
   await page.request.put(`${BASE}/api/settings/business`, {
     headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
     data: saved.originalBusiness,
   });
-  if (saved.originalCardRequired !== null) {
-    await page.request.put(`${BASE}/api/settings/card_transaction_id_required`, {
-      headers: { Authorization: `Bearer ${MANAGER_TOKEN}` },
-      data: { value: saved.originalCardRequired },
-    });
-  }
 }
 
 async function createMultiLineOrderAndOpenPaymentModal(page: Page, lineCount = 20): Promise<void> {
@@ -293,7 +265,6 @@ test('PrepaidCheckoutModal maintains 3-column geometry across viewports and stat
   test.setTimeout(90_000);
   const saved = await setBusinessSettings(page, {
     billing_type: 'prepaid',
-    card_transaction_id_required: true,
   });
   try {
     await loginAndOpenPos(page);
@@ -311,10 +282,8 @@ test('PrepaidCheckoutModal maintains 3-column geometry across viewports and stat
       await page.setViewportSize({ width: vp.width, height: vp.height });
       const baseline = await assertColumnAndStationGeometry(shell);
 
-      // Switch to Card to reveal required Card Terminal Reference input (constant h-11 slot)
+      // Switch to Card: auto-fills the balance without shifting the layout
       await modal.getByRole('button', { name: 'Card', exact: true }).first().click();
-      await expect(modal.locator('#prepaid-card-transaction-id')).toBeVisible();
-      await expect(modal.locator('#prepaid-card-transaction-id')).toBeEnabled();
       await expect(modal.getByTestId('checkout-status-strip')).toHaveAttribute(
         'data-status-tone',
         'idle-ready',
@@ -324,7 +293,7 @@ test('PrepaidCheckoutModal maintains 3-column geometry across viewports and stat
       expectZeroShift(
         baseline,
         await assertColumnAndStationGeometry(shell),
-        `${vp.name} prepaid Card ref`,
+        `${vp.name} prepaid Card`,
       );
 
       // Switch back to Cash and click highest quick-cash pill to display Change Returned
@@ -415,7 +384,6 @@ test('PaymentModal holds zero-scroll and <=1px shift with 20 items and recovery 
   const originalOrdersLayout: E2EOrdersLayout = await readOrdersLayout(page, BASE, MANAGER_TOKEN);
   const saved = await setBusinessSettings(page, {
     billing_type: 'postpaid',
-    card_transaction_id_required: true,
   });
   try {
     await setOrdersLayout(page, 'split', BASE, MANAGER_TOKEN);
@@ -439,9 +407,8 @@ test('PaymentModal holds zero-scroll and <=1px shift with 20 items and recovery 
       await page.setViewportSize({ width: vp.width, height: vp.height });
       const baseline = await assertColumnAndStationGeometry(modal);
 
-      // Card terminal reference slot + no premature Paid badge when auto-filled
+      // Card auto-fill shows no premature Paid badge
       await modal.getByRole('button', { name: 'Card', exact: true }).first().click();
-      await expect(modal.locator('#payment-card-transaction-id')).toBeEnabled();
       await expect(modal.getByTestId('checkout-status-strip')).toHaveAttribute(
         'data-status-tone',
         'idle-ready',
@@ -451,7 +418,7 @@ test('PaymentModal holds zero-scroll and <=1px shift with 20 items and recovery 
       expectZeroShift(
         baseline,
         await assertColumnAndStationGeometry(modal),
-        `${vp.name} PaymentModal Card ref`,
+        `${vp.name} PaymentModal Card`,
       );
 
       // Discount panel swap
@@ -475,14 +442,14 @@ test('PaymentModal holds zero-scroll and <=1px shift with 20 items and recovery 
         status: 400,
         contentType: 'application/json',
         body: JSON.stringify({
-          error: 'Card transaction_id is required',
+          error: 'Payment input is invalid',
           reason_code: 'payment.invalid',
           operation: 'payment.create',
           stage: 'validation',
           classification: 'expected_rejection',
           outcome: 'not_applied',
           correlation_id: route.request().headers()['x-operation-id'],
-          display_code: 'card_transaction_id_required',
+          display_code: 'payment_input_invalid',
         }),
       });
     });
@@ -595,7 +562,6 @@ test('Checkout modals hold Light/Dark parity, RTL geometry, 3-state tender focus
     : 'false';
   const saved = await setBusinessSettings(page, {
     billing_type: 'postpaid',
-    card_transaction_id_required: true,
   });
 
   try {
@@ -680,7 +646,6 @@ test('Checkout modals hold Light/Dark parity, RTL geometry, 3-state tender focus
 
     // 4. Click Card button to auto-fill remaining -> exact due -> idle-ready + bg-brand CTA (never Paid)
     await modal.getByRole('button', { name: 'Card', exact: true }).first().click();
-    await modal.locator('#payment-card-transaction-id').fill('TXN-482910');
     await expect(modal.getByTestId('checkout-status-strip')).toHaveAttribute(
       'data-status-tone',
       'idle-ready',
@@ -862,7 +827,6 @@ test('Principal UX E2E: 1280x800 1-tap tender switch, stacked Escape, and zero-c
   const saved = await setBusinessSettings(page, {
     billing_type: 'postpaid',
     tables_required: true,
-    card_transaction_id_required: false,
   });
   let createdTableId: string | null = null;
   let createdOrderId: number | null = null;
@@ -1005,7 +969,6 @@ test('Principal UX E2E: 1280x800 1-tap tender switch, stacked Escape, and zero-c
     await setBusinessSettings(page, {
       billing_type: 'prepaid',
       tables_required: false,
-      card_transaction_id_required: false,
     });
     await page.goto(`${BASE}/pos`);
     await expect(page.getByTestId('pos-product-grid')).toBeVisible();

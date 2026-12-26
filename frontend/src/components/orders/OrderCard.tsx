@@ -57,6 +57,7 @@ import {
   resolveOrderPaymentStatus,
   type OrderPaymentBadgeStatus,
 } from '@/lib/order-payment-state';
+import PayLaterBadge from '@/components/orders/PayLaterBadge';
 import PendingOrderItemEdits from './PendingOrderItemEdits';
 type OrdersKey = keyof AppConfig['Messages']['orders'];
 type WhatsAppStatusKey = keyof AppConfig['Messages']['whatsapp']['status'];
@@ -405,6 +406,7 @@ export function OrderCard({
                 {tOrders(payBadge.labelKey)}
               </span>
             )}
+            <PayLaterBadge order={order} />
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">

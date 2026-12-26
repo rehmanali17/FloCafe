@@ -245,7 +245,7 @@ test.describe('Explicit Manager Selection for Approvals and Kitchen Override', (
 
     // Select Cash tender
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
-    const payButton = page.getByRole('button', { name: /^Pay / });
+    const payButton = page.getByRole('button', { name: /^Pay (?!later)/ });
 
     // Initial click fails with 409 because items are undelivered
     await payButton.click();

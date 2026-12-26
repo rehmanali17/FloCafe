@@ -199,6 +199,7 @@ const BORROWED_KEYS = [
   'pos.methodCash',
   'pos.methodCard',
   'pos.methodWallet',
+  'pos.methodPayLater',
   'pos.changeReturned',
   'dashboard.zReport',
   'dashboard.xReport',

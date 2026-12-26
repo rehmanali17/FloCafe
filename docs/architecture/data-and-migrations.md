@@ -281,6 +281,14 @@ built-in `prod_event_payment` product and its inactive `cat_event_payments` cate
 the first event payment, not by the migration, and are restored if they are archived. Events are
 cancelled, never deleted.
 
+## Pay later repayments
+
+The `add_pay_later_repayments` migration (version 158) adds `pay_later_repayments`: the customer,
+amount in minor units, method (`cash`, `card` or `custom` with its `payment_method_id` and name), an
+optional note, the cash session and drawer movement of a cash repayment, a unique `request_key` for
+retries, and void fields. Pay later itself needs no table: what a customer owes is read from the
+`pay_later` lines in `bills.payment_details`, refunds with method `pay_later`, and these repayments.
+
 ## Archived and anonymized records
 
 | Record                                               | Archived when                      |

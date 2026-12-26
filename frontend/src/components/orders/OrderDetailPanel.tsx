@@ -63,6 +63,7 @@ import {
   orderHasCollectedFunds,
   resolveOrderPaymentStatus,
 } from '@/lib/order-payment-state';
+import PayLaterBadge from '@/components/orders/PayLaterBadge';
 import PendingOrderItemEdits from './PendingOrderItemEdits';
 import { getPaymentCorrectionUnavailableMessage } from './CorrectPaymentMethodModal';
 import {
@@ -354,6 +355,7 @@ function OrderDetailContent({
                 {tOrders(payBadge.labelKey)}
               </span>
             )}
+            <PayLaterBadge order={order} />
             <HistoryButton
               entityType="order"
               entityId={order.id}

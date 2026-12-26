@@ -926,13 +926,14 @@ frontend/src/
 ├── components/
 │   ├── audit/                  Audit filters, entry drawer, prune dialog, record history
 │   ├── command-palette/        Global command palette dialog, shortcut matching, and RBAC catalog
+│   ├── customers/              Birthdays this week, the customer's Pay later dialog
 │   ├── dashboard/              Cash close, cash drawer movement, shift open and close
 │   ├── diagnostics/            Store Doctor pre-service checkup dialog
 │   ├── feature-tips/           Version-gated What's New feature discovery card
 │   ├── kds/                    Kitchen display, login, tabs and kanban views
 │   ├── layout/                 Title bar, sidebar, status bar, auth guard, theme sync
 │   ├── onboarding/             Getting Started checklist host and Settings/Support replay card
-│   ├── orders/                 Order card, history grid, refund modal
+│   ├── orders/                 Order card, history grid, refund modal, Pay later badge
 │   ├── pos/                    Cart, product grid, payment, number pad, checkout modals,
 │   │                           payment queue drawer, payment ticket modal
 │   ├── products/               Product image uploader

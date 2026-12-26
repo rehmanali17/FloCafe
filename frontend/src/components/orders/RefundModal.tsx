@@ -8,7 +8,12 @@ import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import type { Bill, Order, OrderItem, Staff } from '@/lib/types';
 import { useTranslations } from 'use-intl';
-import { PAYMENT_METHODS, type CustomPaymentMethod } from '@/lib/payment-methods';
+import {
+  PAYMENT_METHODS,
+  PAY_LATER_METHOD,
+  payLaterAmount,
+  type CustomPaymentMethod,
+} from '@/lib/payment-methods';
 import { useCurrencyUnitAdapter } from '@/hooks/useCurrencyUnitAdapter';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { getCountryByCode, getCurrencyMinorUnitFactor } from '@/lib/countries';
@@ -170,7 +175,10 @@ export default function RefundModal({
   const [itemId, setItemId] = useState<number | ''>('');
   const [amount, setAmount] = useState('');
   const [amountTouched, setAmountTouched] = useState(false);
-  const [method, setMethod] = useState('cash');
+  // What is still owed as Pay later is refunded by cancelling it, so offer that first.
+  const [method, setMethod] = useState(
+    payLaterAmount(selectedBill) > 0 ? PAY_LATER_METHOD : 'cash',
+  );
   const [customMethods, setCustomMethods] = useState<CustomPaymentMethod[]>([]);
   const [loyaltyEnabled, setLoyaltyEnabled] = useState(false);
   const [reason, setReason] = useState('');
@@ -611,6 +619,9 @@ export default function RefundModal({
                     {m.name}
                   </option>
                 ))}
+              {payLaterAmount(effectiveBill) > 0 && (
+                <option value={PAY_LATER_METHOD}>{tPos('methodPayLater')}</option>
+              )}
               {loyaltyEnabled && effectiveBill?.customer_id && (
                 <option value="wallet">{t('refundMethodStoreCredit')}</option>
               )}

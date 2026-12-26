@@ -280,6 +280,11 @@ status and takes payments. A payment is a POS sale, so taking one also needs `or
 `bills.generate` and `payments.take`, and cash follows the POS shift rules. Adding a cost needs
 `expenses.manage`. See the [Events API reference](api.md#events).
 
+**Pay later.** Taking a Pay later line at checkout needs `payments.take` like any tender. Seeing what
+customers owe needs `customers.view`; recording a repayment also needs `payments.take`, and voiding
+one needs `refunds.initiate`. Cash repayments follow the POS shift rules. See the
+[Pay later API reference](api.md#pay-later).
+
 **Server App.** The standalone Server App is gated by `server-app.use`, shipped by default to
 `server`, `manager`, and `owner`. When the feature is disabled its routes return 404 rather than
 403, so the surface is not discoverable. It is separate from the dashboard navigation.

@@ -718,6 +718,7 @@ function resolvePaymentLabel(method: string, label: (key: string) => string): st
     cash: 'pos.methodCash',
     card: 'pos.methodCard',
     wallet: 'pos.methodWallet',
+    pay_later: 'pos.methodPayLater',
   };
   const key = keys[String(method || '').toLowerCase()];
   return key ? label(key) : capitalize(String(method || ''));

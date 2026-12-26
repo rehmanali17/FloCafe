@@ -29,7 +29,11 @@ import { resolveTaxComponents } from '@/lib/printer/tax-components';
 import { useCartStore } from '@/store/cart';
 import { useConfirm } from '@/hooks/use-confirm';
 import { useTranslations, useLocale, type AppConfig } from 'use-intl';
-import { PAYMENT_METHODS, type CustomPaymentMethod } from '@/lib/payment-methods';
+import {
+  CHECKOUT_TENDERS,
+  PAY_LATER_METHOD,
+  type CustomPaymentMethod,
+} from '@/lib/payment-methods';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { useFormatNumber } from '@/hooks/useFormatNumber';
 import { useCurrencyUnitAdapter } from '@/hooks/useCurrencyUnitAdapter';
@@ -55,7 +59,6 @@ import {
   CheckoutQtyBadge,
   type CheckoutHeaderChipItem,
   applyPhysicalCheckoutKey,
-  getCardReferenceSlotClasses,
   getTenderRowClasses,
 } from '@/components/pos/checkout-ui';
 import { useWhatsAppReady } from '@/hooks/useWhatsAppReady';
@@ -185,7 +188,8 @@ type PosKey = keyof AppConfig['Messages']['pos'];
 const BUILT_IN_PAYMENT_KEYS = {
   cash: 'methodCash',
   card: 'methodCard',
-} as const satisfies Record<'cash' | 'card', PosKey>;
+  pay_later: 'methodPayLater',
+} as const satisfies Record<'cash' | 'card' | 'pay_later', PosKey>;
 const ORDER_TYPE_KEYS = {
   dine_in: 'orderTypeDineIn',
   takeaway: 'orderTypeTakeaway',
@@ -252,7 +256,7 @@ export default function PaymentModal({
     attempt: PendingPaymentAttempt | null,
     methods: CustomPaymentMethod[],
   ): Payment[] => [
-    ...PAYMENT_METHODS.map((method) => {
+    ...CHECKOUT_TENDERS.map((method) => {
       const matched = attempt?.lines.find(
         (line) => line.method === method.key && line.payment_method_id === undefined,
       );
@@ -333,7 +337,6 @@ export default function PaymentModal({
   const [walletAmount, setWalletAmount] = useState(walletInputFromAttempt(pendingAttempt));
   const [customMethods, setCustomMethods] = useState<CustomPaymentMethod[]>([]);
   const managerApprovers = useManagerApprovers();
-  const [cardTransactionIdRequired, setCardTransactionIdRequired] = useState(false);
   const [kitchenOverrideRequired, setKitchenOverrideRequired] = useState(
     Boolean(initialOverridePin),
   );
@@ -923,10 +926,6 @@ export default function PaymentModal({
       })
       .catch(() => {});
     api
-      .get('/settings/card_transaction_id_required')
-      .then((res) => setCardTransactionIdRequired(res.data?.setting?.value === 'true'))
-      .catch(() => {});
-    api
       .get('/payment-methods')
       .then((res) => {
         const methods: CustomPaymentMethod[] = res.data.payment_methods || [];
@@ -941,7 +940,7 @@ export default function PaymentModal({
             ? pendingAttemptRef.current
             : null;
         setPayments((current) => [
-          ...PAYMENT_METHODS.map(
+          ...CHECKOUT_TENDERS.map(
             (method) =>
               current.find(
                 (row) => row.method === method.key && row.payment_method_id === undefined,
@@ -973,7 +972,7 @@ export default function PaymentModal({
           if (matchedCustomIdx >= 0) {
             setAmountTarget((prev) =>
               prev?.kind === 'payment' && prev.index === 0
-                ? { kind: 'payment', index: PAYMENT_METHODS.length + matchedCustomIdx }
+                ? { kind: 'payment', index: CHECKOUT_TENDERS.length + matchedCustomIdx }
                 : prev,
             );
           }
@@ -1010,7 +1009,7 @@ export default function PaymentModal({
     splitSettingState === 'error' || (splitSettingState === 'ready' && splitChecksEnabled);
 
   const tenderLabel = (payment: Payment) => {
-    const builtIn = PAYMENT_METHODS.find(
+    const builtIn = CHECKOUT_TENDERS.find(
       (method) => method.key === payment.method && payment.payment_method_id === undefined,
     );
     const custom = customMethods.find((method) => method.id === payment.payment_method_id);
@@ -1025,20 +1024,6 @@ export default function PaymentModal({
       current.map((payment, index) => (index === idx ? { ...payment, amount: value } : payment)),
     );
   };
-
-  const updatePaymentTransactionId = (idx: number, value: string) => {
-    if (attemptLocked || justPaid || billReadOnly) return;
-    setPayments((current) =>
-      current.map((payment, index) =>
-        index === idx ? { ...payment, transaction_id: value } : payment,
-      ),
-    );
-  };
-
-  const needsTransactionId = (payment: Payment) =>
-    cardTransactionIdRequired &&
-    payment.method === 'card' &&
-    payment.payment_method_id === undefined;
 
   const allocateRemainingTo = (idx: number) => {
     if (attemptLocked || justPaid || billReadOnly) return;
@@ -1440,9 +1425,6 @@ export default function PaymentModal({
         method: p.payment_method_id === undefined ? p.method : 'custom',
         ...(p.payment_method_id !== undefined ? { payment_method_id: p.payment_method_id } : {}),
         amount: toStoredUnit(parseFloat(p.amount) || 0),
-        ...(needsTransactionId(p) && p.transaction_id?.trim()
-          ? { transaction_id: p.transaction_id.trim() }
-          : {}),
       }))
       .filter((p) => p.amount > 0 && !isNaN(p.amount));
     if (walletAmt > 0) splitLines.push({ method: 'wallet', amount: walletAmt });
@@ -1645,12 +1627,12 @@ export default function PaymentModal({
       const paymentDisplayMessages: Record<string, string> = {
         transaction_reference_used: t('paymentTransactionReferenceUsed'),
         transaction_reference_reused: t('paymentTransactionReferenceReused'),
-        card_transaction_id_required: t('cardTransactionIdMissing'),
         bill_refunded: t('paymentBillRefunded'),
         bill_already_paid: t('paymentBillAlreadyPaid'),
         customer_mismatch: t('paymentCustomerMismatch'),
         customer_unavailable: t('paymentCustomerUnavailable'),
         wallet_customer_required: t('paymentWalletCustomerRequired'),
+        pay_later_customer_required: t('payLaterNeedsCustomer'),
         amount_required: t('paymentAmountRequired'),
         non_cash_exceeds_balance: t('paymentAboveBalance'),
         cash_reference_zero_applied: t('paymentCashReferenceZeroApplied'),
@@ -1661,10 +1643,6 @@ export default function PaymentModal({
         payment_input_invalid: t('paymentInputInvalid'),
         cash_session_required: tExpenses('cashSessionClosed'),
       };
-      // The setting may be unreadable for this role; the backend's refusal still reveals it.
-      if (failure.displayCode === 'card_transaction_id_required') {
-        setCardTransactionIdRequired(true);
-      }
       const reasonMessage =
         failure.outcome === 'applied'
           ? t('paymentCompletionApplied')
@@ -1862,7 +1840,7 @@ export default function PaymentModal({
       if (
         payments.some(
           (p) =>
-            (!PAYMENT_METHODS.some((allowed) => allowed.key === p.method) &&
+            (!CHECKOUT_TENDERS.some((allowed) => allowed.key === p.method) &&
               !customMethods.some((method) => method.id === p.payment_method_id)) ||
             !amountIsValid(p.amount),
         )
@@ -1872,15 +1850,6 @@ export default function PaymentModal({
       }
       if (walletAmount.trim() && !amountPattern.test(walletAmount.trim())) {
         toast.error(t('paymentFailed'));
-        return;
-      }
-      if (
-        payments.some(
-          (p) =>
-            needsTransactionId(p) && (parseFloat(p.amount) || 0) > 0 && !p.transaction_id?.trim(),
-        )
-      ) {
-        toast.error(t('cardTransactionIdMissing'));
         return;
       }
       if (nonCashExceedsBalance) {
@@ -2059,19 +2028,6 @@ export default function PaymentModal({
     onRegisterDismissHandler(() => dismissHandlerRef.current());
     return () => onRegisterDismissHandler(undefined);
   }, [onRegisterDismissHandler]);
-
-  const cardTenderIndex = payments.findIndex(
-    (p) => p.method === 'card' && p.payment_method_id === undefined,
-  );
-  const cardPayment = cardTenderIndex >= 0 ? payments[cardTenderIndex] : null;
-  const cardTenderActive = Boolean(
-    cardPayment &&
-    ((parseFloat(cardPayment.amount) || 0) > 0 ||
-      (amountTarget?.kind === 'payment' && amountTarget.index === cardTenderIndex)),
-  );
-  const showPaymentCardRefInput = Boolean(
-    cardPayment && needsTransactionId(cardPayment) && cardTenderActive,
-  );
 
   const quickTenderOptions: CheckoutQuickTenderOption[] = (() => {
     if (processing || attemptLocked || justPaid || billReadOnly) return [];
@@ -3056,16 +3012,19 @@ export default function PaymentModal({
               </span>
             </div>
 
-            {/* [2B] Core Built-in Tenders (Cash & Card) + Constant Terminal Reference Slot */}
+            {/* [2B] Core Built-in Tenders (Cash, Card, Pay later) */}
             <div className="shrink-0 space-y-2">
               {payments.map((payment, idx) => {
                 if (payment.payment_method_id !== undefined) return null;
-                const builtIn = PAYMENT_METHODS.find((method) => method.key === payment.method);
+                const builtIn = CHECKOUT_TENDERS.find((method) => method.key === payment.method);
                 const label = tenderLabel(payment);
                 const Icon = builtIn?.icon;
                 const isFocused = amountTarget?.kind === 'payment' && amountTarget.index === idx;
                 const isAllocated = (parseFloat(payment.amount) || 0) > 0;
-                const rowDisabled = controlsDisabled;
+                const needsCustomer =
+                  payment.method === PAY_LATER_METHOD &&
+                  !(effectiveCustomerId || orderCustomer?.id);
+                const rowDisabled = controlsDisabled || needsCustomer;
                 const rowClasses = getTenderRowClasses({
                   isFocused,
                   isAllocated,
@@ -3106,48 +3065,14 @@ export default function PaymentModal({
                         />
                       </div>
                     </div>
+                    {needsCustomer && (
+                      <p className="ps-1 text-xs text-muted-foreground">
+                        {t('payLaterNeedsCustomer')}
+                      </p>
+                    )}
                   </div>
                 );
               })}
-
-              {/* Constant-height Terminal Reference Slot prevents vertical shift across Cash <-> Card */}
-              <div className="flex h-11 shrink-0 items-center">
-                {showPaymentCardRefInput && cardPayment && cardTenderIndex >= 0 ? (
-                  <input
-                    id="payment-card-transaction-id"
-                    type="text"
-                    value={cardPayment.transaction_id ?? ''}
-                    disabled={controlsDisabled}
-                    onChange={(e) => updatePaymentTransactionId(cardTenderIndex, e.target.value)}
-                    onKeyDown={handleTenderInputKeyDown}
-                    placeholder={t('cardTransactionIdLabel')}
-                    aria-label={t('cardTransactionIdLabel')}
-                    maxLength={256}
-                    autoComplete="off"
-                    className={`h-11 w-full rounded-xl border px-3 text-sm outline-none transition-colors ${getCardReferenceSlotClasses(
-                      {
-                        isActive: true,
-                        isMissingRequired: Boolean(
-                          (parseFloat(cardPayment.amount) || 0) > 0 &&
-                          !cardPayment.transaction_id?.trim(),
-                        ),
-                      },
-                    )}`}
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className={`flex h-11 w-full items-center rounded-xl border px-3 text-xs transition-colors ${getCardReferenceSlotClasses(
-                      {
-                        isActive: false,
-                        isMissingRequired: false,
-                      },
-                    )}`}
-                  >
-                    <span className="truncate">{t('cardTransactionIdLabel')}</span>
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* [2C] Contained Custom Tenders, Single Fixed-Height Loyalty Wallet & Equal/Item Split */}

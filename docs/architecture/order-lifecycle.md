@@ -327,18 +327,17 @@ limits.
 lines and applies them in a single transaction. Both require the payment permission and read the
 same fields:
 
-- `method`: `cash`, `card`, `wallet`, or an active configured method, resolved by name or explicitly
-  as `{ method: 'custom', payment_method_id }`. An inactive or unknown method is a `400`.
+- `method`: `cash`, `card`, `wallet`, `pay_later`, or an active configured method, resolved by name
+  or explicitly as `{ method: 'custom', payment_method_id }`. An inactive or unknown method is a
+  `400`. See [Pay later](#pay-later) for `pay_later`.
 - `amount`: a number in major units with no more decimal places than the currency allows. A
   single-line payment may omit it to settle the remaining balance; a multi-line batch requires every
   amount.
 - `transaction_id`: an external reference scoped to its payment method. Reusing it on another bill is
   a `409`; repeating it for the same method twice in a new multi-line batch is also a `409`, while
   reusing it across methods in that batch is a `400`. Replaying an identical committed payment
-  returns the bill without writing again. When `card_transaction_id_required` is `true` (default
-  `false`, toggled under Settings → Payment methods), a built-in `card` line without one is a `400`
-  with display code `card_transaction_id_required`; custom methods are unaffected. The POS payment
-  and prepaid checkout dialogs then ask for the card terminal's number on the card line.
+  returns the bill without writing again. It is always optional; the checkout dialogs do not ask
+  for one.
 - `notes` (up to 1024 UTF-16 code units); serialized payment-line JSON is limited to 8192 UTF-16
   code units.
 - `customer_id`: if neither the bill nor order has a customer, a non-wallet payment may attach one;
@@ -436,6 +435,28 @@ holds (`main/services/removed-features.ts`), no cashback is credited, a wallet l
 `wallet_unavailable`, store-credit refunds are refused, and `PUT /api/settings/loyalty` refuses to turn
 loyalty on (`400 loyalty_unavailable`). Stored ledger balances are kept untouched.
 
+## Pay later
+
+Pay later (Udhaar) leaves part or all of a bill owed by its customer. It is a `pay_later` payment
+line, so the bill settles and the order completes as usual, and it mixes with other tenders in one
+batch (for example part cash, the rest Pay later). It needs a customer on the bill or order, or one
+attached by the payment's `customer_id`; without one the line is a `400` with display code
+`pay_later_customer_required`, and the checkout dialogs disable the Pay later row until a customer
+is linked. It is not cash, so it needs no open shift. Orders with a Pay later line show a "Pay later"
+label, and payment-method corrections refuse to change a line to or from `pay_later`
+(`wallet_method_immutable`).
+
+What a customer owes is read from their bills' `pay_later` lines, less refunds taken as `pay_later`,
+less repayments (`main/services/pay-later.ts`). Repayments are recorded on the customer (Customers
+page, or `POST /api/pay-later/customers/:id/repayments`) by cash, card or a configured method, and
+clear the oldest bills first, so each bill reads as unpaid, partly repaid, repaid or refunded. A
+repayment is not a sale: a cash repayment is a `pay_in` drawer movement in the open shift (no open
+shift is a `409 cash_session_required`), and other methods move no drawer money. A repayment cannot
+exceed what is owed (`400 repayment_exceeds_balance`) and a retry with the same `request_key` is not
+recorded twice. Voiding a repayment needs a reason; voiding a cash one pays it back out of the open
+shift's drawer as a `pay_out`. A customer who still owes cannot be deleted or anonymized
+(`pay_later_owed`).
+
 ## Order status
 
 `PATCH /api/orders/:id/status` advances the order through preparation, service, and terminal
@@ -488,7 +509,10 @@ govern preparation and service.
 ## Refunds
 
 `POST /api/refunds` reverses part or all of a paid bill. Cash refunds follow the same shift gate as
-cash payments. Refund approval tiers, manager approval window settings, and store-credit
+cash payments. On a bill with Pay later still owed, a refund with method `pay_later` cancels part of
+what is owed (`400 pay_later_refund_exceeds_due` beyond that), and other methods may only return what
+the customer actually paid (`400 pay_later_refund_first`); the refund dialog offers Pay later first
+for such bills. Refund approval tiers, manager approval window settings, and store-credit
 requirements are in
 [product invariants](../reference/product-invariants.md#refunds-and-staff-approval-pins).
 

@@ -164,6 +164,7 @@ const PAYMENT_METHOD_CONCEPTS: Readonly<Record<string, LabelConceptId>> = Object
   cash: 'pos.methodCash',
   card: 'pos.methodCard',
   wallet: 'pos.methodWallet',
+  pay_later: 'pos.methodPayLater',
 });
 
 function label(context: ZReportContext, conceptId: LabelConceptId): SemanticLabel {

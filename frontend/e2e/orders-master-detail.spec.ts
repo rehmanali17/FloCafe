@@ -1930,9 +1930,6 @@ test('payment correction waits for fresh eligibility and preserves mixed line in
     correctionPath = new URL(route.request().url()).pathname;
     return route.fulfill({ status: 409, json: { error: 'Shift closed', reason: 'shift_closed' } });
   });
-  await page.route('**/api/settings/card_transaction_id_required', (route) =>
-    route.fulfill({ json: { setting: { value: 'false' } } }),
-  );
   await page.route('**/api/staff/approvers', (route) =>
     route.fulfill({
       json: {
@@ -2141,7 +2138,7 @@ test('post-checkout completion banner supports Print, Next Order, and View in Co
   const modal = page.locator('.fixed.inset-0').last();
   await expect(modal).toBeVisible();
   await modal.getByRole('button', { name: /^Cash/ }).click();
-  await modal.getByRole('button', { name: /^(Confirm Payment|Pay\s)/ }).click();
+  await modal.getByRole('button', { name: /^(Confirm Payment|Pay\s(?!later))/ }).click();
   const modalDone = modal.getByRole('button', { name: 'Done', exact: true });
   await expect(modalDone).toBeVisible({ timeout: 20_000 });
   await modalDone.click();
@@ -2183,7 +2180,7 @@ test('post-checkout completion banner supports Print, Next Order, and View in Co
   const modal2 = page.locator('.fixed.inset-0').last();
   await expect(modal2).toBeVisible();
   await modal2.getByRole('button', { name: /^Cash/ }).click();
-  await modal2.getByRole('button', { name: /^(Confirm Payment|Pay\s)/ }).click();
+  await modal2.getByRole('button', { name: /^(Confirm Payment|Pay\s(?!later))/ }).click();
   const modal2Done = modal2.getByRole('button', { name: 'Done', exact: true });
   await expect(modal2Done).toBeVisible({ timeout: 20_000 });
   await modal2Done.click();
@@ -2386,7 +2383,7 @@ test('narrow split detail panel wraps paid-order actions inside card bounds and 
   const payModal = page.locator('.fixed.inset-0').last();
   await expect(payModal).toBeVisible();
   await payModal.getByRole('button', { name: /^Cash/ }).click();
-  await payModal.getByRole('button', { name: /^(Confirm Payment|Pay\s)/ }).click();
+  await payModal.getByRole('button', { name: /^(Confirm Payment|Pay\s(?!later))/ }).click();
   const doneBtn = payModal.getByRole('button', { name: 'Done', exact: true });
   await expect(doneBtn).toBeVisible({ timeout: 20_000 });
   await doneBtn.click();

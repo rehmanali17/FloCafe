@@ -84,6 +84,7 @@ const PAYMENT_DISPLAY_CODES = [
   'cash_reference_zero_applied',
   'wallet_insufficient',
   'wallet_unavailable',
+  'pay_later_customer_required',
   'kitchen_undelivered',
   'idempotency_conflict',
   'payment_method_unavailable',
@@ -129,6 +130,8 @@ const REFUND_DISPLAY_CODES = [
   'wallet_customer_required',
   'nothing_to_refund',
   'amount_exceeds_refundable',
+  'pay_later_refund_exceeds_due',
+  'pay_later_refund_first',
   'approver_pin_required',
   'pin_rate_limited',
   'approver_pin_invalid',
@@ -1566,15 +1569,8 @@ export function serializeOperationFailure(input: {
           return null;
         facts[key] = value;
       } else {
-        const normalizedValue =
-          definition.capture_point === 'fc.backend.payment.create.validation' &&
-          key === 'display_code' &&
-          value === 'card_transaction_id_required'
-            ? 'payment_input_invalid'
-            : value;
-        if (typeof normalizedValue !== 'string' || !rule.values.includes(normalizedValue))
-          return null;
-        facts[key] = normalizedValue;
+        if (typeof value !== 'string' || !rule.values.includes(value)) return null;
+        facts[key] = value;
       }
     }
     for (const [key, rule] of Object.entries(definition.facts)) {

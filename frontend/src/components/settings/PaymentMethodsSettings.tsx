@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CreditCard, Plus, Save, Trash2, Merge } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
@@ -47,32 +47,6 @@ export function PaymentMethodsSettings({
   const [splitChecksEnabled, setSplitChecksEnabled] = useState(false);
   const [requireOpenShift, setRequireOpenShift] = useState(false);
   const [oneShiftPerStaff, setOneShiftPerStaff] = useState(false);
-  const [cardTransactionIdRequired, setCardTransactionIdRequired] = useState(false);
-  const [cardTransactionSettingState, setCardTransactionSettingState] = useState<
-    'loading' | 'ready' | 'error'
-  >('loading');
-  const [isSavingCardTransactionIdRequired, setIsSavingCardTransactionIdRequired] = useState(false);
-  const cardTransactionSaveEpochRef = useRef(0);
-  const cardTransactionSaveInFlightRef = useRef(false);
-
-  const loadCardTransactionSetting = async () => {
-    if (cardTransactionSaveInFlightRef.current) return;
-    const epoch = cardTransactionSaveEpochRef.current;
-    setCardTransactionSettingState('loading');
-    try {
-      const cardTransactionRes = await api.get('/settings/card_transaction_id_required');
-      if (cardTransactionSaveInFlightRef.current || epoch !== cardTransactionSaveEpochRef.current) {
-        return;
-      }
-      setCardTransactionIdRequired(cardTransactionRes.data?.setting?.value === 'true');
-      setCardTransactionSettingState('ready');
-    } catch {
-      if (cardTransactionSaveInFlightRef.current || epoch !== cardTransactionSaveEpochRef.current) {
-        return;
-      }
-      setCardTransactionSettingState('error');
-    }
-  };
 
   const [removal, setRemoval] = useState<RemovalTarget | null>(null);
 
@@ -92,7 +66,6 @@ export function PaymentMethodsSettings({
         api
           .get('/settings/one_shift_per_staff')
           .catch(() => ({ data: { setting: { value: 'false' } } })),
-        loadCardTransactionSetting(),
       ],
     );
     const rows = methodsRes.data.payment_methods || [];
@@ -292,70 +265,6 @@ export function PaymentMethodsSettings({
             }
           }}
         />
-      </SettingsSectionCard>
-
-      <SettingsSectionCard
-        data-setting-section="card-transaction-id"
-        className="flex items-center justify-between gap-4"
-      >
-        <div className="min-w-0">
-          <h2
-            id="card-transaction-id-required-label"
-            className="text-base font-semibold text-foreground"
-          >
-            {t('cardTransactionIdRequired')}
-          </h2>
-          <p id="card-transaction-id-required-hint" className="text-sm text-muted-foreground mt-1">
-            {t('cardTransactionIdRequiredHint')}
-          </p>
-        </div>
-        {cardTransactionSettingState === 'error' ? (
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-destructive">{t('loadFailed')}</span>
-            <Button variant="outline" size="sm" onClick={() => void loadCardTransactionSetting()}>
-              {t('retry')}
-            </Button>
-          </div>
-        ) : (
-          <input
-            id="card-transaction-id-required"
-            type="checkbox"
-            aria-labelledby="card-transaction-id-required-label"
-            aria-describedby="card-transaction-id-required-hint"
-            className="size-5 shrink-0 disabled:cursor-not-allowed"
-            disabled={
-              !isAdmin ||
-              cardTransactionSettingState !== 'ready' ||
-              isSavingCardTransactionIdRequired
-            }
-            checked={cardTransactionIdRequired}
-            onChange={async (e) => {
-              if (
-                !isAdmin ||
-                isSavingCardTransactionIdRequired ||
-                cardTransactionSaveInFlightRef.current
-              )
-                return;
-              const previousValue = cardTransactionIdRequired;
-              const value = e.target.checked;
-              cardTransactionSaveEpochRef.current += 1;
-              cardTransactionSaveInFlightRef.current = true;
-              setCardTransactionIdRequired(value);
-              setIsSavingCardTransactionIdRequired(true);
-              try {
-                await api.put('/settings/card_transaction_id_required', { value: String(value) });
-                setCardTransactionIdRequired(value);
-                setCardTransactionSettingState('ready');
-              } catch {
-                setCardTransactionIdRequired(previousValue);
-                toast.error(t('saveFailed'));
-              } finally {
-                cardTransactionSaveInFlightRef.current = false;
-                setIsSavingCardTransactionIdRequired(false);
-              }
-            }}
-          />
-        )}
       </SettingsSectionCard>
 
       <SettingsSectionCard

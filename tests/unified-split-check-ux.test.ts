@@ -235,8 +235,6 @@ async function run() {
           if (url === '/settings/discount')
             return { data: { discount_mode: 'percentage', discount_requires_approval: false } };
           if (url === '/settings/loyalty') return { data: { loyalty_enabled: false } };
-          if (url === '/settings/card_transaction_id_required')
-            return { data: { setting: { value: 'false' } } };
           return { data: {} };
         },
         post: async (url: string, body: any) => {
@@ -293,6 +291,12 @@ async function run() {
         { key: 'cash', icon: Icon },
         { key: 'card', icon: Icon },
       ],
+      CHECKOUT_TENDERS: [
+        { key: 'cash', icon: Icon },
+        { key: 'card', icon: Icon },
+        { key: 'pay_later', icon: Icon },
+      ],
+      PAY_LATER_METHOD: 'pay_later',
     },
     '@/hooks/useFormatCurrency': {
       useFormatCurrency: () => (amount: number) => `$${Number(amount).toFixed(2)}`,

@@ -191,7 +191,6 @@ const OPTIONAL_SETTING_DEFAULTS: Record<string, string> = {
   printer_use_unicode: 'false',
   printer_arabic_shaping: 'false',
   split_checks_enabled: 'false',
-  card_transaction_id_required: 'false',
   multi_counter_enabled: 'false',
   scheduled_orders_enabled: 'false',
   require_open_shift: 'false',
@@ -2243,31 +2242,6 @@ router.put(
 );
 
 router.get(
-  '/card_transaction_id_required',
-  settingsReadRateLimit,
-  requireAnyPermission('settings.view', 'payments.take', 'orders.create', 'bills.read'),
-  (_req: Request, res: Response) => {
-    try {
-      const setting = getDatabase()
-        .prepare('SELECT * FROM settings WHERE key = ?')
-        .get('card_transaction_id_required');
-      if (setting) return res.json({ setting });
-      return res.json({
-        setting: {
-          key: 'card_transaction_id_required',
-          value: OPTIONAL_SETTING_DEFAULTS.card_transaction_id_required,
-          updated_at: null,
-        },
-      });
-    } catch (error) {
-      res.locals.postHogError = error;
-      console.error('[API] Internal error:', error);
-      return res.status(500).json({ error: 'Internal server error' });
-    }
-  },
-);
-
-router.get(
   '/refunds',
   settingsReadRateLimit,
   requireAuthenticatedStaff,
@@ -2374,7 +2348,6 @@ const ALLOWED_WILDCARD_KEYS = new Set([
   'kot_printing_enabled',
   'server_app_bill_printing_enabled',
   'split_checks_enabled',
-  'card_transaction_id_required',
   'multi_counter_enabled',
   'scheduled_orders_enabled',
   BILL_LANGUAGE_POLICY_KEY,
@@ -2761,7 +2734,6 @@ router.put(
       if (
         req.params.key === 'require_open_shift' ||
         req.params.key === 'one_shift_per_staff' ||
-        req.params.key === 'card_transaction_id_required' ||
         req.params.key === 'multi_counter_enabled' ||
         req.params.key === 'scheduled_orders_enabled' ||
         req.params.key === 'refund_manager_enabled'

@@ -863,18 +863,6 @@ async function testPaymentModalLockDismissAndBillReset() {
         '',
         'Switching bill.id resets stale tender inputs from previous bill',
       );
-      const bill2CardRefInputs = collectElements(
-        bill2Tree,
-        (el) =>
-          el.type === 'input' &&
-          el.props?.id === 'payment-card-transaction-id' &&
-          !el.props?.disabled,
-      );
-      assert.equal(
-        bill2CardRefInputs.length,
-        0,
-        'Switching bill.id resets active Card selection / card terminal reference state',
-      );
 
       // Auto-filling Cash on bill-2 then switching bill.id to bill-3 with a different balance
       // must NOT overwrite the empty reset with bill-2's rescaled auto-fill amount.
@@ -3200,8 +3188,8 @@ async function testPrincipalUxErgonomicsAndCompletionParity() {
   console.log('  ✓ Principal UX ergonomics & completion parity verified');
 }
 
-async function testConfirmDialogAndCardReferenceSwitchGuards() {
-  console.log('\n--- 9. ConfirmDialog Keyboard/Escape Guards & 1-Tap Card Reference Clearing ---');
+async function testConfirmDialogAndTenderSwitchGuards() {
+  console.log('\n--- 9. ConfirmDialog Keyboard/Escape Guards & 1-Tap Tender Switching ---');
 
   await withAliases(async () => {
     const harness = createStatefulHarness();
@@ -3234,9 +3222,6 @@ async function testConfirmDialogAndCardReferenceSwitchGuards() {
             };
           }),
         apiGet: async (url: string) => {
-          if (url === '/settings/card_transaction_id_required') {
-            return { data: { setting: { value: 'true' } } };
-          }
           if (url === '/settings/discount') {
             return { data: { discount_mode: 'both', discount_requires_approval: false } };
           }
@@ -3293,39 +3278,12 @@ async function testConfirmDialogAndCardReferenceSwitchGuards() {
           (el) => el.type === 'input' && el.props?.['aria-label'] === `${label} amount`,
         )[0];
 
-      // 1-tap Card -> type card ref -> 1-tap Cash clears stale card ref
+      // 1-tap Card then 1-tap Cash moves the auto-filled balance to Cash
       findTenderBtn(tree, 'methodCard').props.onClick();
       tree = renderModal(true);
-      const cardRefBefore = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.id === 'payment-card-transaction-id',
-      )[0];
-      assert.ok(cardRefBefore, 'Card transaction_id input renders when Card is auto-filled');
-      cardRefBefore.props.onChange({ target: { value: 'TXN-999' } });
-      tree = renderModal(true);
-      assert.equal(
-        collectElements(
-          tree,
-          (el) => el.type === 'input' && el.props?.id === 'payment-card-transaction-id',
-        )[0].props.value,
-        'TXN-999',
-      );
-
       findTenderBtn(tree, 'methodCash').props.onClick();
       tree = renderModal(true);
       assert.equal(findTenderInput(tree, 'methodCash').props.value, '30');
-
-      findTenderBtn(tree, 'methodCard').props.onClick();
-      tree = renderModal(true);
-      const cardRefAfter = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.id === 'payment-card-transaction-id',
-      )[0];
-      assert.equal(
-        cardRefAfter.props.value,
-        '',
-        '1-tap switch away from Card clears stale transaction_id',
-      );
 
       // Open partial-payment ConfirmDialog via Cash = 10 -> click Pay
       findTenderBtn(tree, 'methodCash').props.onClick();
@@ -3420,13 +3378,13 @@ async function testConfirmDialogAndCardReferenceSwitchGuards() {
     }
   });
 
-  console.log('  ✓ ConfirmDialog keyboard/Escape guards & 1-tap card ref clearing verified');
+  console.log('  ✓ ConfirmDialog keyboard/Escape guards & 1-tap tender switching verified');
 }
 
 async function testGreptileReviewRegressions() {
   console.log('\n--- 10. Input Enter Discount Guard & Partial-Bill Recovered Cash Change ---');
 
-  // 10a: PaymentModal & PrepaidCheckoutModal input Enter on card ref / tender inputs does NOT bypass open Discount panel
+  // 10a: PaymentModal & PrepaidCheckoutModal Enter on a tender input does NOT bypass open Discount panel
   await withAliases(async () => {
     const harness = createStatefulHarness();
     let payCalls = 0;
@@ -3467,14 +3425,6 @@ async function testGreptileReviewRegressions() {
       cardBtn.props.onClick();
       tree = renderPm();
 
-      const cardRefSetup = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.id === 'payment-card-transaction-id',
-      )[0];
-      assert.ok(cardRefSetup, 'PaymentModal card reference input renders');
-      cardRefSetup.props.onChange({ target: { value: 'TXN-123' } });
-      tree = renderPm();
-
       const discountTab = collectElements(
         tree,
         (el) => el.type === 'button' && el.props?.['data-testid'] === 'col1-tab-discount',
@@ -3485,9 +3435,9 @@ async function testGreptileReviewRegressions() {
 
       const cardRefInput = collectElements(
         tree,
-        (el) => el.type === 'input' && el.props?.id === 'payment-card-transaction-id',
+        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCard amount',
       )[0];
-      assert.ok(cardRefInput, 'PaymentModal card reference input still renders');
+      assert.ok(cardRefInput, 'PaymentModal Card amount input still renders');
       let preventedWhileDiscountOpen = false;
       cardRefInput.props.onKeyDown({
         key: 'Enter',
@@ -3502,15 +3452,15 @@ async function testGreptileReviewRegressions() {
       assert.equal(
         payCalls,
         0,
-        'Enter in #payment-card-transaction-id does not submit while Discount panel is open',
+        'Enter in the Card amount input does not submit while Discount panel is open',
       );
       assert.equal(
         preventedWhileDiscountOpen,
         false,
-        'Enter in #payment-card-transaction-id is not intercepted while Discount panel is open',
+        'Enter in the Card amount input is not intercepted while Discount panel is open',
       );
 
-      // Close Discount panel, then Enter in #payment-card-transaction-id submits normally
+      // Close Discount panel, then Enter in the Card amount input submits normally
       const discountTabClose = collectElements(
         tree,
         (el) => el.type === 'button' && el.props?.['data-testid'] === 'col1-tab-discount',
@@ -3519,7 +3469,7 @@ async function testGreptileReviewRegressions() {
       tree = renderPm();
       const cardRefAfterClose = collectElements(
         tree,
-        (el) => el.type === 'input' && el.props?.id === 'payment-card-transaction-id',
+        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCard amount',
       )[0];
       cardRefAfterClose.props.onKeyDown({
         key: 'Enter',
@@ -3532,7 +3482,7 @@ async function testGreptileReviewRegressions() {
       assert.equal(
         payCalls,
         1,
-        'Enter in #payment-card-transaction-id submits once Discount panel is closed',
+        'Enter in the Card amount input submits once Discount panel is closed',
       );
     } finally {
       harness.cleanupAll();
@@ -3591,14 +3541,6 @@ async function testGreptileReviewRegressions() {
       cardBtn.props.onClick();
       tree = renderPp();
 
-      const ppCardRefSetup = collectElements(
-        tree,
-        (el) => el.type === 'input' && el.props?.id === 'prepaid-card-transaction-id',
-      )[0];
-      assert.ok(ppCardRefSetup, 'Prepaid card reference input renders');
-      ppCardRefSetup.props.onChange({ target: { value: 'TXN-456' } });
-      tree = renderPp();
-
       const discountToggle = collectElements(
         tree,
         (el) =>
@@ -3612,9 +3554,9 @@ async function testGreptileReviewRegressions() {
 
       const ppCardRef = collectElements(
         tree,
-        (el) => el.type === 'input' && el.props?.id === 'prepaid-card-transaction-id',
+        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCard amount',
       )[0];
-      assert.ok(ppCardRef, 'Prepaid card reference input still renders');
+      assert.ok(ppCardRef, 'Prepaid Card amount input still renders');
       ppCardRef.props.onKeyDown({
         key: 'Enter',
         repeat: false,
@@ -3626,10 +3568,10 @@ async function testGreptileReviewRegressions() {
       assert.equal(
         confirmCalls,
         0,
-        'Enter in #prepaid-card-transaction-id does not submit while Discount panel is open',
+        'Enter in the prepaid Card amount input does not submit while Discount panel is open',
       );
 
-      // Close Discount panel, then Enter in #prepaid-card-transaction-id submits normally
+      // Close Discount panel, then Enter in the prepaid Card amount input submits normally
       const discountToggleClose = collectElements(
         tree,
         (el) =>
@@ -3641,7 +3583,7 @@ async function testGreptileReviewRegressions() {
       tree = renderPp();
       const ppCardRefAfterClose = collectElements(
         tree,
-        (el) => el.type === 'input' && el.props?.id === 'prepaid-card-transaction-id',
+        (el) => el.type === 'input' && el.props?.['aria-label'] === 'methodCard amount',
       )[0];
       ppCardRefAfterClose.props.onKeyDown({
         key: 'Enter',
@@ -3654,7 +3596,7 @@ async function testGreptileReviewRegressions() {
       assert.equal(
         confirmCalls,
         1,
-        'Enter in #prepaid-card-transaction-id submits once Discount panel is closed',
+        'Enter in the prepaid Card amount input submits once Discount panel is closed',
       );
     } finally {
       ppHarness.cleanupAll();
@@ -7233,7 +7175,7 @@ async function run() {
   await testReviewFixRegressions();
   await testVisualHierarchyAndPrematurePaidGuards();
   await testPrincipalUxErgonomicsAndCompletionParity();
-  await testConfirmDialogAndCardReferenceSwitchGuards();
+  await testConfirmDialogAndTenderSwitchGuards();
   await testGreptileReviewRegressions();
   await testPaidBillCtaDisabledAndTableCheckoutHeaderStatus();
   await testTenderInputAndZeroBalanceEnterGuards();

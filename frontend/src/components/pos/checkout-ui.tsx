@@ -166,19 +166,3 @@ export function applyPhysicalCheckoutKey(
   }
   return null;
 }
-
-export function getCardReferenceSlotClasses({
-  isActive,
-  isMissingRequired,
-}: {
-  isActive: boolean;
-  isMissingRequired: boolean;
-}) {
-  if (!isActive) {
-    return 'border-border/50 bg-muted/25 text-muted-foreground/70 dark:border-white/8 dark:bg-muted/15';
-  }
-  if (isMissingRequired) {
-    return 'border-amber-500/60 bg-amber-500/8 text-foreground shadow-2xs ring-2 ring-amber-500/15 dark:border-amber-400/50 dark:bg-amber-500/10';
-  }
-  return 'border-brand/50 bg-card text-foreground shadow-2xs focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-brand/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
-}

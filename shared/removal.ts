@@ -78,6 +78,7 @@ export const REMOVAL_BLOCKERS = [
   'recipe_link',
   'assigned_tables',
   'wallet_balance',
+  'pay_later_owed',
   'min_selection',
   'only_printer',
   'own_account',

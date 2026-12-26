@@ -3909,6 +3909,7 @@ function localizeZPaymentMethod(language: string, method: string): string {
   if (key === 'cash') return printLabel(language, 'pos.methodCash');
   if (key === 'card') return printLabel(language, 'pos.methodCard');
   if (key === 'wallet') return printLabel(language, 'pos.methodWallet');
+  if (key === 'pay_later') return printLabel(language, 'pos.methodPayLater');
   if (!method) return printLabel(language, 'common.unknown');
   return method.charAt(0).toUpperCase() + method.slice(1);
 }

@@ -589,7 +589,7 @@ test('an unrelated payment does not resolve another cashier’s pending payment 
     .locator('..')
     .getByRole('spinbutton');
   await cashierCashAmount.fill('1');
-  await page.getByRole('button', { name: /^Pay / }).click();
+  await page.getByRole('button', { name: /^Pay (?!later)/ }).click();
   await page
     .getByRole('dialog', { name: 'Confirm' })
     .getByRole('button', { name: 'Pay', exact: true })

@@ -225,7 +225,8 @@ Every delete of an admin-managed record ends in one of three outcomes, decided b
 2. **Used by history:** it can only be archived, which is reversible. Reports, receipts, and the audit
    log keep its name. A customer with history is anonymized instead, which is not reversible.
 3. **Held by a live dependency** (an open order, held cart, reservation, assigned table, inventory or
-   recipe link, wallet balance, open shift, or the last active owner): the response names it with a
+   recipe link, wallet balance, money still owed on Pay later, open shift, or the last active owner):
+   the response names it with a
    count and offers the resolution when one exists.
 
 Orders, payments, refunds, cash sessions and closures, inventory and supply movements, and expenses
@@ -286,7 +287,10 @@ refund can be paid back in a different method than the customer used, or issued 
 4. **Item eligibility** for a single-item refund is `REFUND_ITEM_ELIGIBLE_STATUSES`: `preparing`,
    `ready`, `served`, `completed`.
 5. **The refund payment method is independent of the original.** A card payment can be refunded in
-   cash and the reverse. This is deliberate, not a missing validation.
+   cash and the reverse. This is deliberate, not a missing validation. The one exception is a bill
+   with Pay later still owed: what is owed is refunded with `method: 'pay_later'`, which cancels it,
+   and other methods may only return what the customer actually paid
+   (`assertPayLaterRefund()` in `main/services/pay-later.ts`).
 6. **Store credit** (`method: 'wallet'`) requires loyalty to be enabled (it cannot be in this build;
    see [order lifecycle](../architecture/order-lifecycle.md)) and a customer attached to
    the bill. It is recorded as a plain `credit` row in `loyalty_ledger`, the same mechanism cashback

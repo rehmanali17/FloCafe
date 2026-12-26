@@ -227,7 +227,7 @@ test.describe('split check handoff', () => {
 
     // The check that was just split must not be payable while the departing one loads.
     await expect(page.getByRole('heading', { name: 'Payment' })).toHaveCount(1);
-    const payButton = page.getByRole('button', { name: /^Pay / }).first();
+    const payButton = page.getByRole('button', { name: /^Pay (?!later)/ }).first();
     if (await payButton.count()) {
       await payButton.dblclick({ force: true, timeout: 1500 }).catch(() => undefined);
     }

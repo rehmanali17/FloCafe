@@ -54,7 +54,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PAYMENT_METHODS } from '@/lib/payment-methods';
+import { CHECKOUT_TENDERS } from '@/lib/payment-methods';
 import { ORDER_STATUS_LABEL_KEYS } from '@/lib/i18n-enums';
 import { splitHoursMinutes } from '@/lib/table-timing';
 import { tenantCan } from '@/lib/permissions';
@@ -238,7 +238,8 @@ type PosKey = keyof AppConfig['Messages']['pos'];
 const BUILT_IN_PAYMENT_KEYS = {
   cash: 'methodCash',
   card: 'methodCard',
-} as const satisfies Record<'cash' | 'card', PosKey>;
+  pay_later: 'methodPayLater',
+} as const satisfies Record<'cash' | 'card' | 'pay_later', PosKey>;
 
 export default function DashboardPage() {
   const searchParams = useSearchParams();
@@ -1380,7 +1381,7 @@ export default function DashboardPage() {
                 ) : (
                   <div className="space-y-4">
                     {paymentMethods.map((pm) => {
-                      const meta = PAYMENT_METHODS.find((m) => m.key === pm.method);
+                      const meta = CHECKOUT_TENDERS.find((m) => m.key === pm.method);
                       const Icon = meta?.icon ?? Wallet;
                       const label = meta
                         ? tPos(BUILT_IN_PAYMENT_KEYS[meta.key])

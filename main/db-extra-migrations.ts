@@ -403,6 +403,7 @@ export function migrationsFrom150(getDb: () => Database.Database): Entry[] {
     { version: 155, name: 'add_payroll', up: () => payroll(getDb()) },
     { version: 156, name: 'add_vendors', up: () => vendors(getDb()) },
     { version: 157, name: 'add_events', up: () => events(getDb()) },
+    { version: 158, name: 'add_pay_later_repayments', up: () => payLaterRepayments(getDb()) },
   ];
 }
 
@@ -611,4 +612,32 @@ export function events(db: Database.Database): void {
   db.exec(
     'CREATE INDEX IF NOT EXISTS idx_expenses_event ON expenses(event_id) WHERE event_id IS NOT NULL',
   );
+}
+
+/**
+ * Migration 158: Pay later repayments. What a customer owes is read from their bills'
+ * `pay_later` payment lines; this table holds what they paid back, oldest bills first.
+ */
+export function payLaterRepayments(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS pay_later_repayments (
+      id TEXT PRIMARY KEY,
+      customer_id TEXT NOT NULL REFERENCES customers(id),
+      amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+      method TEXT NOT NULL CHECK (method IN ('cash', 'card', 'custom')),
+      payment_method_id INTEGER,
+      method_name TEXT NOT NULL,
+      note TEXT,
+      cash_session_id INTEGER,
+      cash_movement_id INTEGER,
+      request_key TEXT UNIQUE,
+      created_by TEXT NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      voided_at TEXT,
+      voided_by TEXT REFERENCES users(id),
+      void_reason TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_pay_later_repayments_customer
+      ON pay_later_repayments(customer_id, created_at);
+  `);
 }

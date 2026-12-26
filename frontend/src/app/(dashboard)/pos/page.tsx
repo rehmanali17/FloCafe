@@ -412,7 +412,6 @@ export default function POSPage() {
   } | null>(null);
   const [prepaidFailure, setPrepaidFailure] = useState<typeof prepaidRecovery>(null);
   const [prepaidModalAttempt, setPrepaidModalAttempt] = useState<PrepaidAttempt | null>(null);
-  const [cardTransactionIdRequired, setCardTransactionIdRequired] = useState(false);
   const [showKeyboardShortcutsModal, setShowKeyboardShortcutsModal] = useState(false);
   const [pendingOrder, setPendingOrder] = useState<Order | null>(null);
   const [storeTimezone, setStoreTimezone] = useState<string>(currentTenant?.timezone || 'UTC');
@@ -1249,6 +1248,7 @@ export default function POSPage() {
       customer_mismatch: t('paymentCustomerMismatch'),
       customer_unavailable: t('paymentCustomerUnavailable'),
       wallet_customer_required: t('paymentWalletCustomerRequired'),
+      pay_later_customer_required: t('payLaterNeedsCustomer'),
       amount_required: t('paymentAmountRequired'),
       non_cash_exceeds_balance: t('paymentAboveBalance'),
       cash_reference_zero_applied: t('paymentCashReferenceZeroApplied'),
@@ -1258,12 +1258,8 @@ export default function POSPage() {
       payment_method_unavailable: t('paymentMethodUnavailable'),
       payment_input_invalid: t('paymentInputInvalid'),
       cash_session_required: tExpenses('cashSessionClosed'),
-      card_transaction_id_required: t('cardTransactionIdMissing'),
     };
     const confirmedNotApplied = failure.trusted && failure.outcome === 'not_applied';
-    if (confirmedNotApplied && failure.displayCode === 'card_transaction_id_required') {
-      setCardTransactionIdRequired(true);
-    }
     const expectedRejection =
       confirmedNotApplied && failure.classification === 'expected_rejection';
     const confirmedNotSaved =
@@ -5161,7 +5157,6 @@ export default function POSPage() {
       {showPrepaidCheckout && (
         <PrepaidCheckoutModal
           currency={currency}
-          initialCardTransactionIdRequired={cardTransactionIdRequired}
           initialDiscount={prepaidModalAttempt?.discount ?? null}
           discountCommitted={Boolean(prepaidModalAttempt?.bill)}
           orderCommitted={Boolean(prepaidModalAttempt?.order || prepaidModalAttempt?.bill)}

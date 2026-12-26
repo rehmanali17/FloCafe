@@ -12,7 +12,11 @@ import { useTaxPreview } from '@/hooks/use-tax-preview';
 import { useTranslations, useLocale, type AppConfig } from 'use-intl';
 import type { Bill } from '@/lib/types';
 import toast from 'react-hot-toast';
-import { PAYMENT_METHODS, type CustomPaymentMethod } from '@/lib/payment-methods';
+import {
+  CHECKOUT_TENDERS,
+  PAY_LATER_METHOD,
+  type CustomPaymentMethod,
+} from '@/lib/payment-methods';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { useFormatNumber } from '@/hooks/useFormatNumber';
 import { useCurrencyUnitAdapter } from '@/hooks/useCurrencyUnitAdapter';
@@ -38,7 +42,6 @@ import {
   CheckoutHeaderChips,
   CheckoutQtyBadge,
   type CheckoutHeaderChipItem,
-  getCardReferenceSlotClasses,
   getTenderRowClasses,
 } from '@/components/pos/checkout-ui';
 import { CurrencyTouchNumberPad } from '@/components/pos/TouchNumberPad';
@@ -79,7 +82,6 @@ interface PrepaidSuccess {
 
 interface Props {
   currency: string;
-  initialCardTransactionIdRequired?: boolean;
   initialDiscount?: PrepaidDiscount | null;
   discountCommitted?: boolean;
   orderCommitted?: boolean;
@@ -138,7 +140,8 @@ const ORDER_TYPE_KEYS = {
 const BUILT_IN_PAYMENT_KEYS = {
   cash: 'methodCash',
   card: 'methodCard',
-} as const satisfies Record<'cash' | 'card', PosKey>;
+  pay_later: 'methodPayLater',
+} as const satisfies Record<'cash' | 'card' | 'pay_later', PosKey>;
 
 interface Payment {
   method: string;
@@ -154,7 +157,6 @@ type AmountTarget =
   | null;
 
 export default function PrepaidCheckoutModal({
-  initialCardTransactionIdRequired,
   initialDiscount = null,
   discountCommitted = false,
   orderCommitted = false,
@@ -206,9 +208,6 @@ export default function PrepaidCheckoutModal({
   const lastSubmissionRef = useRef<[PrepaidPayment[], number, PrepaidDiscount | null] | null>(null);
   const locked = processing || Boolean(recovery);
   const [customMethods, setCustomMethods] = useState<CustomPaymentMethod[]>([]);
-  const [cardTransactionIdRequired, setCardTransactionIdRequired] = useState(
-    Boolean(initialCardTransactionIdRequired),
-  );
 
   // Discount state (applied to the order once checkout is confirmed)
   const hasInitialDiscount = Boolean(initialDiscount && initialDiscount.value > 0);
@@ -314,7 +313,7 @@ export default function PrepaidCheckoutModal({
   }, [loadCharges]);
 
   const [payments, setPayments] = useState<Payment[]>(
-    PAYMENT_METHODS.map((method) => ({ method: method.key, amount: '' })),
+    CHECKOUT_TENDERS.map((method) => ({ method: method.key, amount: '' })),
   );
   // Tracks whether the cashier has manually typed a split amount — once true, we stop
   // auto-rescaling payment splits (e.g. on discount edits) so we don't clobber their entry.
@@ -376,16 +375,12 @@ export default function PrepaidCheckoutModal({
       .catch(() => {})
       .finally(() => setDiscountModeLoaded(true));
     api
-      .get('/settings/card_transaction_id_required')
-      .then((res) => setCardTransactionIdRequired(res.data?.setting?.value === 'true'))
-      .catch(() => {});
-    api
       .get('/payment-methods')
       .then((res) => {
         const methods: CustomPaymentMethod[] = res.data.payment_methods || [];
         setCustomMethods(methods);
         setPayments((current) => [
-          ...PAYMENT_METHODS.map(
+          ...CHECKOUT_TENDERS.map(
             (method) =>
               current.find(
                 (row) => row.method === method.key && row.payment_method_id === undefined,
@@ -527,19 +522,6 @@ export default function PrepaidCheckoutModal({
   const remainingMinor = toMinorUnits(remaining);
   const nonCashExceedsBalance = Boolean(preview) && nonCashTotalMinor > remainingMinor;
 
-  const updatePaymentTransactionId = (idx: number, value: string) => {
-    setPayments((current) =>
-      current.map((payment, index) =>
-        index === idx ? { ...payment, transaction_id: value } : payment,
-      ),
-    );
-  };
-
-  const needsTransactionId = (payment: Payment) =>
-    (cardTransactionIdRequired || initialCardTransactionIdRequired) &&
-    payment.method === 'card' &&
-    payment.payment_method_id === undefined;
-
   const updatePaymentAmount = (idx: number, value: string) => {
     setPaymentsTouched(true);
     setAutoFilledSingleIndex(null);
@@ -623,7 +605,7 @@ export default function PrepaidCheckoutModal({
         : amountTarget?.kind === 'payment' && payments[amountTarget.index]
           ? (() => {
               const payment = payments[amountTarget.index];
-              const builtIn = PAYMENT_METHODS.find(
+              const builtIn = CHECKOUT_TENDERS.find(
                 (method) =>
                   method.key === payment.method && payment.payment_method_id === undefined,
               );
@@ -728,7 +710,7 @@ export default function PrepaidCheckoutModal({
     if (
       paymentRows.some(
         (p) =>
-          (!PAYMENT_METHODS.some((allowed) => allowed.key === p.method) &&
+          (!CHECKOUT_TENDERS.some((allowed) => allowed.key === p.method) &&
             !customMethods.some((method) => method.id === p.payment_method_id)) ||
           !amountIsValid(p.amount),
       )
@@ -738,15 +720,6 @@ export default function PrepaidCheckoutModal({
     }
     if (walletAmount.trim() && !amountPattern.test(walletAmount.trim())) {
       toast.error(t('paymentFailed'));
-      return;
-    }
-    if (
-      paymentRows.some(
-        (p) =>
-          needsTransactionId(p) && (parseFloat(p.amount) || 0) > 0 && !p.transaction_id?.trim(),
-      )
-    ) {
-      toast.error(t('cardTransactionIdMissing'));
       return;
     }
     const paymentTotalMinor =
@@ -808,9 +781,6 @@ export default function PrepaidCheckoutModal({
         method: p.payment_method_id === undefined ? p.method : 'custom',
         ...(p.payment_method_id !== undefined ? { payment_method_id: p.payment_method_id } : {}),
         amount: toStoredUnit(parseFloat(p.amount) || 0),
-        ...(needsTransactionId(p) && p.transaction_id?.trim()
-          ? { transaction_id: p.transaction_id.trim() }
-          : {}),
       }))
       .filter((p) => p.amount > 0 && !isNaN(p.amount));
 
@@ -1348,19 +1318,6 @@ export default function PrepaidCheckoutModal({
     }
     return null;
   })();
-
-  const cardTenderIndex = payments.findIndex(
-    (p) => p.method === 'card' && p.payment_method_id === undefined,
-  );
-  const cardPayment = cardTenderIndex >= 0 ? payments[cardTenderIndex] : null;
-  const cardTenderActive = Boolean(
-    cardPayment &&
-    ((parseFloat(cardPayment.amount) || 0) > 0 ||
-      (amountTarget?.kind === 'payment' && amountTarget.index === cardTenderIndex)),
-  );
-  const showPrepaidCardRefInput = Boolean(
-    cardPayment && needsTransactionId(cardPayment) && cardTenderActive,
-  );
 
   const readoutFormattedAmount =
     amountTarget?.kind === 'discount'
@@ -1909,92 +1866,65 @@ export default function PrepaidCheckoutModal({
               </span>
             </div>
 
-            {/* [2B] Core Built-in Tenders (Cash & Card) + Fixed-Height Terminal Ref Slot */}
+            {/* [2B] Core Built-in Tenders (Cash, Card, Pay later) */}
             <div className="shrink-0 space-y-2">
               {payments.map((payment, idx) => {
                 if (payment.payment_method_id !== undefined) return null;
-                const builtIn = PAYMENT_METHODS.find((method) => method.key === payment.method);
+                const builtIn = CHECKOUT_TENDERS.find((method) => method.key === payment.method);
                 const label = builtIn ? t(BUILT_IN_PAYMENT_KEYS[builtIn.key]) : tCommon('unknown');
                 const Icon = builtIn?.icon;
                 const isFocused = amountTarget?.kind === 'payment' && amountTarget.index === idx;
                 const isAllocated = (parseFloat(payment.amount) || 0) > 0;
+                const needsCustomer =
+                  payment.method === PAY_LATER_METHOD && !(cart.customerId || customer?.id);
                 const rowClasses = getTenderRowClasses({
                   isFocused,
                   isAllocated,
-                  disabled: locked,
+                  disabled: locked || needsCustomer,
                 });
                 return (
-                  <div key={payment.method} className="flex min-h-12">
-                    <button
-                      type="button"
-                      title={label}
-                      onClick={() => handleTenderButtonClick(idx)}
-                      className={`touch-target w-32 shrink-0 justify-start gap-2 rounded-s-xl border px-3 text-sm font-semibold transition-colors sm:w-36 ${rowClasses.buttonClass}`}
-                    >
-                      {Icon && <Icon size={15} />}
-                      <span className="truncate">{label}</span>
-                    </button>
-                    <div
-                      className={`flex min-w-0 flex-1 items-center rounded-e-xl border border-s-0 transition-colors ${rowClasses.inputBoxClass}`}
-                    >
-                      <span className={`ps-3 text-xs ${rowClasses.currencyClass}`}>
-                        {inputCurrencyLabel}
-                      </span>
-                      <input
-                        type="number"
-                        aria-label={`${label} amount`}
-                        value={payment.amount}
-                        onFocus={() => setAmountTarget({ kind: 'payment', index: idx })}
-                        onChange={(e) => updatePaymentAmount(idx, e.target.value)}
-                        onKeyDown={handleTenderInputKeyDown}
-                        placeholder="0.00"
-                        inputMode="decimal"
-                        className={`min-w-0 flex-1 rounded-e-xl bg-transparent px-2.5 py-2 text-end text-base tabular-nums outline-none ${rowClasses.inputClass}`}
-                        step={inputCurrencyStep}
-                        min="0"
-                      />
+                  <div key={payment.method} className="space-y-0.5">
+                    <div className="flex min-h-12">
+                      <button
+                        type="button"
+                        title={label}
+                        disabled={needsCustomer}
+                        onClick={() => handleTenderButtonClick(idx)}
+                        className={`touch-target w-32 shrink-0 justify-start gap-2 rounded-s-xl border px-3 text-sm font-semibold transition-colors sm:w-36 ${rowClasses.buttonClass}`}
+                      >
+                        {Icon && <Icon size={15} />}
+                        <span className="truncate">{label}</span>
+                      </button>
+                      <div
+                        className={`flex min-w-0 flex-1 items-center rounded-e-xl border border-s-0 transition-colors ${rowClasses.inputBoxClass}`}
+                      >
+                        <span className={`ps-3 text-xs ${rowClasses.currencyClass}`}>
+                          {inputCurrencyLabel}
+                        </span>
+                        <input
+                          type="number"
+                          aria-label={`${label} amount`}
+                          value={payment.amount}
+                          disabled={needsCustomer}
+                          onFocus={() => setAmountTarget({ kind: 'payment', index: idx })}
+                          onChange={(e) => updatePaymentAmount(idx, e.target.value)}
+                          onKeyDown={handleTenderInputKeyDown}
+                          placeholder="0.00"
+                          inputMode="decimal"
+                          className={`min-w-0 flex-1 rounded-e-xl bg-transparent px-2.5 py-2 text-end text-base tabular-nums outline-none ${rowClasses.inputClass}`}
+                          step={inputCurrencyStep}
+                          min="0"
+                        />
+                      </div>
                     </div>
+                    {needsCustomer && (
+                      <p className="ps-1 text-xs text-muted-foreground">
+                        {t('payLaterNeedsCustomer')}
+                      </p>
+                    )}
                   </div>
                 );
               })}
-
-              {/* Constant-height Terminal Reference Slot prevents shifts on Cash <-> Card switch */}
-              <div className="flex h-11 shrink-0 items-center">
-                {showPrepaidCardRefInput && cardPayment && cardTenderIndex >= 0 ? (
-                  <input
-                    id="prepaid-card-transaction-id"
-                    type="text"
-                    value={cardPayment.transaction_id ?? ''}
-                    onChange={(e) => updatePaymentTransactionId(cardTenderIndex, e.target.value)}
-                    onKeyDown={handleTenderInputKeyDown}
-                    placeholder={t('cardTransactionIdLabel')}
-                    aria-label={t('cardTransactionIdLabel')}
-                    maxLength={256}
-                    autoComplete="off"
-                    className={`h-11 w-full rounded-xl border px-3 text-sm outline-none transition-colors ${getCardReferenceSlotClasses(
-                      {
-                        isActive: true,
-                        isMissingRequired: Boolean(
-                          (parseFloat(cardPayment.amount) || 0) > 0 &&
-                          !cardPayment.transaction_id?.trim(),
-                        ),
-                      },
-                    )}`}
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className={`flex h-11 w-full items-center rounded-xl border px-3 text-xs transition-colors ${getCardReferenceSlotClasses(
-                      {
-                        isActive: false,
-                        isMissingRequired: false,
-                      },
-                    )}`}
-                  >
-                    <span className="truncate">{t('cardTransactionIdLabel')}</span>
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* [2C] Contained Custom Tenders & Single Fixed-Height Loyalty Wallet Card */}

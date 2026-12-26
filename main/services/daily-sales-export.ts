@@ -23,6 +23,7 @@ import { computeDiscountTaxRatio } from './tax';
 import { getOrdersWithItemsForBills } from './bill-item-projection';
 import { paymentMethodBreakdown } from './payment-method-breakdown';
 import { printLabel } from '../print/print-labels.generated';
+import { PAYMENT_METHOD_PRINT_CONCEPTS } from '../../shared/print/concepts';
 
 export const DAILY_SALES_EXPORT_MAX_RANGE_DAYS = 93;
 
@@ -2299,9 +2300,8 @@ function localizeWhatsAppPaymentMethod(language: string, method: string): string
   const key = String(method || '')
     .trim()
     .toLowerCase();
-  if (key === 'cash') return printLabel(language, 'pos.methodCash');
-  if (key === 'card') return printLabel(language, 'pos.methodCard');
-  if (key === 'wallet') return printLabel(language, 'pos.methodWallet');
+  const concept = PAYMENT_METHOD_PRINT_CONCEPTS[key];
+  if (concept) return printLabel(language, concept);
   if (!method) return printLabel(language, 'common.unknown');
   return method.charAt(0).toUpperCase() + method.slice(1);
 }

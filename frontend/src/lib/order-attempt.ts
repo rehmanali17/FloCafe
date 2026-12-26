@@ -666,6 +666,7 @@ const PAYMENT_DISPLAY_CODES = [
   'customer_mismatch',
   'customer_unavailable',
   'wallet_customer_required',
+  'pay_later_customer_required',
   'amount_required',
   'non_cash_exceeds_balance',
   'cash_reference_zero_applied',
@@ -675,7 +676,6 @@ const PAYMENT_DISPLAY_CODES = [
   'payment_method_unavailable',
   'payment_input_invalid',
   'cash_session_required',
-  'card_transaction_id_required',
 ] as const;
 const CHARGE_DISPLAY_CODES = [
   'charge_required',

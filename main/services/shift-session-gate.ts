@@ -61,7 +61,7 @@ export function getOpenSession(
     .get(normalizedUserId) as CashSessionRow | undefined;
 }
 
-const BUILT_IN_PAYMENT_METHODS = new Set(['cash', 'card', 'wallet']);
+const BUILT_IN_PAYMENT_METHODS = new Set(['cash', 'card', 'wallet', 'pay_later']);
 
 /**
  * Effective-method check mirroring preparePaymentBatch (bills.ts) resolution:

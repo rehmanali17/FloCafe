@@ -9,6 +9,7 @@ import {
 import { nextTokensValidAfterTimestamp, now } from '../../db';
 import { invalidateUserAuthCache } from '../../middleware/security';
 import { getWalletBalance } from '../../routes/customers';
+import { getPayLaterAccount } from '../pay-later';
 import { canModifyTargetStaff, syncRegisteredOwnerEmail } from '../../routes/staff';
 import { assertAdministrationReachable } from '../authorization';
 import { cloudSync } from '../cloud-sync';
@@ -104,6 +105,10 @@ registerRemovalAdapter('customer', {
           ['delete', 'anonymize'],
           ['forfeit_balance'],
         ),
+        blocker('pay_later_owed', getPayLaterAccount(db, id).outstanding_minor > 0 ? 1 : 0, [
+          'delete',
+          'anonymize',
+        ]),
       ],
       actions,
       balance,
@@ -206,6 +211,8 @@ export const STAFF_ACTIVITY_COLUMNS: readonly (readonly [table: string, column: 
   ['vendors', 'created_by'],
   ['events', 'created_by'],
   ['event_payments', 'created_by'],
+  ['pay_later_repayments', 'created_by'],
+  ['pay_later_repayments', 'voided_by'],
   ['inventory_movements', 'actor_user_id'],
   ['inventory_movements', 'imported_by_user_id'],
   ['inventory_movements', 'source_actor_user_id'],

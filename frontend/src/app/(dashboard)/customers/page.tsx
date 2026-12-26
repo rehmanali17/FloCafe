@@ -1,6 +1,7 @@
 'use client';
 
 import BirthdaysThisWeek from '@/components/customers/BirthdaysThisWeek';
+import PayLaterDialog from '@/components/customers/PayLaterDialog';
 import CustomerProfileSection from '@/components/pos/CustomerProfileSection';
 import { useCustomerProfileForm } from '@/hooks/use-customer-profile-form';
 import { useState, useEffect } from 'react';
@@ -10,7 +11,16 @@ import { useDeclareAiPageContext, customersPageContext } from '@/store/ai-page-c
 import { Button } from '@/components/ui/button';
 
 import toast from 'react-hot-toast';
-import { Plus, Search, X, Edit, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  X,
+  Edit,
+  TrendingUp,
+  TrendingDown,
+  AlertCircle,
+  HandCoins,
+} from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
 import type { Customer } from '@/lib/types';
@@ -25,6 +35,7 @@ import { RemovalDialog, type RemovalTarget } from '@/components/removal/RemovalD
 import { BulkRemovalDialog, type BulkSelection } from '@/components/removal/BulkRemovalDialog';
 import { ImportBatchesButton } from '@/components/removal/ImportBatchesButton';
 import { tenantCan } from '@/lib/permissions';
+import { getCountryByCode, getCurrencyMinorUnitFactor } from '@/lib/countries';
 
 function SortIcon({
   field,
@@ -79,6 +90,29 @@ export default function CustomersPage() {
   const canRemoveCustomers = tenantCan(currentTenant, 'customers.cleanup');
   const profileForm = useCustomerProfileForm();
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const tPayLater = useTranslations('payLater');
+  const [payLaterOwed, setPayLaterOwed] = useState<Map<string, number>>(new Map());
+  const [payLaterCustomer, setPayLaterCustomer] = useState<Customer | null>(null);
+  const currencyCode =
+    currentTenant?.currency ||
+    (currentTenant?.country ? getCountryByCode(currentTenant.country)?.currency : undefined) ||
+    'INR';
+  const minorFactor = getCurrencyMinorUnitFactor(currencyCode);
+
+  useEffect(() => {
+    api
+      .get('/pay-later/balances')
+      .then(({ data }) =>
+        setPayLaterOwed(
+          new Map(
+            ((data.balances ?? []) as { customer_id: string; outstanding_minor: number }[]).map(
+              (row) => [String(row.customer_id), row.outstanding_minor],
+            ),
+          ),
+        ),
+      )
+      .catch(() => setPayLaterOwed(new Map()));
+  }, [refreshKey]);
 
   const [form, setForm] = useState({
     name: '',
@@ -329,6 +363,9 @@ export default function CustomersPage() {
                 {tCustomer('totalSpent')}{' '}
                 <SortIcon field="spent" sortField={sortField} sortOrder={sortOrder} />
               </th>
+              <th className="text-end p-4 text-xs font-medium text-muted-foreground uppercase">
+                {tPayLater('columnOwed')}
+              </th>
               <th className="text-center p-4 text-xs font-medium text-muted-foreground uppercase">
                 {tCustomers('columnActions')}
               </th>
@@ -384,7 +421,16 @@ export default function CustomersPage() {
                 </td>
                 <td className="p-4 text-center text-sm">{c.visits_count}</td>
                 <td className="p-4 text-end font-medium">{fmt(Number(c.total_spent))}</td>
-                <td className="p-4 text-center">
+                <td className="p-4 text-end text-sm" data-testid="customer-pay-later-owed">
+                  {payLaterOwed.get(String(c.id)) ? (
+                    <span className="font-semibold text-violet-700 dark:text-violet-300">
+                      {fmt((payLaterOwed.get(String(c.id)) ?? 0) / minorFactor)}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
+                <td className="p-4 text-center whitespace-nowrap">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -393,6 +439,15 @@ export default function CustomersPage() {
                     title={tCommon('edit')}
                   >
                     <Edit size={14} />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setPayLaterCustomer(c)}
+                    aria-label={tPayLater('open')}
+                    title={tPayLater('open')}
+                  >
+                    <HandCoins size={14} />
                   </Button>
                 </td>
               </tr>
@@ -406,6 +461,14 @@ export default function CustomersPage() {
           <p className="text-center text-xs text-gray-400 py-3">{tCustomers('first200')}</p>
         )}
       </div>
+
+      {payLaterCustomer && (
+        <PayLaterDialog
+          customer={{ id: String(payLaterCustomer.id), name: payLaterCustomer.name }}
+          onClose={() => setPayLaterCustomer(null)}
+          onChanged={() => setRefreshKey((key) => key + 1)}
+        />
+      )}
 
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
